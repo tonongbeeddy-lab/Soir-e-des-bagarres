@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visage de femme</title>
+<meta name="claude:search" content="Portrait d'un visage de femme dessiné entièrement en SVG et animé : elle cligne des yeux, respire et suit le curseur du regard. On peut changer la teinte de peau, la couleur des yeux, des cheveux et des lèvres, et activer un sourire. Style illustration de portrait sur fond de studio bleu-gris.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#dfe6ea,#11171a);--ink:light-dark(#13191c,#e8eef1);--mute:light-dark(#4b5a62,#9fb0b8);
+  --panel:light-dark(#ffffff,#1a2226);--line:light-dark(#c9d3d8,#2c383e);--acc:#d2465a;
+  --stage1:#7d99a8;--stage2:#33495a;
+  /* couleurs du personnage (modifiées par les réglages) */
+  --skin:#f1c7a5;--skin-l:#fbe0c8;--skin-d:#c98e6c;
+  --hair:#3a2418;--hair-l:#6b4630;--hair-d:#1c100a;
+  --iris:#6b4426;--iris-d:#2e1a0c;
+  --lip:#c45a62;--lip-d:#8e3440;
+  --top:#24313a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:20px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,var(--stage1),var(--stage2));aspect-ratio:3/4;max-height:86vh;width:100%;margin-inline:auto}
+.stage svg{display:block;width:100%;height:100%}
+header h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0 0 18px;color:var(--mute);max-width:60ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;background:var(--c)}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--panel) inset}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.tg{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+label.tg input{width:22px;height:22px;accent-color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+/* animations */
+#head{transform-box:view-box;transform-origin:300px 640px;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-3px) rotate(-.4deg)}}
+.lidwrap{transform-box:fill-box;transform-origin:50% 60%;transition:transform 70ms ease-in}
+.blink .lidwrap{transform:scaleY(.06)}
+#mouthSmile,#mouthNeutral{transition:opacity .35s}
+.smile #mouthNeutral{opacity:0}.smile #mouthSmile{opacity:1}
+#mouthSmile{opacity:0}
+.smile .cheek{opacity:.75}.cheek{transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){#head{animation:none}.lidwrap{transition:none}}
+.paused #head{animation-play-state:paused}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage" id="stage">
+    <svg id="face" viewBox="0 0 600 800" role="img" aria-label="Portrait d'une femme aux cheveux longs, regard vers le spectateur">
+      <defs>
+        <!-- Peau : volume du visage -->
+        <radialGradient id="gSkin" cx="48%" cy="40%" r="62%">
+          <stop offset="0" style="stop-color:var(--skin-l)"/>
+          <stop offset=".55" style="stop-color:var(--skin)"/>
+          <stop offset="1" style="stop-color:var(--skin-d)"/>
+        </radialGradient>
+        <linearGradient id="gNeck" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--skin-d)"/>
+          <stop offset=".35" style="stop-color:var(--skin)"/>
+          <stop offset="1" style="stop-color:var(--skin-l)"/>
+        </linearGradient>
+        <radialGradient id="gChest" cx="50%" cy="20%" r="70%">
+          <stop offset="0" style="stop-color:var(--skin-l)"/>
+          <stop offset="1" style="stop-color:var(--skin)"/>
+        </radialGradient>
+        <radialGradient id="gEar" cx="40%" cy="50%" r="60%">
+          <stop offset="0" style="stop-color:var(--skin)"/>
+          <stop offset="1" style="stop-color:var(--skin-d)"/>
+        </radialGradient>
+        <radialGradient id="gCheek" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#e86a6a" stop-opacity=".38"/>
+          <stop offset="1" stop-color="#e86a6a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="gShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#000" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="gHi" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Cheveux -->
+        <linearGradient id="gHair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--hair-l)"/>
+          <stop offset=".45" style="stop-color:var(--hair)"/>
+          <stop offset="1" style="stop-color:var(--hair-d)"/>
+        </linearGradient>
+        <linearGradient id="gHairF" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--hair)"/>
+          <stop offset=".5" style="stop-color:var(--hair-l)"/>
+          <stop offset="1" style="stop-color:var(--hair)"/>
+        </linearGradient>
+        <!-- Yeux -->
+        <radialGradient id="gIris" cx="50%" cy="50%" r="50%">
+          <stop offset="0" style="stop-color:var(--iris-d)"/>
+          <stop offset=".35" style="stop-color:var(--iris)"/>
+          <stop offset=".85" style="stop-color:var(--iris)"/>
+          <stop offset="1" style="stop-color:var(--iris-d)"/>
+        </radialGradient>
+        <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d9d2cc"/>
+          <stop offset=".45" stop-color="#fbf8f5"/>
+          <stop offset="1" stop-color="#eae3dd"/>
+        </linearGradient>
+        <!-- Lèvres -->
+        <linearGradient id="gLipU" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--lip)"/>
+          <stop offset="1" style="stop-color:var(--lip-d)"/>
+        </linearGradient>
+        <linearGradient id="gLipL" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--lip-d)"/>
+          <stop offset=".4" style="stop-color:var(--lip)"/>
+          <stop offset="1" style="stop-color:var(--lip-d)"/>
+        </linearGradient>
+        <radialGradient id="gLight" cx="50%" cy="25%" r="60%">
+          <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Formes réutilisées -->
+        <path id="pFace" d="M300,168 C384,168 428,236 426,322 C425,392 410,452 380,502 C356,542 330,568 300,570 C270,568 244,542 220,502 C190,452 175,392 174,322 C172,236 216,168 300,168 Z"/>
+        <path id="pHairBack" d="M300,108 C158,108 108,226 114,352 C120,470 98,586 76,700 C140,724 212,714 250,668 L350,668 C388,714 460,724 524,700 C502,586 480,470 486,352 C492,226 442,108 300,108 Z"/>
+        <path id="pHairFront" d="M300,106 C198,106 138,180 144,300 C148,340 156,372 168,394 C166,334 178,276 212,240 C252,246 296,226 322,198 C334,186 344,178 350,174 C372,196 398,226 414,262 C424,290 430,330 434,372 C452,300 454,226 428,176 C400,128 356,106 300,106 Z"/>
+        <path id="pLockL" d="M212,240 C176,262 162,330 166,410 C170,470 186,520 206,560 C190,500 184,440 190,380 C196,320 210,270 232,236 Z"/>
+        <path id="pLockR" d="M420,286 C432,330 436,380 430,430 C426,474 414,512 398,546 C424,520 446,470 452,410 C458,350 448,300 424,250 Z"/>
+        <path id="pEye" d="M-33,-2 C-22,-20 12,-22 31,1 C16,12 -14,13 -33,-2 Z"/>
+        <clipPath id="cEye"><use href="#pEye"/></clipPath>
+        <clipPath id="cFace"><use href="#pFace"/></clipPath>
+        <clipPath id="cHairBack"><use href="#pHairBack"/></clipPath>
+        <clipPath id="cHairFront"><use href="#pHairFront"/><use href="#pLockL"/><use href="#pLockR"/></clipPath>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+        <filter id="soft2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+
+        <!-- Un œil complet, dessiné autour de l'origine (œil gauche à l'écran) -->
+        <g id="eyeShape">
+          <!-- ombre de l'orbite -->
+          <ellipse cx="0" cy="-6" rx="44" ry="24" fill="url(#gShadow)" opacity=".7"/>
+          <!-- pli de la paupière -->
+          <path d="M-34,-10 C-20,-30 14,-31 33,-6" fill="none" style="stroke:var(--skin-d)" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+          <!-- fard léger -->
+          <path d="M-34,-6 C-20,-28 14,-29 33,-3 C14,-16 -18,-18 -34,-6 Z" style="fill:var(--lip-d)" opacity=".12"/>
+          <g class="lidwrap">
+            <use href="#pEye" fill="url(#gWhite)"/>
+            <g clip-path="url(#cEye)">
+              <g class="iris">
+                <circle cx="0" cy="-2" r="12.5" fill="url(#gIris)"/>
+                <g stroke="#000" stroke-opacity=".18" stroke-width=".8" class="fibres"></g>
+                <circle cx="0" cy="-2" r="12.5" fill="none" style="stroke:var(--iris-d)" stroke-width="1.6"/>
+                <circle cx="0" cy="-2" r="5" fill="#0b0705" class="pupil"/>
+                <circle cx="4" cy="-7" r="2.6" fill="#fff" opacity=".92"/>
+                <circle cx="-4" cy="3" r="1.2" fill="#fff" opacity=".5"/>
+              </g>
+              <!-- ombre portée de la paupière supérieure -->
+              <path d="M-34,-4 C-22,-22 12,-24 32,0 L32,-30 L-34,-30 Z" fill="#000" opacity=".16" transform="translate(0,5)" filter="url(#soft)"/>
+            </g>
+            <!-- ligne de cils supérieure -->
+            <path d="M-35,-2 C-22,-21 12,-23 32,1" fill="none" stroke="#1a0f0a" stroke-width="3.4" stroke-linecap="round"/>
+            <!-- cils -->
+            <g stroke="#1a0f0a" stroke-width="1.5" stroke-linecap="round" fill="none" class="lashes"></g>
+            <!-- ligne inférieure -->
+            <path d="M-31,0 C-14,13 14,12 30,2" fill="none" stroke="#5a3a2e" stroke-width="1" opacity=".55"/>
+            <!-- caroncule (coin interne) -->
+            <ellipse cx="28" cy="1" rx="3" ry="2.2" fill="#e09a92" opacity=".8"/>
+          </g>
+          <!-- cerne doux -->
+          <path d="M-28,10 C-12,22 14,20 28,8" fill="none" style="stroke:var(--skin-d)" stroke-width="2" opacity=".35" filter="url(#soft)"/>
+        </g>
+        <!-- Sourcil (gauche à l'écran) -->
+        <path id="brow" d="M-44,-36 C-30,-52 2,-60 36,-46 C38,-44 37,-41 34,-41 C4,-50 -26,-46 -42,-31 C-45,-31 -46,-34 -44,-36 Z"/>
+      </defs>
+
+      <!-- lumière d'ambiance du studio -->
+      <rect width="600" height="800" fill="url(#gLight)"/>
+
+      <g id="head">
+        <!-- Cheveux arrière -->
+        <use href="#pHairBack" fill="url(#gHair)"/>
+        <g clip-path="url(#cHairBack)" id="strandsBack" fill="none" stroke-linecap="round"></g>
+
+        <!-- Épaules et buste -->
+        <path d="M262,470 L258,610 C206,640 120,664 66,712 C50,728 40,760 36,800 L564,800 C560,760 550,728 534,712 C480,664 394,640 342,610 L338,470 Z" fill="url(#gNeck)"/>
+        <!-- clavicules -->
+        <path d="M190,690 C220,684 254,690 286,706 M410,690 C380,684 346,690 314,706" fill="none" style="stroke:var(--skin-d)" stroke-width="3" stroke-linecap="round" opacity=".45" filter="url(#soft)"/>
+        <!-- muscles du cou -->
+        <path d="M272,520 C276,570 284,610 296,640 M328,520 C324,570 316,610 304,640" fill="none" style="stroke:var(--skin-d)" stroke-width="4" opacity=".25" filter="url(#soft)"/>
+        <!-- ombre du menton sur le cou -->
+        <ellipse cx="300" cy="560" rx="90" ry="44" fill="url(#gShadow)" opacity="1.4"/>
+        <!-- haut -->
+        <path d="M36,800 C40,762 52,734 70,716 C120,690 176,684 214,706 C246,746 354,746 386,706 C424,684 480,690 530,716 C548,734 560,762 564,800 Z" style="fill:var(--top)"/>
+        <path d="M214,706 C246,746 354,746 386,706" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>
+        <!-- collier -->
+        <path d="M244,640 C262,690 338,690 356,640" fill="none" stroke="#d9b45a" stroke-width="1.6"/>
+        <circle cx="300" cy="678" r="5" fill="#e8c86a" stroke="#a5822e" stroke-width="1"/>
+        <circle cx="298.5" cy="676.5" r="1.6" fill="#fff" opacity=".8"/>
+
+        <!-- Oreilles -->
+        <g>
+          <path d="M182,312 C160,296 144,316 148,344 C152,372 162,396 188,400 Z" fill="url(#gEar)"/>
+          <path d="M178,326 C166,318 158,330 160,346 C162,362 168,378 180,384" fill="none" style="stroke:var(--skin-d)" stroke-width="2.2" opacity=".7"/>
+        </g>
+        <g transform="translate(600,0) scale(-1,1)">
+          <path d="M182,312 C160,296 144,316 148,344 C152,372 162,396 188,400 Z" fill="url(#gEar)"/>
+          <path d="M178,326 C166,318 158,330 160,346 C162,362 168,378 180,384" fill="none" style="stroke:var(--skin-d)" stroke-width="2.2" opacity=".7"/>
+        </g>
+
+        <!-- Visage -->
+        <use href="#pFace" fill="url(#gSkin)"/>
+        <g clip-path="url(#cFace)">
+          <!-- ombres latérales et modelé -->
+          <ellipse cx="180" cy="380" rx="40" ry="160" style="fill:var(--skin-d)" opacity=".45" filter="url(#soft2)"/>
+          <ellipse cx="420" cy="380" rx="40" ry="160" style="fill:var(--skin-d)" opacity=".55" filter="url(#soft2)"/>
+          <ellipse cx="300" cy="200" rx="130" ry="40" style="fill:var(--hair-d)" opacity=".25" filter="url(#soft2)"/>
+          <!-- pommettes : lumière -->
+          <ellipse cx="236" cy="384" rx="34" ry="18" fill="url(#gHi)" opacity=".6"/>
+          <ellipse cx="364" cy="384" rx="30" ry="16" fill="url(#gHi)" opacity=".45"/>
+          <!-- front -->
+          <ellipse cx="292" cy="262" rx="56" ry="26" fill="url(#gHi)" opacity=".5"/>
+          <!-- menton -->
+          <ellipse cx="300" cy="536" rx="26" ry="14" fill="url(#gHi)" opacity=".45"/>
+          <!-- creux sous la lèvre -->
+          <ellipse cx="300" cy="512" rx="22" ry="6" style="fill:var(--skin-d)" opacity=".35" filter="url(#soft)"/>
+          <!-- joues rosées -->
+          <ellipse class="cheek" cx="232" cy="418" rx="40" ry="26" fill="url(#gCheek)" opacity=".55"/>
+          <ellipse class="cheek" cx="368" cy="418" rx="40" ry="26" fill="url(#gCheek)" opacity=".55"/>
+          <!-- sillon naso-génien léger -->
+          <path d="M270,430 C256,448 252,466 256,480 M330,430 C344,448 348,466 344,480" fill="none" style="stroke:var(--skin-d)" stroke-width="2.4" opacity=".25" filter="url(#soft)"/>
+        </g>
+
+        <!-- Yeux -->
+        <g id="eyeL" transform="translate(246,334)">
+          <use href="#brow" style="fill:var(--hair-d)" opacity=".9"/>
+          <g class="browhairs" style="stroke:var(--hair)" stroke-width=".9" stroke-linecap="round" fill="none"></g>
+          <use href="#eyeShape"/>
+        </g>
+        <g id="eyeR" transform="translate(354,334) scale(-1,1)">
+          <use href="#brow" style="fill:var(--hair-d)" opacity=".9"/>
+          <g class="browhairs" style="stroke:var(--hair)" stroke-width=".9" stroke-linecap="round" fill="none"></g>
+          <use href="#eyeShape"/>
+        </g>
+
+        <!-- Nez -->
+        <g>
+          <path d="M286,346 C284,372 278,396 272,414" fill="none" style="stroke:var(--skin-d)" stroke-width="5" opacity=".28" filter="url(#soft)"/>
+          <path d="M316,346 C320,372 326,396 330,412" fill="none" style="stroke:var(--skin-d)" stroke-width="6" opacity=".35" filter="url(#soft)"/>
+          <path d="M296,350 C296,378 297,398 300,412" fill="none" stroke="#fff" stroke-width="5" opacity=".22" filter="url(#soft)"/>
+          <ellipse cx="300" cy="420" rx="13" ry="9" fill="url(#gHi)" opacity=".6"/>
+          <path d="M276,416 C268,422 270,434 282,434 C288,440 294,442 300,440 C306,442 312,440 318,434 C330,434 332,422 324,416" fill="none" style="stroke:var(--skin-d)" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+          <path d="M284,432 C287,428 293,428 295,433" fill="none" stroke="#5a2e22" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+          <path d="M316,432 C313,428 307,428 305,433" fill="none" stroke="#5a2e22" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+          <ellipse cx="300" cy="446" rx="16" ry="5" style="fill:var(--skin-d)" opacity=".35" filter="url(#soft)"/>
+        </g>
+        <!-- philtrum -->
+        <path d="M294,446 C293,454 292,460 292,466 M306,446 C307,454 308,460 308,466" fill="none" style="stroke:var(--skin-d)" stroke-width="1.4" opacity=".35"/>
+
+        <!-- Bouche neutre -->
+        <g id="mouthNeutral">
+          <path d="M260,476 C276,466 290,458 300,464 C310,458 324,466 340,476 C318,481 282,481 260,476 Z" fill="url(#gLipU)"/>
+          <path d="M262,477 C284,482 316,482 338,477 C330,500 270,500 262,477 Z" fill="url(#gLipL)"/>
+          <path d="M260,476 C282,482 318,482 340,476" fill="none" stroke="#4a1a20" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <ellipse cx="304" cy="487" rx="14" ry="3.6" fill="#fff" opacity=".35" filter="url(#soft)"/>
+          <path d="M288,462 C292,460 297,461 300,465 C303,461 308,460 312,462" fill="none" stroke="#fff" stroke-width="1.2" opacity=".35"/>
+          <circle cx="258" cy="476" r="3" style="fill:var(--skin-d)" opacity=".5" filter="url(#soft)"/>
+          <circle cx="342" cy="476" r="3" style="fill:var(--skin-d)" opacity=".5" filter="url(#soft)"/>
+        </g>
+        <!-- Bouche souriante -->
+        <g id="mouthSmile">
+          <path d="M254,468 C272,462 290,456 300,462 C310,456 328,462 346,468 C330,480 270,480 254,468 Z" fill="url(#gLipU)"/>
+          <path d="M258,472 C276,484 324,484 342,472 C332,500 268,500 258,472 Z" fill="#fbf6f0"/>
+          <path d="M258,472 C276,484 324,484 342,472 C334,476 266,476 258,472 Z" fill="#000" opacity=".08"/>
+          <path d="M262,478 C280,486 320,486 338,478 C328,504 272,504 262,478 Z" fill="url(#gLipL)"/>
+          <path d="M254,468 C270,478 330,478 346,468" fill="none" stroke="#4a1a20" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
+          <ellipse cx="304" cy="492" rx="14" ry="3.4" fill="#fff" opacity=".35" filter="url(#soft)"/>
+          <path d="M250,462 C252,468 254,472 258,474 M350,462 C348,468 346,472 342,474" fill="none" style="stroke:var(--skin-d)" stroke-width="2" opacity=".6" stroke-linecap="round"/>
+        </g>
+
+        <!-- Cheveux avant -->
+        <use href="#pHairBack" fill="none"/>
+        <use href="#pLockL" fill="url(#gHair)"/>
+        <use href="#pLockR" fill="url(#gHair)"/>
+        <use href="#pHairFront" fill="url(#gHairF)"/>
+        <g clip-path="url(#cHairFront)" id="strandsFront" fill="none" stroke-linecap="round"></g>
+        <!-- ombre de la frange sur le front -->
+        <g clip-path="url(#cFace)">
+          <path d="M168,394 C166,334 178,276 212,240 C252,246 296,226 322,198 C334,186 344,178 350,174 C372,196 398,226 414,262" fill="none" stroke="#000" stroke-width="10" opacity=".18" filter="url(#soft)" transform="translate(4,8)"/>
+        </g>
+        <!-- reflet de lumière sur les cheveux -->
+        <path d="M200,170 C240,140 300,130 360,146" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".12" filter="url(#soft)"/>
+      </g>
+    </svg>
+  </div>
+
+  <aside>
+    <header>
+      <h1>Visage de femme</h1>
+      <p>Portrait dessiné en SVG pur, sans image. Elle respire, cligne des yeux et suit votre curseur du regard. Changez ses couleurs ci-dessous.</p>
+    </header>
+    <div class="panel">
+      <fieldset><legend>Teinte de peau</legend><div class="sw" id="swSkin"></div></fieldset>
+      <fieldset><legend>Couleur des yeux</legend><div class="sw" id="swIris"></div></fieldset>
+      <fieldset><legend>Couleur des cheveux</legend><div class="sw" id="swHair"></div></fieldset>
+      <fieldset><legend>Couleur des lèvres</legend><div class="sw" id="swLip"></div></fieldset>
+      <fieldset><legend>Haut</legend><div class="sw" id="swTop"></div></fieldset>
+      <fieldset>
+        <legend>Expression</legend>
+        <label class="tg"><input type="checkbox" id="smile"> Sourire</label>
+        <label class="tg"><input type="checkbox" id="follow" checked> Suivre le curseur du regard</label>
+        <label class="tg"><input type="checkbox" id="anim" checked> Animation (respiration et clignement)</label>
+      </fieldset>
+      <fieldset>
+        <legend><label for="pupil">Taille des pupilles</label></legend>
+        <input type="range" id="pupil" min="3" max="8" step=".5" value="5">
+      </fieldset>
+      <div class="row">
+        <button class="btn pri" id="random" type="button">Visage au hasard</button>
+        <button class="btn" id="blinkBtn" type="button">Cligner</button>
+        <button class="btn" id="reset" type="button">Réinitialiser</button>
+      </div>
+      <p class="note">Vos réglages restent enregistrés dans ce navigateur.</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const root=document.documentElement;
+const svg=document.getElementById('face');
+
+/* --- générateur pseudo-aléatoire déterministe --- */
+let seed=7;
+const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const mk=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e};
+
+/* --- mèches de cheveux arrière : partent du sommet et tombent sur les épaules --- */
+const back=document.getElementById('strandsBack');
+for(let i=0;i<170;i++){
+  const t=rnd(), side=t<.5?-1:1;
+  const x0=300+(rnd()-.5)*60, y0=110+rnd()*20;
+  const spread=40+rnd()*190;
+  const x3=300+side*spread, y3=560+rnd()*170;
+  const x1=300+side*(spread*.9+30), y1=170+rnd()*60;
+  const x2=300+side*(spread*1.05+20), y2=380+rnd()*120;
+  const light=rnd()<.45;
+  mk('path',{d:`M${x0},${y0} C${x1},${y1} ${x2},${y2} ${x3},${y3}`,
+    style:`stroke:var(${light?'--hair-l':'--hair-d'})`,'stroke-width':(.6+rnd()*1.8).toFixed(2),
+    opacity:(light?.25+rnd()*.35:.3+rnd()*.4).toFixed(2)},back);
+}
+/* --- mèches avant : raie sur le côté, la frange balaie le front --- */
+const front=document.getElementById('strandsFront');
+for(let i=0;i<150;i++){
+  const x0=346+(rnd()-.5)*24, y0=150+rnd()*26;
+  const left=rnd()<.68;
+  let d;
+  if(left){
+    const k=rnd();
+    const x3=150+k*70, y3=300+rnd()*260;
+    d=`M${x0},${y0} C${250-k*40},${118+rnd()*20} ${170+k*30},${170+rnd()*60} ${x3},${y3}`;
+  }else{
+    const k=rnd();
+    const x3=420+k*30, y3=300+rnd()*240;
+    d=`M${x0},${y0} C${370+k*20},${120+rnd()*20} ${430+k*20},${190+rnd()*60} ${x3},${y3}`;
+  }
+  const light=rnd()<.5;
+  mk('path',{d,style:`stroke:var(${light?'--hair-l':'--hair-d'})`,'stroke-width':(.5+rnd()*1.6).toFixed(2),
+    opacity:(light?.3+rnd()*.4:.25+rnd()*.35).toFixed(2)},front);
+}
+
+/* --- cils, fibres de l'iris et poils des sourcils --- */
+const eyeDef=svg.querySelector('#eyeShape');
+const lashes=eyeDef.querySelector('.lashes');
+// points sur la ligne de cils supérieure (Bézier)
+const bez=(t,p0,p1,p2,p3)=>(1-t)**3*p0+3*(1-t)**2*t*p1+3*(1-t)*t**2*p2+t**3*p3;
+for(let i=0;i<22;i++){
+  const t=i/21*.92;
+  const x=bez(t,-35,-22,12,32), y=bez(t,-2,-21,-23,1);
+  const outer=1-t; // les cils extérieurs sont plus longs
+  const len=5+outer*9;
+  const ang=-Math.PI/2-.9*outer+.15;
+  const x2=x+Math.cos(ang)*len, y2=y+Math.sin(ang)*len;
+  const cx=x+Math.cos(ang+.5)*len*.6, cy=y+Math.sin(ang+.5)*len*.6;
+  mk('path',{d:`M${x.toFixed(1)},${y.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`},lashes);
+}
+// cils inférieurs, discrets
+for(let i=0;i<9;i++){
+  const t=.05+i/8*.6;
+  const x=bez(t,-31,-14,14,30), y=bez(t,0,13,12,2);
+  mk('path',{d:`M${x.toFixed(1)},${y.toFixed(1)} l${(-2-(1-t)*2).toFixed(1)},${(3+(1-t)*2).toFixed(1)}`,'stroke-width':.8,opacity:.6},lashes);
+}
+const fib=eyeDef.querySelector('.fibres');
+for(let i=0;i<36;i++){
+  const a=i/36*Math.PI*2;
+  mk('line',{x1:(Math.cos(a)*5.5).toFixed(2),y1:(-2+Math.sin(a)*5.5).toFixed(2),
+    x2:(Math.cos(a+.08)*12).toFixed(2),y2:(-2+Math.sin(a+.08)*12).toFixed(2)},fib);
+}
+for(const g of svg.querySelectorAll('.browhairs')){
+  for(let i=0;i<34;i++){
+    const t=i/33;
+    const x=-42+t*76, yb=-34-Math.sin(t*Math.PI*.85)*15;
+    const ang=-.35-t*.9;
+    mk('path',{d:`M${x.toFixed(1)},${(yb+2).toFixed(1)} l${(Math.cos(ang)*9).toFixed(1)},${(Math.sin(ang)*6).toFixed(1)}`,opacity:(.5+rnd()*.4).toFixed(2)},g);
+  }
+}
+
+/* --- palettes --- */
+const P={
+  skin:[
+    {n:'Porcelaine',v:['#f6d9c4','#fdebdc','#d8a68a']},
+    {n:'Claire',v:['#f1c7a5','#fbe0c8','#c98e6c']},
+    {n:'Mate',v:['#d9a27a','#ecc09c','#a76d4c']},
+    {n:'Dorée',v:['#b97b52','#d59a6e','#83502f']},
+    {n:'Brune',v:['#8d5a3b','#a9714c','#5e3722']},
+    {n:'Ébène',v:['#5e3a26','#7b4f36','#3a2116']}],
+  iris:[
+    {n:'Marron',v:['#6b4426','#2e1a0c']},
+    {n:'Noisette',v:['#8a6a2e','#3d2a10']},
+    {n:'Vert',v:['#4f7a4a','#1f3a1e']},
+    {n:'Bleu',v:['#4a7fb0','#1b3550']},
+    {n:'Gris',v:['#7d8a92','#384046']},
+    {n:'Noir',v:['#2a1a12','#0c0604']}],
+  hair:[
+    {n:'Noir',v:['#1d1512','#3e302a','#0a0706']},
+    {n:'Châtain foncé',v:['#3a2418','#6b4630','#1c100a']},
+    {n:'Châtain',v:['#6b4528','#9a6a42','#3a2312']},
+    {n:'Auburn',v:['#7a2e1a','#b0502e','#40160b']},
+    {n:'Roux',v:['#b4532a','#e07c44','#6e2c12']},
+    {n:'Blond',v:['#c9a064','#ecd29a','#8a6634']},
+    {n:'Platine',v:['#d9cfc2','#f6f0e6','#9c8f80']}],
+  lip:[
+    {n:'Rose naturel',v:['#c98078','#9a524c']},
+    {n:'Rouge',v:['#c43040','#7e1622']},
+    {n:'Corail',v:['#e0705a','#a8402e']},
+    {n:'Framboise',v:['#c45a62','#8e3440']},
+    {n:'Prune',v:['#7e3348','#4a1626']},
+    {n:'Nude',v:['#c89482','#94604e']}],
+  top:[
+    {n:'Ardoise',v:['#24313a']},{n:'Noir',v:['#141414']},{n:'Blanc',v:['#ece8e2']},
+    {n:'Rouge',v:['#a3263a']},{n:'Moutarde',v:['#c79a2c']},{n:'Vert sauge',v:['#6f8a6a']}]
+};
+const VARS={skin:['--skin','--skin-l','--skin-d'],iris:['--iris','--iris-d'],hair:['--hair','--hair-l','--hair-d'],lip:['--lip','--lip-d'],top:['--top']};
+const DEF={skin:1,iris:0,hair:1,lip:3,top:0,smile:false,follow:true,anim:true,pupil:5};
+let st={...DEF};
+try{const s=JSON.parse(localStorage.getItem('visage-femme')||'null');if(s)st={...DEF,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('visage-femme',JSON.stringify(st))}catch(e){}};
+
+const sw={skin:'swSkin',iris:'swIris',hair:'swHair',lip:'swLip',top:'swTop'};
+for(const k in sw){
+  document.getElementById(sw[k]).innerHTML=P[k].map((o,i)=>
+    `<button type="button" data-k="${k}" data-i="${i}" style="--c:${o.v[0]}" aria-label="${o.n}" title="${o.n}" aria-pressed="false"></button>`).join('');
+}
+const apply=()=>{
+  for(const k in VARS){
+    const v=P[k][st[k]].v;
+    VARS[k].forEach((name,j)=>root.style.setProperty(name,v[j]));
+    for(const b of document.querySelectorAll(`[data-k=${k}]`))b.setAttribute('aria-pressed',String(+b.dataset.i===st[k]));
+  }
+  svg.classList.toggle('smile',st.smile);
+  document.getElementById('stage').classList.toggle('paused',!st.anim);
+  document.getElementById('smile').checked=st.smile;
+  document.getElementById('follow').checked=st.follow;
+  document.getElementById('anim').checked=st.anim;
+  document.getElementById('pupil').value=st.pupil;
+  for(const p of svg.querySelectorAll('.pupil'))p.setAttribute('r',st.pupil);
+  if(!st.follow)look(0,0);
+  save();
+};
+document.querySelector('aside').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;
+  st[b.dataset.k]=+b.dataset.i;apply();
+});
+document.getElementById('smile').addEventListener('change',e=>{st.smile=e.target.checked;apply()});
+document.getElementById('follow').addEventListener('change',e=>{st.follow=e.target.checked;apply()});
+document.getElementById('anim').addEventListener('change',e=>{st.anim=e.target.checked;apply()});
+document.getElementById('pupil').addEventListener('input',e=>{st.pupil=+e.target.value;apply()});
+document.getElementById('reset').addEventListener('click',()=>{st={...DEF};apply()});
+document.getElementById('random').addEventListener('click',()=>{
+  for(const k in VARS)st[k]=Math.floor(Math.random()*P[k].length);
+  st.smile=Math.random()<.5;apply();
+});
+
+/* --- regard : les iris suivent le pointeur --- */
+const eyeR=svg.querySelector('#eyeR');
+const look=()=>{};
+// Chaque œil reçoit sa propre copie du modèle (l'œil droit est en miroir).
+{
+  for(const u of svg.querySelectorAll('use[href="#eyeShape"]')){
+    const clone=eyeDef.cloneNode(true);clone.removeAttribute('id');u.replaceWith(clone);
+  }
+}
+const irisL=svg.querySelector('#eyeL .iris'),irisR=eyeR.querySelector('.iris');
+let tx=0,ty=0,cx=0,cy=0;
+const onMove=(x,y)=>{
+  if(!st.follow)return;
+  const r=svg.getBoundingClientRect();
+  const fx=r.left+r.width*.5, fy=r.top+r.height*.42;
+  const ax=(x-fx)/(r.width*.6), ay=(y-fy)/(r.height*.6);
+  tx=Math.max(-1,Math.min(1,ax))*9; ty=Math.max(-1,Math.min(1,ay))*4;
+};
+addEventListener('pointermove',e=>onMove(e.clientX,e.clientY));
+addEventListener('pointerleave',()=>{tx=0;ty=0});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tick=()=>{
+  if(!st.follow){tx=0;ty=0}
+  cx+=(tx-cx)*(reduce?1:.18); cy+=(ty-cy)*(reduce?1:.18);
+  irisL.setAttribute('transform',`translate(${cx.toFixed(2)},${cy.toFixed(2)})`);
+  irisR.setAttribute('transform',`translate(${(-cx).toFixed(2)},${cy.toFixed(2)})`);
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+
+/* --- clignement --- */
+const blink=()=>{svg.classList.add('blink');setTimeout(()=>svg.classList.remove('blink'),130)};
+const loop=()=>{
+  if(st.anim&&!reduce){blink();if(Math.random()<.18)setTimeout(blink,260)}
+  setTimeout(loop,2600+Math.random()*3600);
+};
+setTimeout(loop,1800);
+document.getElementById('blinkBtn').addEventListener('click',blink);
+
+apply();
+}
+</script>
+</body>
+</html>
