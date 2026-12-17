@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pub DataSave motion design</title>
+<meta name="claude:search" content="Publicité motion design verticale 9:16 pour l'application DataSave, synchronisée sur une voix off : widgets 3D blancs, noirs et verts sur fond gris studio, caméra qui glisse de l'un à l'autre, sous-titres mot par mot. On y voit un forfait qui expire, le Wi-Fi laissé au restaurant, le stockage de 2,5 Go par jour, le VPN Data et l'offre à 1 000 FCFA en décembre. Lecteur avec lecture et barre de temps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dcdcdc,#0d0d0e);--ink:light-dark(#111,#eee);--mute:light-dark(#555,#9a9a9a);--line:light-dark(#c4c4c4,#2a2a2c);--panel:light-dark(#f4f4f4,#18181a);
+  --lime:#c6f432;--red:#e5322d;--orange:#f2581f;--green:#2fd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:22px;grid-template-columns:auto minmax(0,1fr);align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+p{margin:0 0 14px;max-width:62ch}
+.muted{color:var(--mute)}
+#wrap{position:relative;width:min(100%,calc((100vh - 120px)*.5625));aspect-ratio:9/16;margin-inline:auto;border-radius:22px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(80% 60% at 50% 45%,#f4f4f4 0,#d6d6d6 55%,#9d9d9d 100%);perspective:2600px;font-family:Inter,sans-serif;color:#111}
+#world{position:absolute;left:0;top:0;width:1880px;height:4280px;transform-origin:0 0;transform-style:preserve-3d;will-change:transform}
+.t{position:absolute;border-radius:64px;overflow:hidden;background:linear-gradient(160deg,#fdfdfd,#e2e2e2);
+  box-shadow:0 40px 70px -30px #0006,inset 0 3px 0 #fff,inset 0 -8px 18px #0000000f}
+.t.k{background:linear-gradient(160deg,#202022,#080808);color:#fff;box-shadow:0 40px 70px -30px #0009,inset 0 2px 0 #ffffff1a}
+.t.g{background:linear-gradient(120deg,#0c4a1d 0,#062a10 55%,#04170a 100%);color:#fff;box-shadow:0 40px 70px -30px #0009,inset 0 2px 0 #ffffff1a}
+.t.r{background:linear-gradient(160deg,#f2453f,#c41f1a);color:#fff}
+.t.l{background:linear-gradient(160deg,#d6ff4a,#a9d81c);color:#111}
+.lb{position:absolute;left:52px;top:44px;font-weight:600;font-size:46px;letter-spacing:-.02em;line-height:1.05}
+.sm{font-size:30px;font-weight:500;color:#8a8a8a}
+.k .sm,.g .sm{color:#9a9a9a}
+.ab{position:absolute}
+.pill{position:absolute;border-radius:999px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:10px}
+.big{font-weight:800;letter-spacing:-.05em;word-spacing:.18em;line-height:1}
+.row{display:flex;align-items:center;gap:24px}
+#cap{position:absolute;left:50px;right:50px;top:1450px;text-align:center;font:900 70px/1.25 Inter,sans-serif;color:#fff;pointer-events:none}
+#cap span{background:#0c0c0ce8;padding:6px 20px;border-radius:18px;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.5}
+#cap b{color:var(--lime);font-weight:900}
+#end{position:absolute;inset:0;background:#0b0b10;display:grid;place-content:center;justify-items:center;gap:46px;opacity:0;color:#fff;text-align:center}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--lime);border-color:var(--lime);color:#111}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#scrub{flex:1 1 200px;accent-color:var(--lime);height:44px}
+#tm{font:600 14px Inter;font-variant-numeric:tabular-nums}
+label.tg{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+label.tg input{width:22px;height:22px;accent-color:var(--lime)}
+ol{padding-left:1.2em;margin:0}ol li{margin:0 0 8px;cursor:pointer}ol li.on{color:var(--orange);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:16px}
+body.render{background:#000}
+body.render main{display:block;padding:0;max-width:none}
+body.render #wrap{width:1080px;height:1920px;border-radius:0;aspect-ratio:auto}
+body.render .side,body.render .ctl{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <div id="wrap"><div id="stage">
+      <div id="world"></div>
+      <div id="cap"></div>
+      <div id="end">
+        <div id="endLogo"></div>
+        <div class="big" style="font-size:150px">DataSave</div>
+        <div style="font:700 50px/1.3 Inter;max-width:900px">Stocke tes Mo aujourd'hui,<br><span style="color:var(--lime)">utilise-les demain !</span></div>
+        <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center">
+          <div style="background:var(--lime);color:#111;font:900 56px Inter;padding:18px 40px;border-radius:999px">1 000 FCFA</div>
+          <div style="font:600 40px Inter;color:#aaa"><s>5 000 FCFA</s> · en décembre</div>
+        </div>
+        <div style="font:700 44px Inter;color:#fff;border:3px solid #fff;border-radius:999px;padding:16px 40px">Télécharge maintenant</div>
+      </div>
+      <div id="flash"></div>
+    </div></div>
+    <div class="ctl">
+      <button class="btn pri" id="play" type="button">Lecture</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position dans la vidéo">
+      <span id="tm">0:00 / 0:00</span>
+    </div>
+    <audio id="voice" src="voix.mp3" preload="auto"></audio>
+  </section>
+  <aside class="side">
+    <h1>Pub DataSave</h1>
+    <p class="muted">Motion design vertical 1080 × 1920 calé sur la voix off : chaque widget s'anime au moment où le mot est prononcé, puis la caméra dézoome sur toute la grille.</p>
+    <label class="tg"><input type="checkbox" id="caps" checked> Sous-titres</label>
+    <div class="card">
+      <strong>Scènes</strong> <span class="muted">(clique pour y aller)</span>
+      <ol id="scenes" style="margin-top:10px"></ol>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+/* ============ VOIX OFF : phrases calées sur l'audio (secondes) ============ */
+const PH=[
+ [0.05,3.79,"Ton forfait Internet a encore expiré avant même que tu aies eu le temps de tout utiliser ?"],
+ [4.39,10.30,"Ou tu as déjà profité du Wi-Fi dans un restaurant, un hôtel ou chez un ami, mais tu as dû partir en laissant cette connexion derrière toi ?"],
+ [10.85,13.77,"Et si tu pouvais emporter cette connexion partout avec toi ?"],
+ [14.46,15.67,"Découvre DataSave,"],
+ [15.80,20.46,"l'application intelligente qui te permet de stocker tes données Internet lorsque tu es connecté à un Wi-Fi,"],
+ [20.85,23.47,"puis de les utiliser plus tard, quand tu en as réellement besoin !"],
+ [24.18,24.64,"Imagine :"],
+ [25.04,26.04,"tu es connecté à un Wi-Fi ?"],
+ [26.40,31.13,"Tu peux stocker jusqu'à 2,5 Go par jour et les conserver pour les utiliser plus tard,"],
+ [31.27,33.04,"même lorsque tu es très loin de ce Wi-Fi."],
+ [33.61,35.39,"Plus besoin de regretter une connexion perdue !"],
+ [35.62,38.41,"Avec DataSave, tu profites de tes connexions autrement."],
+ [38.69,42.73,"Il te suffit d'activer le VPN Data au moment où tu souhaites utiliser tes données stockées."],
+ [43.07,44.22,"Alors, qu'attends-tu ?"],
+ [44.40,47.94,"Télécharge DataSave dès maintenant et profite de notre offre promotionnelle exceptionnelle :"],
+ [48.08,51.62,"seulement 1\u00a0000 Francs CFA, pendant tout le mois de décembre !"],
+ [51.84,53.93,"Au lieu de 5\u00a0000 Francs CFA."],
+ [54.29,55.84,"DataSave : stocke tes Mo aujourd'hui,"],
+ [56.05,56.83,"utilise-les demain !"]
+];
+const AUDIO_END=57.0, T_OUT=56.95, T_END=58.7, DUR=61.5;
+
+/* mots : chaque phrase répartie selon la longueur des mots */
+const WORDS=[];
+PH.forEach(([a,b,s],pi)=>{
+  const ws=s.split(/ +/),wt=ws.map(w=>w.length+2),tot=wt.reduce((x,y)=>x+y,0);let acc=a;
+  ws.forEach((w,i)=>{WORDS.push({w,st:acc,pi});acc+=wt[i]/tot*(b-a)});
+});
+/* instant où un mot est prononcé (1re occurrence après « after ») */
+const at=(word,after=0)=>{const n=word.toLowerCase();const x=WORDS.find(w=>w.st>=after-.01&&w.w.toLowerCase().replace(/[.,!?:]/g,'').startsWith(n));return x?x.st:after};
+/* blocs de sous-titres */
+const CH=[];
+PH.forEach(([a,b],pi)=>{
+  const ws=WORDS.filter(w=>w.pi===pi);let cur=[];
+  ws.forEach((x,i)=>{cur.push(x);if(cur.length>=4||/[.,?!:]$/.test(x.w)||i===ws.length-1){CH.push({ws:cur,a:cur[0].st});cur=[]}});
+  CH[CH.length-1].end=b+.25;
+});
+CH.forEach((c,i)=>{if(!c.end)c.end=CH[i+1].a});
+
+/* ============ OUTILS ============ */
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const io=x=>x<.5?4*x*x*x:1-((-2*x+2)**3)/2;
+const eo=x=>1-(1-x)**3;
+const bk=x=>{const c1=1.9,c3=c1+1;return 1+c3*(x-1)**3+c1*(x-1)**2};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const P=(t,a,d)=>cl((t-a)/d);
+const pop=(el,t,a,d=.4,from=0)=>{const e=bk(P(t,a,d));el.style.transform=`scale(${lerp(from,1,cl(e,0,1.15))})`;el.style.opacity=cl(e*2)};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const go=n=>n.toFixed(1).replace('.',',');
+
+/* ============ ICÔNES ============ */
+const wifi=(c,s=60,cls='')=>`<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.3 12.3a10 10 0 0 1 13.4 0"/><path d="M8.7 15.7a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.2" r="1.4" fill="${c}" stroke="none"/></svg>`;
+const noWifi=(c,s=60)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0" opacity=".35"/><path d="M5.3 12.3a10 10 0 0 1 13.4 0" opacity=".35"/><path d="M8.7 15.7a5 5 0 0 1 6.6 0" opacity=".35"/><circle cx="12" cy="19.2" r="1.4" fill="${c}" stroke="none"/><path d="M3 3l18 18"/></svg>`;
+const ic={
+ check:(c,s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ db:(c,s=60)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>`,
+ phone:(c,s=60)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg>`,
+ plate:(c,s=56)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><path d="M5 3v8M3 3v4a2 2 0 0 0 4 0V3M5 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg>`,
+ bed:(c,s=56)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11" r="1.8"/></svg>`,
+ home:(c,s=56)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v10H3z"/><path d="M10 21v-6h4v6"/></svg>`,
+ arrow:(c,s=60)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>`,
+ down:(c,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 21h14"/></svg>`,
+ bolt:(c,s=46)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="${c}"/></svg>`,
+ pin:(c,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z" fill="${c}"/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/></svg>`
+};
+/* logo DataSave : base de données + ondes Wi-Fi */
+const logo=(s=200)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#c6f432"/>
+  <g fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round"><path d="M27 30a32 32 0 0 1 46 0"/><path d="M35 39a20 20 0 0 1 30 0"/></g>
+  <ellipse cx="50" cy="55" rx="17" ry="6" fill="none" stroke="#111" stroke-width="5"/><path d="M33 55v17c0 3.3 7.6 6 17 6s17-2.7 17-6V55M33 63.5c0 3.3 7.6 6 17 6s17-2.7 17-6" fill="none" stroke="#111" stroke-width="5"/></svg>`;
+document.getElementById('endLogo').innerHTML=logo(230);
+
+/* ============ GRILLE DE WIDGETS ============ */
+const U=480,G=40;
+const world=document.getElementById('world');
+const W=[];
+const tile=(id,cls,c,r,w,h,html,upd)=>{
+  const b={x:c*U,y:r*U,w:w*U-G,h:h*U-G},el=document.createElement('div');
+  el.className='t '+cls;el.id=id;Object.assign(el.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'});
+  el.innerHTML=html;world.appendChild(el);
+  const q=s=>el.querySelector(s),qa=s=>[...el.querySelectorAll(s)];
+  W.push({el,upd:upd?upd(q,qa):()=>{}});return b;
+};
+const center=b=>({x:b.x+b.w/2,y:b.y+b.h/2});
+
+/* temps clés tirés de la voix */
+const K={
+ expire:at('expiré'), temps:at('temps'), resto:at('restaurant'), hotel:at('hôtel'), ami:at('ami'), partir:at('partir'),
+ emporter:at('emporter'), decouvre:at('Découvre'), appli:at("l'application"), stocker:at('stocker'), wifi1:at('Wi-Fi',16),
+ utiliser:at('utiliser',20), imagine:at('Imagine'), connecte:at('connecté',24.9), go:at('2,5'), loin:at('loin'),
+ regretter:at('regretter'), perdue:at('perdue'), avec:at('Avec',35), activer:at('activer'), vpn:at('VPN'), stockees:at('stockées'),
+ attends:at('Alors',43), telecharge:at('Télécharge'), offre:at('offre'), seulement:at('seulement'), decembre:at('décembre'),
+ lieu:at('Au',51.5), cinq:at('5',51.5), tag1:at('DataSave',54), tag2:at('utilise-les')
+};
+
+/* A. Forfait expiré */
+const bA=tile('wA','k',0,0,2,1,`
+  <div class="lb">Forfait Internet<div class="sm">Mobile</div></div>
+  <svg class="ab" style="right:56px;top:40px" width="340" height="340" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#2a2a2c" stroke-width="10"/>
+    <circle id="aRing" cx="50" cy="50" r="40" fill="none" stroke="#2fd23f" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+    <text id="aMo" x="50" y="50" text-anchor="middle" font-size="17" font-weight="800" font-family="Inter" fill="#fff">1,2 Go</text>
+    <text x="50" y="64" text-anchor="middle" font-size="7" font-weight="600" font-family="Inter" fill="#888">restants</text>
+  </svg>
+  <div class="pill" id="aPill" style="left:52px;top:200px;height:78px;padding:0 30px;background:var(--red);color:#fff;font-size:38px">Forfait expiré</div>
+  <div class="ab" id="aLost" style="left:52px;bottom:44px;font:700 36px Inter;color:#ff6b66">1,2 Go jamais utilisés</div>`,
+ q=>{const ring=q('#aRing'),mo=q('#aMo'),pill=q('#aPill'),lost=q('#aLost');return t=>{
+  const k=io(P(t,.3,K.expire-.2));ring.setAttribute('stroke-dashoffset',k);ring.setAttribute('stroke',k>.6?'#e5322d':'#2fd23f');
+  mo.textContent=t>=K.expire?'0 Mo':go(1.2*(1-k))+' Go';
+  pop(pill,t,K.expire,.45);pop(lost,t,K.temps,.4,.6);}});
+
+/* A2. Date d'expiration */
+const bA2=tile('wA2','',0,1,1,1,`
+  <div class="lb">Expire<div class="sm">aujourd'hui</div></div>
+  <div class="ab big" style="left:52px;bottom:70px;font-size:170px">17</div>
+  <div class="ab" style="left:250px;bottom:90px;font:700 46px Inter;color:#888">déc.</div>
+  <div class="ab" id="a2C" style="left:30px;bottom:40px;width:220px;height:220px;border:10px solid var(--red);border-radius:50%"></div>`,
+ q=>{const c=q('#a2C');return t=>{const k=eo(P(t,K.expire+.15,.4));c.style.transform=`scale(${lerp(1.6,1,k)}) rotate(-10deg)`;c.style.opacity=k}});
+
+/* Horloge */
+const bClk=tile('wClk','',1,1,1,1,`
+  <svg class="ab" style="inset:30px" viewBox="-100 -100 200 200">
+    <circle r="92" fill="#f6f6f6" stroke="#ddd" stroke-width="2"/>
+    ${Array.from({length:60},(_,i)=>`<line y1="-86" y2="${i%5?-82:-77}" stroke="#999" stroke-width="${i%5?.6:1.4}" transform="rotate(${i*6})"/>`).join('')}
+    ${[['XII',0,-62],['III',62,0],['VI',0,62],['IX',-62,0]].map(([s,x,y])=>`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="15" font-family="Georgia,serif" fill="#333">${s}</text>`).join('')}
+    <line id="cH" y2="-44" stroke="#111" stroke-width="5" stroke-linecap="round"/><line id="cM" y2="-70" stroke="#111" stroke-width="3.4" stroke-linecap="round"/>
+    <line id="cS" y1="16" y2="-78" stroke="#e5322d" stroke-width="1.6"/><circle r="4.5" fill="#e5322d"/></svg>`,
+ q=>{const h=q('#cH'),m=q('#cM'),s=q('#cS');return t=>{const spin=1080*io(P(t,K.temps-.6,1.6));const mm=48+t*6+spin,hh=300+mm/12;
+  h.setAttribute('transform',`rotate(${hh})`);m.setAttribute('transform',`rotate(${mm})`);s.setAttribute('transform',`rotate(${Math.floor(t*2)*9})`)}});
+
+/* B. Wi-Fi au restaurant, à l'hôtel, chez un ami */
+const PLACES=[['Restaurant',ic.plate,'resto'],['Hôtel',ic.bed,'hotel'],['Chez un ami',ic.home,'ami']];
+const bB=tile('wB','',2,0,2,2,`
+  <div class="lb">Wi-Fi disponible<div class="sm">À proximité</div></div>
+  ${PLACES.map(([n,f],i)=>`<div class="ab bRow" style="left:52px;right:52px;top:${190+i*170}px;height:146px;border-radius:40px;background:#fff;box-shadow:0 14px 30px -18px #0005;display:flex;align-items:center;gap:26px;padding:0 34px;transform-origin:0 50%">
+     <div style="width:92px;height:92px;border-radius:28px;background:#111;display:grid;place-items:center">${f('#c6f432')}</div>
+     <div style="flex:1"><div style="font:700 44px Inter">${n}</div><div class="bSt" style="font:600 28px Inter;color:#1aa52a">Connecté</div></div>
+     <div class="bW" style="position:relative;width:70px;height:70px"><div class="bOn ab">${wifi('#1aa52a',70)}</div><div class="bOff ab" style="opacity:0">${noWifi('#e5322d',70)}</div></div></div>`).join('')}
+  <div class="pill" id="bGo" style="left:52px;bottom:44px;height:96px;padding:0 34px;background:#111;color:#fff;font-size:36px">${ic.phone('#fff',48)}Tu pars…</div>`,
+ (q,qa)=>{const rows=qa('.bRow'),sts=qa('.bSt'),on=qa('.bOn'),off=qa('.bOff'),gob=q('#bGo');return t=>{
+  rows.forEach((r,i)=>{const e=bk(P(t,K[PLACES[i][2]]-.1,.45));r.style.transform=`translateX(${(1-cl(e))*-120}px) scale(${cl(.8+.2*e,0,1.05)})`;r.style.opacity=cl(e*2);
+    const lost=P(t,K.partir+.6+i*.25,.3);on[i].style.opacity=1-lost;off[i].style.opacity=lost;
+    sts[i].textContent=lost>.5?'Hors de portée':'Connecté';sts[i].style.color=lost>.5?'#e5322d':'#1aa52a';});
+  const g=P(t,K.partir-.2,2.2);gob.style.opacity=cl(g*5)*(1-P(t,K.partir+2.4,.4));gob.style.transform=`translateX(${eo(g)*420}px)`;}});
+
+/* C. Emporter la connexion partout : carte */
+const ROUTE="M90,560 C160,500 170,420 250,400 C340,378 360,300 450,280 C540,260 560,180 650,150 C700,135 740,120 780,90";
+const bC=tile('wC','',0,2,2,2,`
+  <svg class="ab" style="inset:0" width="920" height="920" viewBox="0 0 920 920">
+    <rect width="920" height="920" fill="#eeeeee"/>
+    <g fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round">
+      <path d="M-20,300 C200,320 400,260 940,330"/><path d="M-20,620 C300,600 600,700 940,640"/><path d="M200,-20 C230,300 180,600 240,940"/>
+      <path d="M560,-20 C520,300 640,600 600,940"/><path d="M-20,120 L940,200"/><path d="M380,940 C420,700 760,520 940,480"/></g>
+    <g fill="none" stroke="#d9d9d9" stroke-width="3"><path d="M-20,300 C200,320 400,260 940,330"/><path d="M200,-20 C230,300 180,600 240,940"/></g>
+    <g transform="translate(40,140)">
+      <path d="${ROUTE}" fill="none" stroke="#cfcfcf" stroke-width="16" stroke-linecap="round"/>
+      <path id="cR" d="${ROUTE}" fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <g id="cDot"><circle class="cRing" r="40" fill="none" stroke="#2fd23f" stroke-width="5"/><circle class="cRing" r="40" fill="none" stroke="#2fd23f" stroke-width="5"/>
+        <circle r="30" fill="#2fd23f"/><circle r="30" fill="none" stroke="#fff" stroke-width="6"/>
+        <g transform="translate(-14,-15) scale(1.2)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0" transform="scale(1)"/></g></g>
+    </g>
+  </svg>
+  <div class="ab" style="left:44px;top:44px;background:#fff;border-radius:32px;padding:22px 30px;box-shadow:0 14px 30px -16px #0005;display:flex;gap:18px;align-items:center">
+    ${wifi('#1aa52a',54)}<div><div style="font:700 38px Inter">Ta connexion</div><div style="font:600 28px Inter;color:#888">te suit partout</div></div></div>
+  <div class="ab" style="left:44px;bottom:44px;right:44px;display:flex;gap:16px">
+    <div style="background:#111;color:#fff;border-radius:26px;padding:18px 26px;font:700 32px Inter;display:flex;gap:12px;align-items:center">${ic.arrow('#fff',40)}12 km</div>
+    <div style="background:#fff;border-radius:26px;padding:18px 26px;font:700 32px Inter;display:flex;gap:12px;align-items:center;box-shadow:0 10px 24px -14px #0005">${ic.check('#1aa52a',38)}Toujours connecté</div></div>`,
+ (q,qa)=>{const r=q('#cR'),dot=q('#cDot'),rings=qa('.cRing');const path=r;return t=>{
+  const k=io(P(t,K.emporter-.6,3.2));r.setAttribute('stroke-dashoffset',1-k);
+  const L=path.getTotalLength(),pt=path.getPointAtLength(L*k);dot.setAttribute('transform',`translate(${pt.x},${pt.y})`);
+  rings.forEach((g,i)=>{const ph=((t*.9)+i*.5)%1;g.setAttribute('r',30+ph*60);g.setAttribute('opacity',1-ph)});}});
+
+/* D. Découvre DataSave */
+const bD=tile('wD','g',2,2,2,1,`
+  <div class="ab" id="dLogo" style="left:52px;top:50%;margin-top:-130px">${logo(260)}</div>
+  <div class="ab" style="left:350px;top:110px"><div class="big" id="dName" style="font-size:130px">DataSave</div>
+  <div id="dSub" style="font:600 42px Inter;color:#c6f432;margin-top:18px">L'application intelligente</div></div>`,
+ q=>{const l=q('#dLogo'),n=q('#dName'),s=q('#dSub');return t=>{
+  const k=bk(P(t,K.decouvre,.55));l.style.transform=`scale(${cl(k,0,1.2)}) rotate(${(1-cl(k))*-30}deg)`;l.style.opacity=cl(k*2);
+  const e=eo(P(t,K.decouvre+.35,.5));n.style.transform=`translateX(${(1-e)*80}px)`;n.style.opacity=e;
+  pop(s,t,K.appli,.4,.7);}});
+
+/* D2. Stocker puis utiliser */
+const bD2=tile('wD2','k',2,3,2,1,`
+  <div class="lb">Comment ça marche</div>
+  <div class="ab" style="left:52px;right:52px;top:150px;display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:center">
+    <div class="st" style="background:#1d1d1f;border-radius:36px;padding:28px;text-align:center">${wifi('#c6f432',80)}<div style="font:800 44px Inter;margin-top:10px">Stocker</div><div style="font:600 28px Inter;color:#999">sur le Wi-Fi</div></div>
+    <div class="st">${ic.arrow('#c6f432',80)}</div>
+    <div class="st" style="background:#c6f432;color:#111;border-radius:36px;padding:28px;text-align:center">${ic.phone('#111',80)}<div style="font:800 44px Inter;margin-top:10px">Utiliser</div><div style="font:600 28px Inter;color:#3c4a10">plus tard</div></div>
+  </div>`,
+ (q,qa)=>{const st=qa('.st');return t=>{pop(st[0],t,K.stocker-.1,.45,.6);pop(st[1],t,K.wifi1,.4,.3);pop(st[2],t,K.utiliser-.1,.45,.6)}});
+
+/* E. Stockage 2,5 Go par jour */
+const bE=tile('wE','',0,4,1,1,`
+  <div class="lb">Stockage<div class="sm" style="display:flex;align-items:center;gap:8px"><i id="eDot" style="width:14px;height:14px;border-radius:50%;background:#1aa52a;display:block"></i><span id="eSt">Wi-Fi connecté</span></div></div>
+  <div class="ab" style="left:44px;top:168px;display:flex;align-items:baseline;gap:8px"><span class="big" id="eV" style="font-size:100px;font-weight:700">0,0</span><span style="font:700 44px Inter;color:#888">Go</span></div>
+  <div class="ab" style="left:52px;right:52px;top:300px;height:70px;display:flex;gap:10px">
+    ${Array.from({length:5},()=>`<i style="flex:1;border-radius:14px;background:#e3e3e3;display:block;position:relative;overflow:hidden"><b style="position:absolute;inset:0;background:#2fd23f;transform-origin:50% 100%;transform:scaleY(0)"></b></i>`).join('')}</div>
+  <div class="ab sm" style="left:52px;bottom:26px;font-size:26px">jusqu'à 2,5 Go par jour</div>`,
+ (q,qa)=>{const v=q('#eV'),bs=qa('b');return t=>{const k=io(P(t,K.go-1,2.2));v.textContent=go(2.5*k);bs.forEach((b,i)=>b.style.transform=`scaleY(${cl(k*5-i)})`)}});
+
+/* E2. Loin du Wi-Fi */
+const bE2=tile('wE2','k',1,4,1,1,`
+  <div class="lb">Distance<div class="sm">du Wi-Fi</div></div>
+  <div class="ab" style="right:44px;top:44px">${noWifi('#777',56)}</div>
+  <div class="ab" style="left:44px;top:168px;display:flex;align-items:baseline;gap:8px"><span class="big" id="e2V" style="font-size:100px;font-weight:700">0</span><span style="font:700 44px Inter;color:#888">km</span></div>
+  <div class="pill" id="e2P" style="left:44px;bottom:40px;height:72px;padding:0 24px;background:#c6f432;color:#111;font-size:30px">${ic.check('#111',32)}2,5 Go dispo</div>`,
+ q=>{const v=q('#e2V'),p=q('#e2P');return t=>{v.textContent=Math.round(350*io(P(t,K.loin-.8,1.6)));pop(p,t,K.loin+.4,.4)}});
+
+/* F0. Connexion perdue → plus besoin de regretter */
+const bF0=tile('wF0','r',0,5,2,1,`
+  <div class="ab" style="left:52px;top:52px">${noWifi('#fff',110)}</div>
+  <div class="ab" id="f0T" style="left:52px;top:200px;font:800 86px/1 Inter;letter-spacing:-.03em">Connexion perdue
+    <i id="f0S" style="position:absolute;left:-10px;right:-10px;top:48%;height:12px;background:#fff;border-radius:6px;transform-origin:0 50%;transform:scaleX(0);display:block"></i></div>
+  <div class="pill" id="f0P" style="right:52px;top:52px;height:90px;padding:0 34px;background:#c6f432;color:#111;font-size:40px">Plus de regrets</div>`,
+ q=>{const s=q('#f0S'),p=q('#f0P');return t=>{s.style.transform=`scaleX(${eo(P(t,K.perdue+.2,.4))})`;pop(p,t,K.perdue+.5,.45)}});
+
+/* F. VPN Data */
+const bF=tile('wF','k',2,4,2,2,`
+  <div class="lb">VPN Data<div class="sm" id="fSt">Désactivé</div></div>
+  <div class="ab" style="right:52px;top:52px">${logo(110)}</div>
+  <div class="ab" id="fTg" style="left:50%;top:230px;margin-left:-200px;width:400px;height:200px;border-radius:100px;background:#3a3a3c;box-shadow:inset 0 4px 12px #0008">
+    <i id="fKn" style="position:absolute;top:16px;left:16px;width:168px;height:168px;border-radius:50%;background:#fff;box-shadow:0 8px 20px #0007;display:block"></i></div>
+  <div class="ab" style="left:52px;right:52px;top:500px;display:flex;justify-content:space-between;align-items:baseline">
+    <div><div style="font:600 30px Inter;color:#999">Données stockées</div><div style="display:flex;align-items:baseline;gap:8px"><span class="big" id="fV" style="font-size:120px;font-weight:700">2,50</span><span style="font:700 46px Inter;color:#888">Go</span></div></div>
+    <div id="fSp" style="text-align:right;opacity:0"><div style="font:600 30px Inter;color:#999">Débit</div><div style="font:800 56px Inter;color:#2fd23f">12,4 Mo/s</div></div></div>
+  <div class="ab" style="left:52px;right:52px;top:720px;height:26px;border-radius:13px;background:#2a2a2c;overflow:hidden"><i id="fBar" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#1fb52f,#3cff4f);transform-origin:0 50%;box-shadow:0 0 30px #3cff4f"></i></div>
+  <div class="ab" id="fNote" style="left:52px;bottom:52px;font:600 32px Inter;color:#999">Prêt à l'emploi, où que tu sois</div>`,
+ q=>{const tg=q('#fTg'),kn=q('#fKn'),st=q('#fSt'),v=q('#fV'),sp=q('#fSp'),bar=q('#fBar'),note=q('#fNote');return t=>{
+  const k=bk(P(t,K.vpn,.45)),on=t>=K.vpn;
+  kn.style.left=(16+200*cl(k,0,1.05))+'px';tg.style.background=on?'#2fd23f':'#3a3a3c';
+  st.textContent=on?'Activé':'Désactivé';st.style.color=on?'#2fd23f':'#9a9a9a';
+  const use=P(t,K.vpn+.3,8);const val=2.5-.12*use;v.textContent=val.toFixed(2).replace('.',',');bar.style.transform=`scaleX(${val/2.5})`;
+  sp.style.opacity=eo(P(t,K.vpn+.3,.4));sp.lastElementChild.textContent=(11.6+Math.abs(Math.sin(t*3))*1.8).toFixed(1).replace('.',',')+' Mo/s';
+  note.textContent=t>=K.stockees?'Tes données stockées sont utilisées':"Prêt à l'emploi, où que tu sois";note.style.color=t>=K.stockees?'#c6f432':'#999';}});
+
+/* G. Télécharger */
+const bG=tile('wG','',0,6,2,1,`
+  <div class="ab" style="left:52px;top:52px">${logo(170)}</div>
+  <div class="ab" style="left:256px;top:60px"><div style="font:800 64px Inter;letter-spacing:-.03em">DataSave</div><div style="font:600 30px Inter;color:#888">Disponible maintenant</div></div>
+  <div class="ab" style="left:52px;right:52px;bottom:52px;height:110px;border-radius:55px;background:#e6e6e6;overflow:hidden">
+    <i id="gBar" style="position:absolute;inset:0;background:#111;transform-origin:0 50%;transform:scaleX(0);display:block"></i>
+    <div id="gTx" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:800 44px Inter;color:#111">${ic.down('#111')}Télécharger</div></div>
+  <svg class="ab" id="gCur" width="80" height="80" viewBox="0 0 24 24" style="left:0;top:0"><path d="M5 3l14 8-6 1.5L16 20l-3 1.3-3-7.3L5 18z" fill="#fff" stroke="#111" stroke-width="1.2"/></svg>`,
+ q=>{const bar=q('#gBar'),tx=q('#gTx'),cur=q('#gCur');return t=>{
+  const tc=K.telecharge+.25,m=eo(P(t,K.attends,tc-K.attends));
+  cur.style.transform=`translate(${lerp(820,470,m)}px,${lerp(120,330,m)}px) scale(${t>tc&&t<tc+.15?.85:1})`;cur.style.opacity=1-P(t,tc+.6,.3);
+  const k=io(P(t,tc,2.6));bar.style.transform=`scaleX(${k})`;
+  const done=k>=1,busy=t>=tc&&!done;
+  tx.style.color=k>.55?'#fff':'#111';
+  tx.innerHTML=done?ic.check('#c6f432',44)+'Installé':busy?`Téléchargement ${Math.round(k*100)} %`:ic.down('#111')+'Télécharger';}});
+
+/* G2. Offre */
+const bG2=tile('wG2','k',2,6,2,1,`
+  <div class="lb">Offre de décembre<div class="sm">Promotion exceptionnelle</div></div>
+  <div class="pill" id="g2B" style="right:52px;top:52px;height:84px;padding:0 30px;background:var(--red);color:#fff;font-size:42px">-80 %</div>
+  <div class="ab" id="g2P" style="left:52px;top:190px;display:flex;align-items:baseline;gap:16px;transform-origin:0 60%"><span class="big" style="font-size:150px;color:#c6f432">1 000</span><span style="font:800 54px Inter;color:#c6f432">FCFA</span></div>
+  <div class="ab" id="g2O" style="left:52px;bottom:40px;font:700 40px Inter;color:#aaa">Au lieu de <span style="position:relative;display:inline-block">5 000 FCFA<i id="g2S" style="position:absolute;left:-6px;right:-6px;top:52%;height:7px;background:var(--red);border-radius:4px;transform-origin:0 50%;transform:scaleX(0);display:block"></i></span></div>`,
+ q=>{const p=q('#g2P'),o=q('#g2O'),s=q('#g2S'),b=q('#g2B');return t=>{
+  pop(p,t,K.seulement+.2,.5,.3);pop(o,t,K.lieu,.4,.7);s.style.transform=`scaleX(${eo(P(t,K.cinq+.3,.35))})`;pop(b,t,K.cinq+.6,.45)}});
+
+/* G3. Tout le mois de décembre (calendrier) */
+const bG3=tile('wG3','k',0,7,2,2,`
+  <div class="lb">Décembre<div class="sm">2026</div></div>
+  <div class="ab" style="right:52px;top:56px;background:#2a2a2c;border-radius:30px;padding:12px 26px;font:700 30px Inter">1 000 FCFA tout le mois</div>
+  <div class="ab" style="left:52px;right:52px;top:200px;display:grid;grid-template-columns:repeat(7,1fr);gap:14px;text-align:center">
+    ${['L','M','M','J','V','S','D'].map(d=>`<div style="font:600 28px Inter;color:#777">${d}</div>`).join('')}
+    <div></div>${Array.from({length:31},(_,i)=>`<div class="day" style="aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 34px Inter;color:#ddd;border:2px solid #333">${i+1}</div>`).join('')}
+  </div>`,
+ (q,qa)=>{const ds=qa('.day');return t=>{ds.forEach((d,i)=>{const k=P(t,K.decembre-.7+i*.035,.2);d.style.background=k>.5?'#c6f432':'transparent';d.style.color=k>.5?'#111':'#ddd';d.style.borderColor=k>.5?'#c6f432':'#333';d.style.transform=`scale(${1+.25*Math.sin(Math.PI*k)})`})}});
+
+/* H. Slogan */
+const bH=tile('wH','g',2,7,2,1,`
+  <div class="ab" style="left:52px;top:56px;display:flex;align-items:center;gap:18px">${logo(90)}<span style="font:800 50px Inter">DataSave</span></div>
+  <div class="ab" id="h1" style="left:52px;top:190px;font:800 66px/1.1 Inter;letter-spacing:-.03em">Stocke tes Mo aujourd'hui,</div>
+  <div class="ab" id="h2" style="left:52px;top:290px;font:800 66px/1.1 Inter;letter-spacing:-.03em;color:#c6f432">utilise-les demain !</div>`,
+ q=>{const a=q('#h1'),b=q('#h2');return t=>{
+  const e1=eo(P(t,K.tag1+.4,.45)),e2=eo(P(t,K.tag2,.4));
+  a.style.transform=`translateY(${(1-e1)*40}px)`;a.style.opacity=e1;b.style.transform=`translateY(${(1-e2)*40}px)`;b.style.opacity=e2;}});
+
+/* tuiles décoratives pour la vue d'ensemble */
+tile('wX1','l',2,8,1,1,`<div class="lb">Prix<div class="sm" style="color:#3c4a10">en décembre</div></div><div class="ab big" style="left:52px;bottom:60px;font-size:110px">1 000<span style="font-size:40px;letter-spacing:0"> F</span></div>`);
+tile('wX2','',3,8,1,1,`<div class="ab" style="inset:0;display:grid;place-items:center">${logo(250)}</div>`);
+
+/* ============ CAMÉRA ============ */
+const shot=(b,s,rz=0,rx=12)=>({...center(b),s,rz,rx});
+const both=(b1,b2,s,rz=0,rx=12)=>{const c1=center(b1),c2=center(b2);return {x:(c1.x+c2.x)/2,y:(c1.y+c2.y)/2,s,rz,rx}};
+const SHOTS=[
+ {a:0,c:{...center(bA),s:.75,rz:0,rx:8}},
+ {a:.25,c:shot(bA,1.02,-5)},
+ {a:K.temps-.5,c:both(bA,bClk,.98,4)},
+ {a:4.1,c:shot(bB,1.0,-5)},
+ {a:10.6,c:shot(bC,1.0,5)},
+ {a:K.decouvre-.35,c:shot(bD,1.02,-4),flash:1},
+ {a:K.stocker-.6,c:shot(bD2,1.02,4)},
+ {a:23.8,c:shot(bE,1.9,-5)},
+ {a:K.loin-1.1,c:shot(bE2,1.9,5)},
+ {a:33.3,c:shot(bF0,1.02,-4)},
+ {a:K.avec-.3,c:shot(bF,1.0,5)},
+ {a:42.9,c:shot(bG,1.02,-4)},
+ {a:K.seulement-.2,c:shot(bG2,1.02,4)},
+ {a:K.decembre-1.1,c:shot(bG3,1.0,-4)},
+ {a:K.lieu-.3,c:shot(bG2,1.02,5)},
+ {a:K.tag1-.4,c:shot(bH,1.02,-4)},
+ {a:T_OUT,c:{x:940,y:2140,s:.42,rz:0,rx:0},slow:1}
+];
+const TR=.7;
+const drift=(c,p)=>({x:c.x+30*p,y:c.y+10*p,s:c.s*(1+.05*p),rz:c.rz*(1-.35*p),rx:c.rx});
+const camAt=t=>{
+  let i=0;while(i+1<SHOTS.length&&t>=SHOTS[i+1].a)i++;
+  const cur=SHOTS[i],nxt=SHOTS[i+1],len=(nxt?nxt.a:DUR)-cur.a,p=cl((t-cur.a)/len);
+  const c=cur.slow?cur.c:drift(cur.c,p);
+  if(i===0)return {...c,blur:0};
+  const prev=SHOTS[i-1],pc=prev.slow?prev.c:drift(prev.c,1);
+  const d=cur.slow?1.5:Math.min(TR,len*.6),k=io(cl((t-cur.a)/d)),v=Math.sin(Math.PI*cl((t-cur.a)/d));
+  return {x:lerp(pc.x,c.x,k),y:lerp(pc.y,c.y,k),s:lerp(pc.s,c.s,k)*(1-.12*v*(cur.slow?0:1)),rz:lerp(pc.rz,c.rz,k),rx:lerp(pc.rx,c.rx,k),blur:cur.slow?0:v*7};
+};
+
+/* ============ RENDU D'UNE IMAGE ============ */
+const stage=document.getElementById('stage'),cap=document.getElementById('cap'),end=document.getElementById('end'),flash=document.getElementById('flash');
+let showCaps=true;
+const render=t=>{
+  const c=camAt(t);
+  world.style.transform=`translate(540px,960px) rotateX(${c.rx}deg) rotateZ(${c.rz}deg) scale(${c.s}) translate(${-c.x}px,${-c.y}px)`;
+  world.style.filter=c.blur>.4?`blur(${c.blur.toFixed(1)}px)`:'none';
+  W.forEach((w,i)=>{const k=bk(P(t,i*.025,.5));w.el.style.transform=`scale(${cl(.6+.4*k,0,1.05)})`;w.el.style.opacity=cl(k*2);w.upd(t)});
+  let html='';
+  if(showCaps&&t<T_OUT){
+    const ch=CH.find(x=>t>=x.a&&t<x.end);
+    if(ch){const wi=ch.ws.reduce((a,w,i)=>t>=w.st?i:a,0);
+      html='<span>'+ch.ws.map((w,i)=>i===wi?`<b>${esc(w.w)}</b>`:esc(w.w)).join(' ')+'</span>';
+      const e=eo(P(t,ch.a,.14));cap.style.transform=`scale(${.85+.15*e})`;cap.style.opacity=e;}
+  }
+  if(cap.innerHTML!==html)cap.innerHTML=html;
+  const ke=P(t,T_END,.45);end.style.opacity=ke;
+  [...end.children].forEach((el,i)=>{const e=eo(P(t,T_END+.15+i*.18,.45));el.style.transform=`translateY(${(1-e)*50}px)`;el.style.opacity=e});
+  const fl=SHOTS.find(s=>s.flash);flash.style.opacity=(t>K.decouvre&&t<K.decouvre+.35?.6*(1-P(t,K.decouvre,.35)):0);
+};
+window.__render=render;window.__DUR=DUR;window.__CH=CH;
+
+/* ============ LECTEUR (avec la voix) ============ */
+const wrap=document.getElementById('wrap');
+const isRender=location.hash==='#render';
+if(isRender)document.body.classList.add('render');
+const fit=()=>{stage.style.transform=isRender?'none':`scale(${wrap.clientWidth/1080})`};
+const ro=new ResizeObserver(fit);ro.observe(wrap);fit();
+const audio=document.getElementById('voice');
+const playB=document.getElementById('play'),scrub=document.getElementById('scrub'),tm=document.getElementById('tm');
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const SC=[['Forfait expiré',0],['Wi-Fi laissé derrière toi',4.1],['Emporter la connexion',10.6],['Découvre DataSave',K.decouvre-.35],['Stocker puis utiliser',K.stocker-.6],['2,5 Go par jour',23.8],['Loin du Wi-Fi',K.loin-1.1],['Plus de regrets',33.3],['VPN Data',K.avec-.3],['Télécharger',42.9],['Offre 1 000 FCFA',K.seulement-.2],['Slogan',K.tag1-.4],['Vue d’ensemble',T_OUT]];
+let playing=false,t=0,last=0;
+const ui=()=>{scrub.value=Math.round(t/DUR*1000);tm.textContent=`${fmt(t)} / ${fmt(DUR)}`;
+  let i=0;SC.forEach((s,k)=>{if(t>=s[1])i=k});[...document.querySelectorAll('#scenes li')].forEach((li,k)=>li.classList.toggle('on',k===i))};
+const syncAudio=()=>{if(t<AUDIO_END){audio.currentTime=t;if(playing)audio.play().catch(()=>{})}else audio.pause()};
+const loop=now=>{
+  if(playing){
+    if(!audio.paused&&!audio.ended&&t<AUDIO_END-.05)t=audio.currentTime;else t+=(now-last)/1000;
+    last=now;if(t>=DUR){t=DUR;playing=false;playB.textContent='Rejouer'}
+    render(t);ui();
+  }
+  requestAnimationFrame(loop);
+};
+playB.addEventListener('click',()=>{
+  if(playing){playing=false;audio.pause();playB.textContent='Lecture';return}
+  if(t>=DUR)t=0;playing=true;last=performance.now();playB.textContent='Pause';syncAudio();
+});
+scrub.addEventListener('input',()=>{t=scrub.value/1000*DUR;syncAudio();render(t);ui()});
+document.getElementById('caps').addEventListener('change',e=>{showCaps=e.target.checked;render(t)});
+document.getElementById('scenes').innerHTML=SC.map(([n,a],i)=>`<li data-i="${i}">${esc(n)} <span class="muted">${fmt(Math.max(0,a))}</span></li>`).join('');
+document.getElementById('scenes').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;t=Math.max(0,SC[+li.dataset.i][1]);syncAudio();render(t);ui()});
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();playB.click()}});
+render(isRender?0:K.vpn+1.5);ui();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
