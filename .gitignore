@@ -1,3 +1,8 @@
 motion-chariow/*.mp4
 datasave/*.mp4
 histoire/*.mp4
+histoire-blender/frames/
+histoire-blender/bake.json
+histoire-blender/__pycache__/
+histoire-blender/*.mp4
+histoire-blender/*.mov

@@ -544,6 +544,7 @@ function render(t){
   if(ov.cap.textContent!==w)ov.cap.textContent=w;
 }
 window.__render=render;window.__DUR=DUR;window.__ready=false;
+window.__X={scene,sun,CH,SH,cam,rain,rainGeo,tmpL,FACES,R}; // accès pour l'export Blender
 
 /* ================= LECTEUR ================= */
 const wrap=document.getElementById('wrap'),stage=document.getElementById('stage');
