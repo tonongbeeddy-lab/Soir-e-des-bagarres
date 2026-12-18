@@ -7,3 +7,7 @@ histoire-blender/__pycache__/
 histoire-blender/*.mp4
 histoire-blender/*.mov
 histoire-blender/frames_dn/
+club-jass/*.mp4
+club-jass/clips/
+club-jass/__pycache__/
+club-jass/stills/
