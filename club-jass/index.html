@@ -362,18 +362,21 @@ const CT={};{const p=S.contact;
   CT.ic=$('div','ab',CT.c,{left:'335px',top:'60px',width:'230px',height:'230px'},`<svg viewBox="0 0 100 100" width="230" height="230"><path d="M50 8a40 40 0 0 0-34 61L10 92l24-6A40 40 0 1 0 50 8z" fill="#fff"/><path d="M36 30c2-2 5-2 6 1l3 7c1 2 0 3-1 4l-3 3c2 5 7 10 12 12l3-3c1-1 2-2 4-1l7 3c3 1 3 4 1 6-3 4-8 6-13 4-10-4-18-12-22-22-2-5 0-10 3-14z" fill="#25D366"/></svg>`);
   CT.t1=words(CT.c,'Rejoignez-nous',{position:'absolute',left:0,right:0,top:'320px',textAlign:'center',font:'900 80px Poppins'});
   CT.t2=words(CT.c,'sur WhatsApp',{position:'absolute',left:0,right:0,top:'420px',textAlign:'center',font:'900 80px Poppins',color:'#0b3d1d'});
-  CT.num=$('div','ab',CT.c,{left:'50px',right:'50px',top:'580px',height:'230px',borderRadius:'40px',background:'linear-gradient(160deg,#a3244a,#8E1B3A 45%,#6E1029)',boxShadow:'0 20px 40px rgba(0,0,0,.25)',display:'flex',alignItems:'center',justifyContent:'center',gap:'34px'});
-  CT.pairs=['53','01','29','41'].map(s=>{const g=$('div','',CT.num,{display:'flex'});g._d=[...s].map(ch=>$('span','t900',g,{fontSize:'124px',color:'#fff',display:'inline-block',lineHeight:'1'},ch));return g});
-  CT.btn=$('div','ab',CT.c,{left:'150px',right:'150px',top:'900px',height:'150px',borderRadius:'999px',background:'#FFF8F0',color:'#0E5C2C',font:'900 54px/150px Poppins',textAlign:'center',boxShadow:'0 14px 0 #c9bba9,0 26px 40px rgba(0,0,0,.25)'},'Écrire maintenant');
-  CT.hand=$('div','ab',CT.c,{left:'560px',top:'980px',width:'150px',height:'150px'},`<svg viewBox="0 0 100 100" width="150" height="150"><path d="M38 12c0-5 8-5 8 0v34l2-1V36c0-5 8-5 8 0v10l2-1v-5c0-5 8-5 8 0v8l2-1c0-5 8-5 8 0v22c0 14-10 24-24 24h-2C38 93 32 88 26 80L14 62c-3-4 2-9 6-6l10 8 8-2z" fill="#FFF8F0" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round"/></svg>`);
-  CT.info=$('div','ab t500',CT.c,{left:0,right:0,top:'1130px',textAlign:'center',fontSize:'44px',color:'#0b3d1d'},'Inscriptions et informations');
-  CT.ripple=$('div','ab',CT.c,{left:'450px',top:'975px',width:'20px',height:'20px',borderRadius:'50%',border:'5px solid #fff',opacity:0});
+  CT.num=$('div','ab',CT.c,{left:'50px',right:'50px',top:'570px',height:'340px',borderRadius:'40px',background:'linear-gradient(160deg,#a3244a,#8E1B3A 45%,#6E1029)',boxShadow:'0 20px 40px rgba(0,0,0,.25)'});
+  CT.pre=$('div','ab t900',CT.num,{left:0,right:0,top:'34px',textAlign:'center',fontSize:'86px',color:'#F2C230',lineHeight:'1',whiteSpace:'nowrap'},'+229 01');
+  CT.row=$('div','ab',CT.num,{left:0,right:0,top:'150px',display:'flex',justifyContent:'center',gap:'34px'});
+  CT.pairs=['53','01','29','41'].map(s=>{const g=$('div','',CT.row,{display:'flex'});g._d=[...s].map(ch=>$('span','t900',g,{fontSize:'124px',color:'#fff',display:'inline-block',lineHeight:'1'},ch));return g});
+  CT.btn=$('div','ab',CT.c,{left:'150px',right:'150px',top:'990px',height:'150px',borderRadius:'999px',background:'#FFF8F0',color:'#0E5C2C',font:'900 54px/150px Poppins',textAlign:'center',boxShadow:'0 14px 0 #c9bba9,0 26px 40px rgba(0,0,0,.25)'},'Écrire maintenant');
+  CT.hand=$('div','ab',CT.c,{left:'560px',top:'1070px',width:'150px',height:'150px'},`<svg viewBox="0 0 100 100" width="150" height="150"><path d="M38 12c0-5 8-5 8 0v34l2-1V36c0-5 8-5 8 0v10l2-1v-5c0-5 8-5 8 0v8l2-1c0-5 8-5 8 0v22c0 14-10 24-24 24h-2C38 93 32 88 26 80L14 62c-3-4 2-9 6-6l10 8 8-2z" fill="#FFF8F0" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round"/></svg>`);
+  CT.info=$('div','ab t500',CT.c,{left:0,right:0,top:'1215px',textAlign:'center',fontSize:'44px',color:'#0b3d1d'},'Inscriptions et informations');
+  CT.ripple=$('div','ab',CT.c,{left:'450px',top:'1065px',width:'20px',height:'20px',borderRadius:'50%',border:'5px solid #fff',opacity:0});
 }
 function rContact(t){const c=CUE;
   cardIn(CT.c,t,c.inscrire-.25,-10);
   const ki=eob(P(t,c.inscrire,.5));tf(CT.ic,`scale(${ki.toFixed(3)}) rotate(${(-25*(1-ki)).toFixed(1)}deg)`);
   wordsAnim(CT.t1,t,c.inscrire+.2);wordsAnim(CT.t2,t,c.whatsapp+.6);
   const kn=eox(P(t,c.d[0]-.5,.4));op(CT.num,kn);tf(CT.num,`scale(${(.9+.1*kn).toFixed(3)})`);
+  const kp0=eob(P(t,c.d[0]-.45,.4));op(CT.pre,cl(kp0*2));tf(CT.pre,`translateY(${(30*(1-kp0)).toFixed(1)}px) scale(${kp0.toFixed(3)})`);
   // le numéro s'écrit chiffre par chiffre, puis pulse à la répétition
   CT.pairs.forEach((g,i)=>{g._d.forEach((d,j)=>{const a=c.d[i]+j*.18,k=eob(P(t,a,.3));op(d,cl(k*2));tf(d,`translateY(${(40*(1-k)).toFixed(1)}px) scale(${k.toFixed(3)})`)});
     const r=c.rep[i],kp=P(t,r,.45);const s=1+.14*Math.sin(kp*Math.PI);if(t>c.rep[0]-.1)tf(g,`scale(${s.toFixed(3)})`);g.style.color='';g._d.forEach(d=>d.style.color=kp>0&&kp<1?'#F2C230':'#fff')});
@@ -394,7 +397,7 @@ const FN={};{const p=S.fin;
   FN.rib=$('div','ab',p,{left:'90px',top:'1040px',width:'900px',height:'250px',borderRadius:'40px',background:'linear-gradient(160deg,#ffe27a,#F2C230 45%,#c9971a)',boxShadow:'0 20px 40px rgba(0,0,0,.28)',transformOrigin:'50% 50%',overflow:'hidden'});
   FN.r1=$('div','ab slog',FN.rib,{left:0,right:0,top:'40px',textAlign:'center',fontSize:'54px',color:'#6E1029'},'Plus qu’une tontine,');
   FN.r2=$('div','ab t900',FN.rib,{left:0,right:0,top:'118px',textAlign:'center',fontSize:'80px',color:'#0E5C2C'},'une famille !');
-  FN.tel=$('div','ab t800',p,{left:0,right:0,top:'1350px',textAlign:'center',fontSize:'44px',color:'#FFF8F0'},'WhatsApp · 53 01 29 41');
+  FN.tel=$('div','ab t800',p,{left:0,right:0,top:'1350px',textAlign:'center',fontSize:'44px',color:'#FFF8F0'},'WhatsApp · +229 01 53 01 29 41');
 }
 function rFin(t){const c=CUE,a=SCENES[7].a;
   cardIn(FN.c,t,a,8);logoAnim(FN.logo,t,a+.05);
