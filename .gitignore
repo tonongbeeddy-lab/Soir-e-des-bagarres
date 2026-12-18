@@ -6,3 +6,4 @@ histoire-blender/bake.json
 histoire-blender/__pycache__/
 histoire-blender/*.mp4
 histoire-blender/*.mov
+histoire-blender/frames_dn/
