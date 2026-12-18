@@ -11,3 +11,9 @@ club-jass/*.mp4
 club-jass/clips/
 club-jass/__pycache__/
 club-jass/stills/
+monstre/*.mp4
+monstre/stills/
+monstre/mix.wav
+monstre/sfx.json
+monstre/__pycache__/
+club-jass/__pycache__/
