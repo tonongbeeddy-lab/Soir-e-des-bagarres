@@ -1,0 +1,4 @@
+*.mp4
+stills/
+mix.wav
+__pycache__/

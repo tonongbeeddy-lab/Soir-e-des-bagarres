@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Une vengeance dans la peau de ma petite fille — Épisode 1</title>
+<style>
+@font-face{font-family:"DejaVu Serif Condensed";font-weight:700;src:url(fonts/DejaVuSerifCondensed-Bold.ttf)}
+html,body{margin:0;background:#000;overflow:hidden}
+#wrap{position:relative;width:1080px;height:1920px;transform-origin:0 0}
+#scene canvas{display:block}
+#sub{position:absolute;left:50%;top:1170px;transform:translate(-50%,0);white-space:nowrap;font:700 84px "DejaVu Serif Condensed",serif;color:#fff;
+  -webkit-text-stroke:14px #111;paint-order:stroke fill;letter-spacing:.5px;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.0),rgba(0,0,0,.55));pointer-events:none}
+#t1{font:700 104px/1.12 "DejaVu Serif Condensed",serif;color:#fff;-webkit-text-stroke:16px #111;paint-order:stroke fill;padding:0 60px;margin-top:-260px}
+#t1 span{color:#ffb3c7}
+#t2{margin-top:50px;font:700 62px/1.25 "DejaVu Serif Condensed",serif;color:#ffe08a;-webkit-text-stroke:11px #111;paint-order:stroke fill}
+#fin{position:absolute;left:0;right:0;top:880px;text-align:center;font:700 96px "DejaVu Serif Condensed",serif;color:#fff;-webkit-text-stroke:14px #111;paint-order:stroke fill;opacity:0;z-index:3}
+#fade{position:absolute;inset:0;background:#000;opacity:0;z-index:2}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.38));pointer-events:none}
+audio{position:fixed;bottom:8px;left:8px;z-index:9}
+</style></head><body>
+<div id="wrap"><div id="scene"></div><div id="vig"></div><div id="sub"></div>
+<div id="title"><div id="t1">Une vengeance dans la peau de <span>ma petite fille</span></div><div id="t2">Épisode 1<br>Une mère trop riche</div></div>
+<div id="fade"></div><div id="fin">À suivre…</div></div>
+<audio src="mix.mp3" controls></audio>
+<script src="three.min.js"></script><script src="data.js"></script>
+<script src="core.js"></script><script src="perso.js"></script><script src="decors.js"></script><script src="plans.js"></script>
+<script>if(location.hash.includes('render'))document.querySelector('audio').remove();
+else{const f=()=>{const k=Math.min(innerWidth/1080,innerHeight/1920);document.getElementById('wrap').style.transform=`scale(${k})`};addEventListener('resize',f);f()}</script>
+</body></html>
