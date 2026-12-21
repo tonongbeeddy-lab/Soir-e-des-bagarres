@@ -17,3 +17,11 @@ monstre/mix.wav
 monstre/sfx.json
 monstre/__pycache__/
 club-jass/__pycache__/
+pov3d/mhdata/
+pov3d/frames/
+pov3d/frames_dn/
+pov3d/test/
+pov3d/*.mp4
+pov3d/*.blend
+pov3d/*.blend1
+pov/son.wav
