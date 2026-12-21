@@ -25,3 +25,4 @@ pov3d/*.mp4
 pov3d/*.blend
 pov3d/*.blend1
 pov/son.wav
+pov3d/__pycache__/
