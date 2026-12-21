@@ -8,7 +8,7 @@ def dn(p):
     q = os.path.join(DN, os.path.basename(p))
     if os.path.exists(q) and os.path.getmtime(q) > os.path.getmtime(p): return
     im = cv2.imread(p)
-    im = cv2.fastNlMeansDenoisingColored(im, None, 7, 8, 5, 19)
+    im = cv2.fastNlMeansDenoisingColored(im, None, 5, 6, 5, 17)
     im = cv2.resize(im, (1080, 1920), interpolation=cv2.INTER_LANCZOS4)
     cv2.imwrite(q, im)
 

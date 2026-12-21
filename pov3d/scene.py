@@ -186,6 +186,8 @@ def build_sets():
     piv2 = link(bpy.data.objects.new('pivot_porte2', None)); piv2.location = (BX + .04, 4.4, 0)
     dp2 = box('porte2', (.86, .05, 2.06), (BX + .04 + .45, 4.4, 1.03), mat('porte_grise', (.80, .84, .86), .45), bev=.01); dp2.parent = piv2; dp2.matrix_parent_inverse = piv2.matrix_world.inverted()
     area('couloirB', (BX + .9, 5.6, 2.6), (BX + .9, 5.6, 0), 120, 1.0)
+    area('plafB', (BX, 1.5, 2.72), (BX, 1.5, 0), 190, 6.0, col=(1, .96, .9), sy=7.0)        # lumière directe (moins de bruit)
+    area('rebondB', (BX, 1.5, .25), (BX, 1.5, 3), 70, 6.5, col=(1, .9, .75), sy=7.5)      # faux rebond du parquet vers murs/plafond
     # C · chambre sombre : tapis vert, échelle murale, porte entrouverte éclairée
     room(CX, 7, 8, 2.7, wall_mat('mur_C', (.60, .55, .47)), tex_mat('bois_C', planches, (.45, .45), .5, .15), wall_mat('plafondC', (.55, .52, .47)), y0=2.0)
     vert = mh.fabric_mat('tapisC', col=(.10, .30, .24), sheen=.8, bump=.6)
@@ -202,6 +204,8 @@ def build_sets():
     area('fillC', (CX - .3, -1.0, 2.0), (CX, 2, 1.2), 35, 1.2, col=(1, .9, .78))
     area('fillC2', (CX, 2.0, 2.62), (CX, 2.0, 0), 70, 4.5, col=(1, .88, .72), sy=5.0)
     area('porteC', (CX + 2.0, 6.3, 1.2), (CX + 1, 2, 1), 40, .8, col=(1, .86, .62))
+    area('murC', (CX - .8, 2.2, 1.6), (CX + 3.5, 2.4, 1.3), 30, 2.5, col=(1, .88, .7), sy=2.0)
+    area('rebondC', (CX + .5, 2.0, .2), (CX + .5, 2.0, 3), 45, 6.0, col=(1, .86, .66), sy=7.0)   # faux rebond (moins de bruit)
     return piv, piv2
 
 # ------------------------------------------------------------------ personnages
@@ -227,7 +231,7 @@ moi.eyes.hide_render = True
 # tapis de yoga roulé tenu dans la main droite
 bpy.ops.mesh.primitive_cylinder_add(radius=.06, depth=.62, vertices=40)
 rouleau = bpy.context.object; rouleau.name = 'tapis_roule'
-rouleau.data.materials.append(mh.fabric_mat('tapis_noir', col=(.07, .07, .08), rough=.8, sheen=.3, bump=.5))
+rouleau.data.materials.append(mat('tapis_noir', (.06, .06, .065), .55))
 for p in rouleau.data.polygons: p.use_smooth = True
 rouleau.modifiers.new('b', 'BEVEL').width = .01
 rouleau.parent = moi.arm; rouleau.parent_type = 'BONE'; rouleau.parent_bone = 'hand_r'
