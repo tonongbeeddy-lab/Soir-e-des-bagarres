@@ -385,7 +385,7 @@ def frame_state(t):
             A = blend(A, tuple(Bp), up)
         pose_set(lina, *A, absolute=LEGS + (('upperarm_l', 'lowerarm_l', 'upperarm_r', 'lowerarm_r') if up < .5 else ()))
         faceset(lina, t, sourire=.35 + .5 * up, narquois=.4 * (1 - up), rire=.4 * up * abs(math.sin(t * 9)), plisse=.3)
-        place(tidji, AX + .85, 1.1, -.35); r, a, l, lift = shuffle(t); pose_set(tidji, r, a, l, lift=lift)
+        place(tidji, AX + .48, -.3, -.3); r, a, l, lift = shuffle(t); pose_set(tidji, r, a, l, lift=lift)
         faceset(tidji, t, rire=.4 + .3 * abs(math.sin(t * 7)), sourire=.5)
     elif t < T_C:
         # 2 · la porte bleue s'ouvre, elle sort en roulant des hanches ; Tidji déboule de la droite
