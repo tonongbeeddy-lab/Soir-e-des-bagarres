@@ -1,0 +1,1 @@
+{ "hosting": { "public": "web", "ignore": ["test*.html"] }, "database": { "rules": "regles.json" } }

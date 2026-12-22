@@ -1,0 +1,5 @@
+{ "rules": {
+  "joueurs": { ".read": "auth != null", "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 14 && newData.child('p').exists()" } },
+  "bulles": { ".read": "auth != null", "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.child('m').isString() && newData.child('m').val().length <= 90 && newData.child('t').isNumber()" } },
+  "coups": { "$uid": { ".read": "auth != null && auth.uid === $uid", "$id": { ".write": "auth != null && (auth.uid === $uid || (!data.exists() && newData.child('de').val() === auth.uid))", ".validate": "newData.child('d').isNumber() && newData.child('d').val() <= 60" } } }
+} }

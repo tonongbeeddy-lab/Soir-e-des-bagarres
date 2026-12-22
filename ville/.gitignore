@@ -1,0 +1,5 @@
+tex/
+__pycache__/
+web/test.html
+web/test2.html
+.firebase/

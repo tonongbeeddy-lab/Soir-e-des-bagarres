@@ -326,7 +326,7 @@ def garment(c, nm, inside, clamp, off, smooth, tex_fn, rough=.85, flare=0.):
     c.mesh(nm, R, F, U, mat(f'{c.name}_{nm}', tex, rough=rough, double=True, spec=.2), w)
     return R, F
 
-def skirt(c, nm, length, flare, tex_fn):
+def skirt(c, nm, length, flare, tex_fn, base=.016):
     """pagne / robe : tube lissé qui suit les hanches jusqu'au bas, pondéré bassin -> cuisses"""
     top = c.J_('joint-pelvis')[2] + .09
     bot = top - length
@@ -352,7 +352,7 @@ def skirt(c, nm, length, flare, tex_fn):
         t = j / (NR - 1); z = top + (bot - top) * t
         for a in range(NA):
             th = -math.pi + 2 * math.pi * a / NA
-            r = rad[j, a] + .016 + flare * t ** 1.5 + .012 * t * math.sin(a * 11 * 2 * math.pi / NA) + .004 * math.sin(a * 2.3 + j)
+            r = rad[j, a] + base * (.4 + .6 * min(1, t * 3)) + flare * t ** 1.5 + .012 * t * math.sin(a * 11 * 2 * math.pi / NA) + .004 * math.sin(a * 2.3 + j)
             x = math.sin(th) * r; y = cy - math.cos(th) * r
             P.append((x, y, z))
             down = min(max((hipz + .03 - z) / .2, 0), 1); side = min(max(x / .09 * .5 + .5, 0), 1)
@@ -376,12 +376,12 @@ def skirt(c, nm, length, flare, tex_fn):
     tex = save_tex(f'{c.name}_{nm}', col, msk, res, 88)
     c.mesh(nm, P, F, U, mat(f'{c.name}_{nm}', tex, rough=.8, double=True, spec=.2), W)
 
-def shoes(c, col, sole=(.9, .9, .88), rough=.45):
+def shoes(c, col, sole=(.9, .9, .88), rough=.45, nom='chaussure', haut=-.012):
     """chaussures : coques lissées autour des pieds"""
     for side, sg in (('l', 1), ('r', -1)):
         ankle = c.J_(f'joint-{side}-ankle')
         body = c.P[:13380]
-        m = (body[:, 2] < ankle[2] + .02) & (body[:, 0] * sg > 0)
+        m = (body[:, 2] < ankle[2] + max(.02, haut)) & (body[:, 0] * sg > 0)
         ft = body[m]
         y0, y1 = ft[:, 1].max() + .004, ft[:, 1].min() - .006
         NS, NA = 22, 24
@@ -390,7 +390,7 @@ def shoes(c, col, sole=(.9, .9, .88), rough=.45):
             t = j / (NS - 1); y = y0 + (y1 - y0) * t
             sl = ft[np.abs(ft[:, 1] - min(max(y, ft[:, 1].min() + .008), ft[:, 1].max() - .008)) < .018]
             xa, xb = sl[:, 0].min(), sl[:, 0].max()
-            zt = min(sl[:, 2].max(), ankle[2] - .012)
+            zt = min(sl[:, 2].max(), ankle[2] + haut)
             rings.append([(xa + xb) / 2, y, (xb - xa) / 2 + .0025, zt * (1 - .18 * sstep(.45, 1, t)) + .005])
         R = np.array(rings)
         for _ in range(2): R[1:-1, [0, 2, 3]] = (R[:-2, [0, 2, 3]] + 2 * R[1:-1, [0, 2, 3]] + R[2:, [0, 2, 3]]) / 4
@@ -423,8 +423,8 @@ def shoes(c, col, sole=(.9, .9, .88), rough=.45):
             a = px / res * 2 * math.pi; s = math.sin(a)
             img[:, px] = sole if s < -.55 else col
         img += (np.random.default_rng(2).random((res, res, 1)) - .5) * .06
-        Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save(os.path.join(TMP, f'{c.name}_chaussure.jpg'), quality=90)
-        c.mesh('chaussure_' + side, P, F, U, mat(f'{c.name}_chaussure_{side}', os.path.join(TMP, f'{c.name}_chaussure.jpg'), rough=rough), W)
+        Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save(os.path.join(TMP, f'{c.name}_{nom}.jpg'), quality=90)
+        c.mesh(f'{nom}_{side}', P, F, U, mat(f'{c.name}_{nom}_{side}', os.path.join(TMP, f'{c.name}_{nom}.jpg'), rough=rough), W)
 
 # ---- motifs de tissu (calculés dans l'espace, donc sans étirement)
 def cyl(P): return np.stack([np.arctan2(P[:, 0], P[:, 1]) * .17, P[:, 2]], 1)
@@ -531,7 +531,7 @@ def braids(c, col, keep, n=150, length=(.26, .36)):
         return {kk: v for kk, v in {'head': 1 - k, 'spine_03': k}.items() if v > 0}
     tube(c, paths, .006, 5, braid_tex(c, col), .5, 'tresses', bw)
 
-def short_hair(c, col, keep, thick=.011, layers=5, density=.55, name='cheveux'):
+def short_hair(c, col, keep, thick=.011, layers=5, density=.55, name='cheveux', res=1024):
     """cheveux courts crépus : couches successives de plus en plus ajourées"""
     B = c.B; C = mh.to_bl(c.h.head_center())
     fidx = []
@@ -539,7 +539,6 @@ def short_hair(c, col, keep, thick=.011, layers=5, density=.55, name='cheveux'):
         m = c.V[B.F[i]].mean(0); u = m - c.h.head_center(); r = np.linalg.norm(u)
         if r < 2.0 and m[1] > c.J['joint-neck'][1] + .25 and keep((u / r)): fidx.append(i)
     ids, F, U = c.subset(fidx); Q = c.P[ids]; N = c.N[ids]
-    res = 1024
     pos, nor, occ, msk = raster(res, Q, N, np.ones(len(Q)), F, U)
     P = pos[msk].astype(np.float64)
     curl = vnoise(P, 430, 31) * .6 + vnoise(P, 900, 32) * .4
