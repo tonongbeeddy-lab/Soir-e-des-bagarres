@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Balade au village</title>
+<meta name="claude:search" content="Petit jeu 3D de promenade : on choisit un personnage et on le guide dans une cour de village avec un manguier, des maisons colorées, un étal de fruits et un puits, puis on salue les habitants. Se joue au clavier ou au doigt avec un joystick.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="menu">
+  <h1>Balade au village</h1>
+  <p>Choisis ton personnage</p>
+  <div id="cards">
+    <button type="button" data-c="awa"><b>Awa</b><span>tresses et pagne wax</span></button>
+    <button type="button" data-c="koffi"><b>Koffi</b><span>chemise rayée et jean</span></button>
+    <button type="button" data-c="adjo"><b>Maman Adjo</b><span>foulard et grand boubou</span></button>
+    <button type="button" data-c="senan"><b>Papa Sènan</b><span>tenue bleue brodée</span></button>
+  </div>
+  <div id="load">Chargement… <span id="pc">0</span> %</div>
+</div>
+<div id="hud" hidden>
+  <div id="score">Salutations : <b id="n">0</b> / 3</div>
+  <div id="btns"><button type="button" id="son">Son : oui</button><button type="button" id="chg">Changer</button></div>
+  <div id="help">Avance : flèches ou Z Q S D · Vite : Maj · Caméra : glisser à la souris · Zoom : molette</div>
+  <div id="stick"><i></i></div>
+  <button type="button" id="run">Vite</button>
+</div>
+<div id="bubble" hidden><b></b><span></span></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

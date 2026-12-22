@@ -1,0 +1,26 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1d1410;font:16px/1.4 system-ui,sans-serif;color:#fff}
+canvas{display:block;touch-action:none}
+[hidden]{display:none!important}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:20px 16px 28px;background:linear-gradient(transparent 45%,rgba(25,14,8,.88));z-index:5}
+#menu h1{font-size:clamp(26px,7vw,44px);text-shadow:0 2px 12px #000}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(760px,100%)}
+@media(max-width:600px){#cards{grid-template-columns:repeat(2,1fr)}}
+button{font:inherit;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(40,24,14,.72);cursor:pointer}
+#cards button{padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+#cards button span{font-size:13px;opacity:.8}
+#cards button:hover,#cards button:focus-visible{background:#c8641e;outline:none}
+#cards button:disabled{opacity:.4;cursor:wait}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
+#hud button{pointer-events:auto}
+#score{position:absolute;top:12px;left:12px;background:rgba(30,18,10,.6);border-radius:10px;padding:8px 12px}
+#btns{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+#btns button{padding:8px 12px}
+#help{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:13px;opacity:.85;text-shadow:0 1px 4px #000;padding:0 8px}
+#stick{position:absolute;left:22px;bottom:34px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.22);pointer-events:auto;touch-action:none;display:none}
+#stick i{position:absolute;left:39px;top:39px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.75)}
+#run{position:absolute;right:22px;bottom:60px;width:76px;height:76px;border-radius:50%;display:none}
+#run.on{background:#c8641e}
+@media(pointer:coarse){#stick,#run{display:block}#help{display:none}}
+#bubble{position:fixed;transform:translate(-50%,-100%);background:#fff;color:#2a1a10;border-radius:14px;padding:8px 12px;max-width:230px;text-align:center;pointer-events:none;z-index:4;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#bubble b{display:block;font-size:12px;color:#b5541a}
