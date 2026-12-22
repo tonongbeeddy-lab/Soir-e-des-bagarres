@@ -5,19 +5,27 @@ from commun import *
 AV, AR, RR = -1.22, 1.38, .335
 def noeuds(m): return m.node_tree.nodes, m.node_tree.links
 def peinture():
-    """un seul matériau : peinture, toit noir, vitres, plastique, joints et phares, délimités par des attributs"""
-    m = bpy.data.materials.new('carrosserie'); m.use_nodes = True; N, L = noeuds(m); N.clear(); out = N.new('ShaderNodeOutputMaterial')
-    def P(col, r, me=0, coat=0, e=0, spec=.5, alpha=1):
-        b = N.new('ShaderNodeBsdfPrincipled'); b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = me; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .02; b.inputs['Specular IOR Level'].default_value = spec; b.inputs['Alpha'].default_value = alpha
-        if e: b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = e
-        return b
+    """une seule peinture : couleur, rugosité, métal, vernis, lueur et transparence changent selon les zones (rapide à calculer)"""
+    m = bpy.data.materials.new('carrosserie'); m.use_nodes = True; N, L = noeuds(m); b = N['Principled BSDF']; b.inputs['Coat Roughness'].default_value = .02
     def seuil(nom, w=.0015):
         a = N.new('ShaderNodeAttribute'); a.attribute_name = nom; r = N.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value = w; r.inputs['From Max'].default_value = -w; L.new(a.outputs['Fac'], r.inputs['Value']); return r.outputs[0]
-    def mix(f, a, b): x = N.new('ShaderNodeMixShader'); L.new(f, x.inputs[0]); L.new(a, x.inputs[1]); L.new(b, x.inputs[2]); return x.outputs[0]
-    o = P((.80, .115, .003), .32, .35, 1); v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 900; r = N.new('ShaderNodeMapRange'); r.inputs['To Min'].default_value = .27; r.inputs['To Max'].default_value = .33; L.new(v.outputs['Color'], r.inputs['Value']); L.new(r.outputs[0], o.inputs['Roughness'])
-    s = o.outputs[0]; s = mix(seuil('toit'), s, P((.006, .006, .007), .18, .2, 1).outputs[0]); s = mix(seuil('plastique'), s, P((.018, .018, .019), .55).outputs[0]); s = mix(seuil('argent'), s, P((.55, .55, .56), .35, .8).outputs[0]); s = mix(seuil('grille'), s, P((.006, .006, .006), .35).outputs[0])
-    s = mix(seuil('joint', .001), s, P((.003, .003, .003), .8, spec=.1).outputs[0]); s = mix(seuil('phare'), s, P((.10, .11, .12), .08, .5, 1).outputs[0]); s = mix(seuil('drl'), s, P((.9, .95, 1), .2, e=3).outputs[0]); s = mix(seuil('feu'), s, P((.45, .004, .004), .12, coat=1, e=.35).outputs[0]); s = mix(seuil('cadre'), s, P((.006, .006, .007), .25).outputs[0])
-    s = mix(seuil('vitre'), s, P((.012, .016, .018), .02, spec=.8, alpha=.16).outputs[0]); L.new(s, out.inputs[0]); return m
+    # nom, couleur, rugosité, métal, vernis, lueur, opacité ; chaque zone recouvre les précédentes
+    Z = [('toit', (.006, .006, .007), .18, .2, 1, 0, 1), ('plastique', (.018, .018, .019), .55, 0, 0, 0, 1), ('argent', (.55, .55, .56), .35, .8, 0, 0, 1), ('grille', (.006, .006, .006), .35, 0, 0, 0, 1), ('joint', (.003, .003, .003), .8, 0, 0, 0, 1), ('phare', (.10, .11, .12), .08, .5, 1, 0, 1), ('drl', (.9, .95, 1), .2, 0, 0, 3, 1), ('feu', (.45, .004, .004), .12, 0, 1, .35, 1), ('cadre', (.006, .006, .007), .25, 0, 0, 0, 1), ('vitre', (.012, .016, .018), .02, 0, 0, 0, .16)]
+    c, p = (.80, .115, .003, 1), [.30, .35, 1., 0., 1.]
+    for nom, col, *q in Z:
+        f = seuil(nom, .001 if nom == 'joint' else .0015); x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; L.new(f, x.inputs[0]); x.inputs[7].default_value = (*col, 1)
+        if isinstance(c, tuple): x.inputs[6].default_value = c
+        else: L.new(c, x.inputs[6])
+        c = x.outputs[2]
+        for k in range(5):
+            if not hasattr(p[k], 'links') and p[k] == q[k]: continue
+            y = N.new('ShaderNodeMix'); L.new(f, y.inputs[0]); y.inputs[3].default_value = q[k]
+            if hasattr(p[k], 'links'): L.new(p[k], y.inputs[2])
+            else: y.inputs[2].default_value = p[k]
+            p[k] = y.outputs[0]
+    L.new(c, b.inputs['Base Color']); L.new(c, b.inputs['Emission Color'])
+    for k, n in enumerate(('Roughness', 'Metallic', 'Coat Weight', 'Emission Strength', 'Alpha')): L.new(p[k], b.inputs[n])
+    return m
 def champs():
     pas = .0095; x = np.arange(-.97, .975, pas); y = np.arange(-2.14, 2.15, pas); z = np.arange(.14, 1.64, pas); X, Y, Z = np.meshgrid(x.astype(np.float32), y.astype(np.float32), z.astype(np.float32), indexing='ij', sparse=True)
     return pas, (x[0], y[0], z[0]), X, Y, Z

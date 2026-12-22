@@ -43,7 +43,7 @@ def allure(ph, galop=0.):
     for k, d1, d2 in (('g', .0, .25), ('d', .5, .75)):
         a, b = ph + (d1 * (1 - galop) + galop * (.0 if k == 'g' else .12)), ph + (d2 * (1 - galop) + galop * (.5 if k == 'g' else .62)); sw = lambda p: max(0, math.cos(w * p))
         c = amp * math.sin(w * a); R['cuisse_' + k] = (-c, 0, 0); R['jambe_' + k] = ((.62 + .3 * galop) * sw(a) + .05, 0, 0); R['pied_' + k] = (-.45 * sw(a) + .2 * c, 0, 0); c = amp * math.sin(w * b); R['bras_' + k] = (-c, 0, 0); R['avant_' + k] = (-(.72 + .4 * galop) * sw(b), 0, 0); R['patte_' + k] = (.75 * sw(b) + .15 * c, 0, 0)
-    t = galop * .16 * math.sin(w * ph); R['bassin'] = (t * .7, 0, .035 * math.sin(w * ph)); R['dos'] = (-t * 1.4, 0, -.05 * math.sin(w * ph)); R['cou'] = (.06 * math.sin(2 * w * ph) - t * .5 + .06, 0, .03 * math.sin(w * ph)); R['tete'] = (-.06 * math.sin(2 * w * ph + .6), 0, 0); return R, .015 * math.sin(2 * w * ph) * (1 - galop) + galop * .07 * math.sin(w * ph + 1)
+    t = galop * .09 * math.sin(w * ph); R['bassin'] = (t * .7, 0, .035 * math.sin(w * ph)); R['dos'] = (-t * 1.4, 0, -.05 * math.sin(w * ph)); R['cou'] = (.06 * math.sin(2 * w * ph) - t * .5 + .06, 0, .03 * math.sin(w * ph)); R['tete'] = (-.06 * math.sin(2 * w * ph + .6), 0, 0); return R, .015 * math.sin(2 * w * ph) * (1 - galop) + galop * .07 * math.sin(w * ph + 1)
 def construire(poils=True, rendu=330000):
     cache = os.path.join(CACHE, 'ourse.npz')
     if not os.path.exists(cache) or os.path.getmtime(cache) < os.path.getmtime(__file__):

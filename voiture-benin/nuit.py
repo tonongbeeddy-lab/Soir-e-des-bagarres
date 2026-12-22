@@ -96,13 +96,14 @@ def tremble(t, a): return Vector((a * (math.sin(t * 23.1) + .6 * math.sin(t * 41
 def regler(A, t):
     """place tout le monde au temps t (secondes)"""
     R, P, H, O, C = (A[k] for k in ('voiture', 'porte', 'homme', 'ours', 'cam')); h = H['os']; n = next(i for i, (a, b) in enumerate(PLANS) if t < b or i == 4); a, b = PLANS[n]; u = (t - a) / (b - a)
+    A['cle'].data.shadow_soft_size = .07 if n == 1 else .25; [setattr(o.data, 'energy', 520 * (.16 if n == 1 else 1)) for o in bpy.data.objects if o.name.startswith('sodium')]
     A['cle'].data.color = (1, .78, .55) if n >= 3 else (1, .5, .16)
     for f in A['flocons']: v = f['v']; dt = t - a; f.location = (v[0] * dt + .15 * math.sin(t * 1.1), v[1] * dt, v[2] * dt + 0.0)
     cacher = lambda o, x: ([setattr(q, 'hide_render', x) for q in [o, *o.children_recursive]]); pl = bpy.data.objects['plafonnier'].data; eclairer(A['cle'], (0, 0, 30), (0, 0, 0), 0); eclairer(A['contre'], (0, 0, 30), (0, 0, 0), 0); P.rotation_euler = (0, 0, 0); pl.energy = 0
     if n == 0:
         cacher(h, True); cacher(O, True); e = ease(2.6, 4.7, t); P.rotation_euler = (0, 0, -.32 * e); pl.energy = 9 * ease(2.6, 3.0, t); viser(C, (1.55 - .55 * ease(-1, 6, t), -9.6 + 2.7 * u, 1.45 - .2 * u), (-1.95 - .1 * u, 1.0 - .4 * u, 1.45), 35 + 4 * u, (-1.5, -1, .9), 1.8); eclairer(A['contre'], (-.6, -6.5, 3.6), (-2.2, 0, .8), 70, .7)
     elif n == 1:
-        cacher(h, True); cacher(O, False); y = 17.5 - 1.5 * u; O.location = (.55, y, 0); O.rotation_euler = (0, 0, .06); r, z = ourse.allure(t * .75); r['tete'] = (-.10 + r['tete'][0], 0, 0); ourse.poser(O, r, z); eclairer(A['cle'], (1.5, 27.5, 2.75), (.3, 11, .5), 6500, .6); e = ease(.18, .72, u); viser(C, (-.55, 4.6 + .5 * u, .62), (.35 - .1 * e, 9.2 + 7.5 * e, .05 + 1.18 * e), 46, (.4, 11 + 5 * e, .3), 2.2)
+        cacher(h, True); cacher(O, False); y = 20.4 - 4.6 * u; O.location = (.55, y, 0); O.rotation_euler = (0, 0, .06); r, z = ourse.allure(t * .85); r['tete'] = (-.10 + r['tete'][0], 0, 0); ourse.poser(O, r, z); eclairer(A['cle'], (.9, 27.5, 2.5), (.3, 11, .7), 15000, .7); e = ease(.26, .78, u); viser(C, (-.55, 4.6 + .5 * u, .66), (-.10 + .35 * e, 5.95 + 10.7 * e ** 1.6, .0 + 1.22 * e), 44, (.3, 8 + 8 * e, .3), 2.4)
     elif n == 2:
         cacher(h, False); cacher(O, False); d = (t - a) * 5.0; hx, hy = -.1 - .25 * u, 16.5 - d; h.location = (hx, hy, 0); h.rotation_euler = (0, 0, 0); homme.jouer(H, 'course', (t - a) * 1.25 + .28); O.location = (.85 - .3 * u, hy + 5.6 - 1.0 * u, 0); O.rotation_euler = (0, 0, .04); r, z = ourse.allure((t - a) * 1.75 + .3, 1.); ourse.poser(O, r, z); q = tremble(t, .014); viser(C, Vector((.42, hy - 4.1, .42)) + q, Vector((.28, hy + 1.5, 1.12)) + q * 1.5, 30, (hx, hy, 1.2), 2.8, .012 * math.sin(t * 19)); eclairer(A['cle'], (2.0, hy - 4.5, 2.9), (.1, hy + .5, 1.3), 800, .8); eclairer(A['contre'], (-2.6, hy + 10, 4.5), (.4, hy + 2, 1), 900, .8)
     else:
