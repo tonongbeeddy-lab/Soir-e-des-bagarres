@@ -10,7 +10,7 @@ def traiter(d, f, L=W, HH=H):
         z = np.asarray(Image.open(n + '_z.png')).astype(np.float32) / 65535 * 80; z = nd.gaussian_filter(nd.median_filter(z, 3), .8); z = np.asarray(Image.fromarray(z).resize((L, HH), Image.BILINEAR)); q = json.load(open(n + '.json')); y, x = np.mgrid[0:HH, 0:L].astype(np.float32); y /= HH; x = x / L * 9 / 16; hor = .46
         ciel = z > 79; k = 1 - np.exp(-.021 * np.minimum(z, 60)); k = np.where(ciel, .62 * np.exp(-np.clip(hor + .03 - y, 0, 1) / .16), k); k = nd.gaussian_filter(k, .9 * h)[..., None]; a = a * (1 - k) + np.array([.215, .165, .150], np.float32) * k; S = np.zeros_like(a)
         for px, py, pz, e in q['lampes']:
-            if pz < .8 or pz > 60: continue
+            if pz < .8 or pz > 60 or (e == 2 and t >= 7.8): continue   # la lumière d'appoint n'est visible qu'au plan 2
             cx, cy = px * 9 / 16, 1 - py; r = np.hypot(x - cx, y - cy); taille = 1 / pz; dd = np.clip((z - pz) / 1.2 + .5, 0, 1); dd = nd.gaussian_filter(dd, 1.2 * h) if dd.min() < 1 else dd
             if e == 1: ang = np.arctan2(x - cx, y - cy + .15 * taille); cone = np.exp(-(ang / .62) ** 2) * (y > cy) * np.exp(-r / (2.6 * taille)); g = .42 * nd.gaussian_filter(cone, 4 * h) + .42 * np.exp(-(r / (.42 * taille)) ** 1.1); S += (g * dd)[..., None] * np.array([1, .56, .20])
             elif e > 0: g = .60 * np.exp(-(r / (2.0 * taille)) ** 1.0) + .30 * np.exp(-r / (6 * taille)); S += (g * np.clip(dd, .12, 1))[..., None] * np.array([1, .66, .32])
