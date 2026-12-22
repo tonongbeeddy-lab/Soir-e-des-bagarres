@@ -2538,7 +2538,7 @@ class GLTFParser {
 
 		}
 
-		if ( typeof createImageBitmap === 'undefined' || isSafari || ( isFirefox && firefoxVersion < 98 ) ) {
+		if ( true ) { // balise image : les textures embarquées se chargent sans fetch()
 
 			this.textureLoader = new TextureLoader( this.options.manager );
 
