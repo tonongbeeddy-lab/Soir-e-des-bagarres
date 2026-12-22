@@ -1,0 +1,7 @@
+*.wav
+*.mp4
+sep/
+cache/
+rendu/
+tex/
+__pycache__/
