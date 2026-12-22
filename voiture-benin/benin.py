@@ -61,10 +61,10 @@ def regler(A, t):
     if n == 0: cacher(h, True); cacher(R, False); R.location = (-.35, 1.2, .045); viser(C, (2.35 - .9 * u, -5.6 + .5 * u, .78 + .1 * u), (-.05, 1.6, 1.28), 33, (.3, -.4, .8), 2.4)
     elif n == 1:
         cacher(h, False); cacher(R, True); h.location = (3.15, 1.0, .0); h.rotation_euler = (0, 0, -.40); homme.jouer(H, 'repos', (t - a)); k = ease(.55, .72, u); f = 1 - ease(.36, .5, u)
-        k = 1 - .45 * ease(.42, .62, u); o(h, 'upperarm_r', (-.60, -.42, .10 + .45 * k)); o(h, 'lowerarm_r', (.75, -.12 - .30 * (1 - k), .30 + .35 * k)); o(h, 'upperarm_l', (.30, .05, -1)); o(h, 'lowerarm_l', (.05 - .5 * f, -.55 * f - .1, -1 + .35 * f)); o(h, 'neck_01', (0, -.10 - .18 * f, 1))
+        k = 1 - .22 * ease(.42, .62, u); o(h, 'upperarm_r', (-.60, -.42, .10 + .45 * k)); o(h, 'lowerarm_r', (.75, -.12 - .30 * (1 - k), .30 + .35 * k)); o(h, 'upperarm_l', (.30, .05, -1)); o(h, 'lowerarm_l', (.05, -.18, -1)); o(h, 'neck_01', (0, -.10 - .18 * f, 1))
         eclairer(A['face'], (1.2, -2.4, 2.2), (3.0, 1, 1.5), 60 + 170 * pl, .9)
         viser(C, (1.9 - .25 * u, -2.0 + .25 * u, 1.38), (2.88, 1.0, 1.36), 50, (3.1, .9, 1.55), 2.2)
     else: cacher(h, False); cacher(R, False); R.location = (-.05, 3.3, .045); R.rotation_euler = (0, 0, .62); h.location = (1.72, -.75, .05); h.rotation_euler = (0, 0, math.pi + .28); homme.jouer(H, 'repos', (t - a) + 1.5); viser(C, (2.12 - .22 * u, -3.1 + .30 * u, 1.62), (.72, 1.6, 1.36), 40, (.4, 1.4, 1.0), 2.4)
 if __name__ == '__main__':
-    A = scene(); ec = float(os.environ.get('ECH', 1)); reglages(int(1080 * ec), int(1920 * ec), int(os.environ.get('SPP', 48))); bpy.context.scene.view_settings.exposure = float(os.environ.get('EXPO', 0)); import time
+    A = scene(); ec = float(os.environ.get('ECH', 1)); reglages(int(1080 * ec), int(1920 * ec), int(os.environ.get('SPP', 48))); bpy.context.scene.view_settings.exposure = float(os.environ.get('EXPO', .45)); import time
     for t in map(float, sys.argv[2:]): regler(A, t); d = time.time(); bpy.context.scene.render.filepath = f'{sys.argv[1]}_{t:05.2f}.png'; bpy.ops.render.render(write_still=True); print('IMAGE', t, round(time.time() - d, 1), flush=True)
