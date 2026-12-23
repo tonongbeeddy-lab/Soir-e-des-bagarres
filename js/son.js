@@ -8,6 +8,8 @@ export function start() {
   const o1 = A.createOscillator(), o2 = A.createOscillator(), f = A.createBiquadFilter(), g = A.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 400; g.gain.value = 0; const g2 = A.createGain(); g2.gain.value = .5; o1.connect(f); o2.connect(g2).connect(f); f.connect(g).connect(sfx); o1.start(); o2.start(); eng = { o1, o2, f, g };
   const s = A.createOscillator(), sg = A.createGain(), sf = A.createBiquadFilter(); s.type = 'square'; sf.type = 'lowpass'; sf.frequency.value = 1500; sg.gain.value = 0; s.connect(sf).connect(sg).connect(sfx); s.start(); sir = { o: s, g: sg }; const rg = A.createGain(); rg.gain.value = 0; rot = loop(260, 'lowpass', 1.1); lf = A.createOscillator(); lf.type = 'sawtooth'; lf.frequency.value = 11; const lg = A.createGain(); lg.gain.value = .5; rg.gain.value = .6; lf.connect(lg).connect(rg.gain); rot.l.disconnect(); rot.l.connect(rg).connect(rot.g); lf.start(); jet = loop(1400, 'bandpass', .8); fou = loop(760, 'bandpass', .55); rail = loop(330, 'lowpass', 1); boost = loop(170, 'lowpass', .8); beatTimer();
 }
+/** Sortie commune, pour les voix. */
+export const circuit = () => A && { A, sortie: out };
 export function volumes(v = S.vol, m = S.mvol) { S.vol = v; S.mvol = m; if (!A) return; sfx.gain.value = v; mus.gain.value = m * bas; if (S.file) S.file.volume = Math.min(1, m * bas); }
 let bas = 1; export function baisse(on) { bas = on ? .3 : 1; volumes(); } // la musique s'efface derrière les voix
 const set = (p, v, k = .08) => p.setTargetAtTime(v, A.currentTime, k);
