@@ -96,3 +96,13 @@ Le grand sapin de Noël de la place de l'Amazone vient de `tools/build_sapin.py`
 Après `build_vehicles.py`, `build_ville.py`, `build_engins.py`, `build_lieux.py`, `build_faune.py` ou `build_rail.py`, relance `build_lod_pack.mjs`. Termine toujours par `node tools/bin_texte.mjs` : le jeu lit les `.txt`. Pour retrouver les `.bin`, lance `node tools/bin_texte.mjs retour`.
 
 Voir `CREDITS.md` pour les composants tiers.
+
+## Version en ligne avec comptes Google
+
+Sans réglages, le jeu se joue sans compte et n'enregistre rien. Pour la version en ligne :
+
+1. Remplir `tools/firebase.json` avec `apiKey`, `authDomain` et `projectId` du projet Firebase.
+2. Coller `tools/firestore.rules` dans Firestore (onglet Règles), avec l'adresse Google de l'admin à la place de `ADRESSE_ADMIN`.
+3. `node tools/site.mjs DOSSIER` prépare le site à déposer chez l'hébergeur, puis ajouter son adresse aux domaines autorisés de Firebase Authentication.
+
+`js/compte.js` gère la connexion et envoie le temps joué toutes les deux minutes. `admin.html` affiche les joueurs, les visites et les durées. Le droit de les lire est donné par les règles Firestore, pas par la page.

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gangster in Benin : joueurs</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1b110b">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<header><h1>Gangster in Benin</h1><p id="maj"></p><button id="refaire" hidden>Actualiser</button><button id="sortir" hidden>Se déconnecter</button></header>
+<main>
+  <section id="porte"><p id="message" role="status">Chargement</p><button id="entrer" class="fort" hidden>Se connecter avec Google</button></section>
+  <div id="tableau" hidden>
+    <section id="chiffres"></section>
+    <section><div class="tete"><h2>Par jour</h2><div class="choix" id="periode"><button data-j="7">7 jours</button><button data-j="14">14 jours</button><button data-j="30">30 jours</button></div></div>
+      <div id="graphes"></div>
+      <details><summary>Voir les chiffres</summary><div class="defile"><table id="jours"><thead><tr><th>Jour</th><th>Joueurs</th><th>Visites</th><th>Temps joué</th></tr></thead><tbody></tbody></table></div></details></section>
+    <section><div class="tete"><h2>Joueurs</h2><div class="choix" id="tri"><button data-t="derniere">Derniers venus</button><button data-t="secondes">Temps joué</button><button data-t="visites">Visites</button><button data-t="premiere">Nouveaux</button></div></div>
+      <input id="cherche" type="search" placeholder="Chercher un nom ou un e-mail" aria-label="Chercher un nom ou un e-mail">
+      <ul id="liste"></ul><p id="vide"></p><button id="plus" class="fort" hidden>Voir plus de joueurs</button></section>
+  </div>
+</main>
+<div id="bulle" hidden></div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

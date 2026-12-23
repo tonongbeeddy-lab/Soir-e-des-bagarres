@@ -112,3 +112,10 @@ body:not(.deja) #titre nav{display:none}.deja #titre nav button{padding:12px 20p
 @media (orientation:portrait),(max-width:700px){#modes{grid-template-columns:1fr 1fr}#urgence button{font-size:20px}}
 @media (max-height:430px) and (orientation:landscape){#modes button{padding:10px 13px 11px}#modes b{font-size:23px}#modes span{font-size:14px}.accueil #titre h1{font-size:58px;margin-bottom:12px}#titre{padding-bottom:calc(16px + var(--b))}#jauge{bottom:32%}#choix{margin-top:8px}#choix button{padding:10px 14px 11px;font-size:17px}}
 .eva #tact #b-haut,.eva #tact #b-bas,body.marche.joue.touch #tact #b-saut,body.marche.joue.touch #tact #b-cours{display:grid!important}.eva #carte,.marche #carte{display:none}
+
+/* compte Google */
+.sanscompte #modes,.sanscompte #titre nav{display:none!important}
+#connexion{max-width:440px;margin-top:20px;font-size:16px;color:var(--sable)}.accueil #connexion{margin-top:0}
+#google{display:flex;align-items:center;gap:14px;background:#fff;color:#1f1f1f;padding:15px 26px 15px 18px;border-radius:8px;font-size:22px}#google svg{width:26px;height:26px;flex:none}#google:disabled{opacity:.55}
+#connexion p{margin-top:12px}#cnx-msg{color:var(--mangue);font-weight:700;font-size:18px}#cnx-msg:empty{display:none}
+#quiest{margin-top:16px;font-size:16px;color:var(--sable)}#quiest b{color:var(--creme)}#quiest button{margin-left:12px;padding:10px 4px;font-size:16px;text-decoration:underline;text-underline-offset:3px}.charge #quiest{display:none}

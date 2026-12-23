@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{base}/documents {
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email == 'ADRESSE_ADMIN'
+        && request.auth.token.email_verified == true;
+    }
+    function moi(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function temps(d, s, v) {
+      return d.derniere == request.time
+        && d.secondes is int && d.secondes >= s && d.secondes <= s + 300
+        && d.visites is int && d.visites >= v && d.visites <= v + 1;
+    }
+    function fiche(d) {
+      return d.keys().hasOnly(['nom', 'email', 'appareil', 'mode', 'chapitre',
+          'premiere', 'derniere', 'secondes', 'visites'])
+        && d.email == request.auth.token.email
+        && d.nom is string && d.nom.size() <= 100
+        && d.appareil in ['téléphone', 'ordinateur']
+        && d.mode is string && d.mode.size() <= 20
+        && d.chapitre is int && d.chapitre >= 0 && d.chapitre <= 50;
+    }
+    match /joueurs/{uid} {
+      allow read: if moi(uid) || admin();
+      allow delete: if admin();
+      allow create: if moi(uid) && fiche(request.resource.data)
+        && temps(request.resource.data, 0, 0)
+        && request.resource.data.premiere == request.time;
+      allow update: if moi(uid) && fiche(request.resource.data)
+        && temps(request.resource.data, resource.data.secondes, resource.data.visites)
+        && request.resource.data.premiere == resource.data.premiere;
+    }
+    match /jours/{jour}/joueurs/{uid} {
+      allow read, delete: if admin();
+      allow create: if moi(uid) && jour.matches('20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]')
+        && request.resource.data.keys().hasOnly(['derniere', 'secondes', 'visites'])
+        && temps(request.resource.data, 0, 0);
+      allow update: if moi(uid)
+        && request.resource.data.keys().hasOnly(['derniere', 'secondes', 'visites'])
+        && temps(request.resource.data, resource.data.secondes, resource.data.visites);
+    }
+  }
+}
