@@ -20,5 +20,5 @@ for f in range(653, 1248):
     if not os.path.exists(f'rendu/film/{f:04d}.jpg'): os.link(f'rendu/fmd/{f:04d}.jpg', f'rendu/film/{f:04d}.jpg')
 print('images interpolées', melange, 'manquantes', manque)
 P
-ffmpeg -v error -y -framerate 30 -i rendu/film/%04d.jpg -i rendu/son.wav -c:v libx264 -crf 22 -preset medium -pix_fmt yuv420p -c:a aac -b:a 160k -t 41.6 -movflags +faststart ours.mp4
+ffmpeg -v error -y -framerate 30 -i rendu/film/%04d.jpg -i rendu/son.wav -c:v libx264 -crf 24 -preset medium -pix_fmt yuv420p -c:a aac -b:a 160k -t 41.6 -movflags +faststart ours.mp4
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration,size -of compact ours.mp4
