@@ -1,0 +1,3 @@
+tools/.statue.npz
+tools/__pycache__
+assets/*.bin

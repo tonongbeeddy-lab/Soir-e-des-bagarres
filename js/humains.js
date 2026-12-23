@@ -1,0 +1,256 @@
+// Personnages : assemblage (corps + vêtements), couleurs, squelette, démarche, émotions du visage.
+import * as T from 'three';
+import { binaire } from './pack.js';
+
+const TY = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array };
+const D = Math.PI / 180;
+let H, BIN; const IMG = {};
+const get = ([o, n, t]) => new TY[t](BIN, o, n);
+
+const img = (n, ext) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(IMG[n] = i); i.onerror = () => no(new Error('image ' + n)); i.src = `assets/${n}.${ext}`; });
+export const OUTFITS = { M: ['tee', 'chemise', 'raye', 'veste', 'salopette'], F: ['tee', 'tailleur', 'short'] };
+export async function loadHumans(tick) {
+  const outs = []; for (const s of 'MF') for (const o of OUTFITS[s]) outs.push(`${s}_${o}`);
+  const jobs = [fetch('assets/humains.json').then(r => r.json()).then(j => H = j), binaire('humains').then(b => BIN = b),
+    ...['peau_M', 'peau_F', 'peau_M_n', 'peau_F_n', 'yeux', 'sourcils', 'cils', 'dents'].map(n => img(n, 'webp')),
+    ...outs.map(n => img(n, 'png')), ...outs.map(n => img(n + '_n', 'webp')), img('S_baskets', 'png'), img('S_cuir', 'png')];
+  let k = 0; await Promise.all(jobs.map(j => j.then(() => tick?.(++k / jobs.length))));
+}
+
+// ------------------------------------------------------------------ tissus : pagnes originaux dessinés par le code
+export const WAX = [
+  { n: 'Soleil', c: ['#0d2f6e', '#f2a516', '#f5e9cf', '#c4341c'] }, { n: 'Lagune', c: ['#0b5d63', '#f3c33c', '#eaf3ea', '#112f3b'] },
+  { n: 'Piment', c: ['#a51f1b', '#f6b52a', '#1c1720', '#fbf0d8'] }, { n: 'Forêt', c: ['#14532d', '#e8b321', '#f4f0df', '#7a1f18'] },
+  { n: 'Nuit', c: ['#241344', '#e9582b', '#f7d9a0', '#3f86c4'] }, { n: 'Indigo', c: ['#17255e', '#e9eef6', '#5f8fd0', '#0b1230'] }];
+const waxC = {};
+export function waxCanvas(i) {
+  if (waxC[i]) return waxC[i];
+  const { c } = WAX[i], S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+  g.fillStyle = c[0]; g.fillRect(0, 0, S, S); const N = 4, s = S / N;
+  for (let y = -1; y <= N; y++) for (let x = -1; x <= N; x++) {
+    const px = (x + .5 + (y & 1) * .5) * s, py = (y + .5) * s; g.save(); g.translate(px, py); g.lineWidth = 2.4;
+    if (i % 3 === 0) { for (let r = 28; r > 3; r -= 6) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = c[1 + (r / 6 | 0) % 3]; g.fill(); } g.strokeStyle = c[1]; for (let a = 0; a < 16; a++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 29); g.lineTo(0, 35); g.stroke(); } }
+    else if (i % 3 === 1) { for (let a = 0; a < 8; a++) { g.rotate(Math.PI / 4); g.beginPath(); g.ellipse(0, 17, 7, 14, 0, 0, 7); g.fillStyle = c[1 + a % 2]; g.fill(); g.strokeStyle = c[3]; g.stroke(); } g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fillStyle = c[3]; g.fill(); }
+    else { for (let k = 4; k > 0; k--) { g.beginPath(); g.moveTo(0, -k * 8.5); g.lineTo(k * 7, 0); g.lineTo(0, k * 8.5); g.lineTo(-k * 7, 0); g.closePath(); g.fillStyle = c[k % 4]; g.fill(); } g.fillStyle = c[1]; for (const [a, b] of [[32, 0], [-32, 0]]) { g.beginPath(); g.arc(a, b, 4, 0, 7); g.fill(); } }
+    g.restore();
+  }
+  return waxC[i] = cv;
+}
+const waxPx = {}; const waxData = i => waxPx[i] ||= waxCanvas(i).getContext('2d').getImageData(0, 0, 256, 256).data;
+const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+
+// Zones de l'atlas : [x, y, taille] en fraction
+const CELL = { corps: [0, 0, .5], tenue: [.5, 0, .5], shoe: [0, .5, .25], H_afro: [.25, .5, .25], yeux: [0, .75, .25], sourcils: [.25, .75, .125], cils: [.375, .75, .125], dents: [.25, .875, .125], H_tresses: [.375, .875, .125], hat: [.5, .5, .5] };
+const px = (im, s) => { const c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, s, s); return g.getImageData(0, 0, s, s); };
+
+function atlas(L, S) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+  const at = (k) => { const [x, y, s] = CELL[k]; return [Math.round(x * S), Math.round(y * S), Math.round(s * S)]; };
+  { // peau
+    const [x, y, s] = at('corps'), d = px(IMG['peau_' + L.sex], s), a = d.data, k = hex(L.skin).map(v => v / 255 * 2);
+    for (let i = 0; i < a.length; i += 4) { a[i] = a[i] * k[0]; a[i + 1] *= k[1]; a[i + 2] *= k[2]; }
+    g.putImageData(d, x, y);
+  }
+  { // tenue : ombrage du tissu x couleur ou pagne
+    const [x, y, s] = at('tenue'), d = px(IMG[`${L.sex}_${L.outfit}`], s), a = d.data; const Z = [null, L.top, L.bottom, L.accent || '#e8e2d4'];
+    const fl = Z.map(z => z == null ? null : typeof z === 'number' ? waxData(z) : hex(z)), wx = Z.map(z => typeof z === 'number');
+    for (let i = 0, p = 0; i < a.length; i += 4, p++) {
+      const sh = a[i] / 255 / .75, z = Math.max(1, Math.min(3, Math.round(a[i + 1] / 85))), f = fl[z]; let r, v, b;
+      if (wx[z]) { const u = ((p % s) / s * 512 * 1.35 & 255), w = ((p / s | 0) / s * 512 * 1.35 & 255), q = (w * 256 + u) * 4; r = f[q]; v = f[q + 1]; b = f[q + 2]; } else [r, v, b] = f;
+      a[i] = r * sh; a[i + 1] = v * sh; a[i + 2] = b * sh; a[i + 3] = 255;
+    }
+    if (L.badge) { d; }
+    g.putImageData(d, x, y);
+    if (L.badge && L.outfit === 'tee') { g.fillStyle = L.badge; g.font = `700 ${s * .055}px sans-serif`; g.textAlign = 'center'; g.fillText(L.word || 'POLICE', x + s * .55, y + s * .17); g.fillText(L.word || 'POLICE', x + s * .165, y + s * .15); }
+  }
+  { const [x, y, s] = at('shoe'), d = px(IMG['S_' + L.shoes], s), a = d.data, c = [[0, 0, 0], hex(L.shoeColor), L.shoes === 'cuir' ? [40, 30, 24] : [232, 230, 224], [225, 222, 214]];
+    for (let i = 0; i < a.length; i += 4) { const sh = a[i] / 255 / .75, f = c[Math.max(1, Math.min(3, Math.round(a[i + 1] / 85)))]; a[i] = f[0] * sh; a[i + 1] = f[1] * sh; a[i + 2] = f[2] * sh; a[i + 3] = 255; } g.putImageData(d, x, y); }
+  for (const k of ['yeux', 'sourcils', 'cils', 'dents']) { const [x, y, s] = at(k); g.clearRect(x, y, s, s); g.drawImage(IMG[k], x, y, s, s); }
+  { const [x, y, s] = at('H_afro'), d = g.createImageData(s, s), a = d.data, c = hex(L.hairColor || '#1b1411'); for (let i = 0; i < a.length; i += 4) { const q = i / 4, u = q % s, v = q / s | 0, n = .55 + .5 * Math.sin(u * .9 + 5 * Math.sin(v * .5)) * Math.sin(v * .8 + 4 * Math.sin(u * .37)) + Math.random() * .7; a[i] = c[0] * n; a[i + 1] = c[1] * n; a[i + 2] = c[2] * n; a[i + 3] = 255; } g.putImageData(d, x, y); }
+  { const [x, y, s] = at('H_tresses'); g.fillStyle = L.hairColor || '#17110e'; g.fillRect(x, y, s, s); g.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 0; i < 24; i++) g.fillRect(x, y + i * s / 24, s, s / 60); }
+  { const [x, y, s] = at('hat'); if (typeof L.hatColor === 'number') { const w = waxCanvas(L.hatColor); g.drawImage(w, 0, 0, 256, 256, x, y, s, s); } else { g.fillStyle = L.hatColor || '#222'; g.fillRect(x, y, s, s); } }
+  const t = new T.CanvasTexture(cv); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const nCache = {};
+function atlasN(L, S) {
+  const k = [L.sex, L.outfit, S].join(); if (nCache[k]) return nCache[k];
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); g.fillStyle = '#8080ff'; g.fillRect(0, 0, S, S);
+  g.drawImage(IMG[`peau_${L.sex}_n`], 0, 0, S / 2, S / 2); g.drawImage(IMG[`${L.sex}_${L.outfit}_n`], S / 2, 0, S / 2, S / 2);
+  const t = new T.CanvasTexture(cv); t.flipY = false; return nCache[k] = t;
+}
+
+const HAT = { casquette: 'C_casquette', beret: 'C_beret', foulard: 'C_foulard', afro: 'H_afro', tresses: 'H_tresses' };
+const gCache = {};
+function geometry(L, lod) {
+  const key = [L.body, L.outfit, L.shoes, L.hair, L.hat, lod].join(); if (gCache[key]) return gCache[key];
+  const list = [['corps', 'corps', [H.masks, H.lodMasks, H.lod2Masks][lod][`${L.sex}_${L.outfit}_${L.shoes}`]], [`${L.sex}_${L.outfit}`, 'tenue'], ['S_' + L.shoes, 'shoe'], ['yeux', 'yeux'], ['sourcils', 'sourcils']];
+  if (!lod) list.push(['cils', 'cils'], ['dents', 'dents']);
+  if (HAT[L.hair] && !(L.hat && L.hair === 'afro')) list.push([HAT[L.hair], HAT[L.hair]]);
+  if (HAT[L.hat]) list.push([HAT[L.hat], 'hat']);
+  const P = [], N = [], U = [], SI = [], SW = [], IX = [], R = [], EV = []; let nv = 0;
+  for (const [pn, cell, mask] of list) {
+    const e = H.parts[pn], idx = get(mask || (lod === 2 && e.lod2) || (lod && e.lod) || e.idx), pos = get(e.pos[L.body]), nr = get(e.nrm[L.body]), uv = get(e.uv), si = get(e.si), sw = get(e.sw);
+    const map = new Int32Array(e.n).fill(-1), [cx, cy, cs] = CELL[cell], v0 = nv, ro = cell === 'corps' ? .56 : cell === 'yeux' ? .08 : cell === 'shoe' ? .5 : cell === 'dents' ? .3 : .86;
+    for (const i of idx) {
+      if (map[i] < 0) { map[i] = nv++; P.push(pos[i * 3] / 1e4, pos[i * 3 + 1] / 1e4, pos[i * 3 + 2] / 1e4); N.push(nr[i * 3] / 127, nr[i * 3 + 1] / 127, nr[i * 3 + 2] / 127);
+        let u = uv[i * 2] / 4096, w = uv[i * 2 + 1] / 4096; if (cell === 'H_tresses') w /= 6; u = Math.min(.996, Math.max(.004, u)); w = Math.min(.996, Math.max(.004, w));
+        U.push(cx + u * cs, cy + (1 - w) * cs); for (let k = 0; k < 4; k++) { SI.push(si[i * 4 + k]); SW.push(sw[i * 4 + k] / 255); } R.push(ro); }
+      IX.push(map[i]);
+    }
+    if (e.ev) { const ev = get(e.ev), ed = get(e.ed), n = ev.length; for (let q = 0; q < n; q++) if (map[ev[q]] >= 0) EV.push([map[ev[q]], ed, n, q]); }
+  }
+  const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n);
+  g.setAttribute('position', F(P, 3)); g.setAttribute('normal', F(N, 3)); g.setAttribute('uv', F(U, 2)); g.setAttribute('rough', F(R, 1));
+  g.setAttribute('skinIndex', new T.Uint16BufferAttribute(SI, 4)); g.setAttribute('skinWeight', F(SW, 4)); g.setIndex(IX);
+  g.morphTargetsRelative = true; g.morphAttributes.position = H.emotions.map((_, k) => { const a = new Float32Array(nv * 3); for (const [v, ed, n, q] of EV) for (let c = 0; c < 3; c++) a[v * 3 + c] = ed[(k * n + q) * 3 + c] / 1e5; return F(a, 3); });
+  g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.6); return gCache[key] = g;
+}
+const roughPatch = s => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float rough; varying float vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=rough;');
+  // peau : lumière qui traverse légèrement aux bords (teinte chaude) + velouté
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vR;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vR;')
+    .replace('#include <opaque_fragment>', 'float sk=step(.55,vR)*step(vR,.57); float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); outgoingLight+=sk*fr*diffuseColor.rgb*vec3(.55,.28,.18)*.35*length(irradiance);\n#include <opaque_fragment>');
+};
+export function material(L, S) {
+  const m = new T.MeshStandardMaterial({ map: atlas(L, S), normalMap: atlasN(L, 1024), normalScale: new T.Vector2(.8, .8), alphaTest: .4, roughness: 1, envMapIntensity: .8 });
+  m.onBeforeCompile = roughPatch; m.customProgramCacheKey = () => 'humain'; return m;
+}
+
+export const SKINS = ['#2f1b12', '#432619', '#5a3423', '#6f432c', '#8a5a3c', '#a97350', '#c99a78', '#e4bfa3'];
+export const EMOTIONS = ['neutre', 'joie', 'colere', 'peur', 'tristesse', 'surprise', 'douleur', 'degout'];
+
+// ------------------------------------------------------------------ squelette
+function rig(body) {
+  const B = H.bodies[body], n = H.bones.length, C = B.canon.map(c => new T.Matrix3().set(...c[0], ...c[1], ...c[2])), J = B.joints.map(j => new T.Vector3(...j)), bones = {}, arr = [], inv = [], rest = [];
+  for (let i = 0; i < n; i++) {
+    const b = new T.Bone(), p = H.parents[i]; b.name = H.bones[i]; bones[b.name] = b; arr.push(b);
+    if (p >= 0) { b.position.copy(J[i]).sub(J[p]).applyMatrix3(C[p]); arr[p].add(b); } else b.position.copy(J[i]);
+    rest.push(b.position.clone());
+    const Ci = new T.Matrix4().setFromMatrix3(C[i]).transpose(); // C^-1
+    inv.push(new T.Matrix4().makeTranslation(J[i].x, J[i].y, J[i].z).multiply(Ci).invert());
+  }
+  return { arr, bones, inv, rest };
+}
+
+// ------------------------------------------------------------------ courbes de marche (cycle complet, degrés)
+const G = {
+  walk: { hip: [27, 24, 15, 5, -5, -12, -6, 13, 25, 29], knee: [4, 14, 17, 10, 6, 13, 38, 61, 50, 16], ank: [1, -6, 3, 7, 10, 5, -16, -7, 1, 3], toe: [12, 2, 0, 0, 8, 28, 22, 4, 4, 10] },
+  run: { hip: [36, 32, 16, -3, -19, -21, -3, 25, 46, 45], knee: [17, 36, 38, 25, 15, 34, 78, 108, 86, 40], ank: [4, 13, 19, 9, -14, -24, -12, 0, 5, 5], toe: [5, 0, 0, 10, 28, 15, 5, 5, 5, 5] },
+};
+const cyc = (a, p) => { p = (p % 1 + 1) % 1 * 10; const i = p | 0, f = p - i, g = k => a[(k + 10) % 10], p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2); return p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0))); };
+const mix = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+
+// Poses superposées. P(os, x, y, z) en degrés ; t = temps de la pose ; h = personnage.
+const LR = (P, b, x, y, z) => { P(b + 'L', x, y, z); P(b + 'R', x, -y, -z); };
+const grip = (P, s, k = 1) => { const g = s === 'L' ? -1 : 1; P('fing1' + s, 0, 0, 72 * k * g); P('fing2' + s, 0, 0, 92 * k * g); P('thumb' + s, 34 * k, 52 * k * g, 0); };
+export const POSES = {
+  repos(P, t, h) { const b = Math.sin(t * 1.7 + h.seed), w = Math.sin(t * .37 + h.seed * 3); P('spine', 1 + b * .6, w * 1.5, w * 1.2); P('chest', 1 + b * 1.1, w * 1, -w * 1.4); LR(P, 'clav', 0, 0, b * .8);
+    P('uarmL', 3 + b, 0, 7); P('uarmR', 3 + b * .8, 0, -7); P('farmL', -14 - b, 0, 0); P('farmR', -13, 0, 0); LR(P, 'fing1', 0, 0, -14); LR(P, 'fing2', 0, 0, -20); P('thighL', -3 - w * 2, 7, 2.5 + w); P('thighR', -1 + w * 2, -7, -2.5 + w); P('shinL', 5 + w * 4, 0, 0); P('shinR', 4 - w * 4, 0, 0); P('footL', -2 - w * 2, 0, -3); P('footR', -3 + w * 2, 0, 3); P('head', 0, w * 5, 0); },
+  pistolet(P, t, h) { const r = h.recoil; P('chest', 2 - r * 5, 14, 0); P('uarmR', -86 - r * 9 + h.aimPitch, -6, 4); P('farmR', -7 - r * 14, 0, 0); P('handR', -r * 16, 0, 0); P('uarmL', -78 - r * 7 + h.aimPitch, 0, -26); P('farmL', -34 - r * 8, 0, 0); grip(P, 'R', .8); grip(P, 'L', .7); P('head', 3, -12, 3); },
+  fusil(P, t, h) { const r = h.recoil; P('chest', 4 - r * 6, -26, 0); P('uarmR', -48 + h.aimPitch * .8, 0, -34); P('farmR', -98 + r * 8, -30, 0); P('uarmL', -80 + h.aimPitch, 0, 2); P('farmL', -30 - r * 5, 0, 0); grip(P, 'R', .8); grip(P, 'L', .6); P('head', 8, 22, 8); },
+  garde(P, t) { const b = Math.sin(t * 5) * 2; P('spine', 8, 0, 0); P('chest', 6, -18, 0); P('uarmL', -62 + b, 0, 10); P('farmL', -100, 0, 0); P('uarmR', -48 - b, 0, -14); P('farmR', -118, 0, 0); grip(P, 'L'); grip(P, 'R'); P('thighL', -24, 8, 6); P('thighR', 8, -14, -9); P('shinL', 26, 0, 0); P('shinR', 22, 0, 0); P('footL', -4, 0, 0); P('footR', -22, 0, 0); P('head', 4, 16, 0); },
+  direct(P, t) { const k = ss(.02, .12, t) * (1 - ss(.2, .42, t)); POSES.garde(P, t); P('chest', 8, -18 + 42 * k, 0); P('spine', 9, 14 * k, 0); P('uarmR', mix(-48, -92, k), 0, mix(-14, 8, k)); P('farmR', mix(-118, -6, k), 0, 0); P('clavR', 0, 14 * k, 0); },
+  crochet(P, t) { const a = ss(0, .1, t) * (1 - ss(.12, .2, t)), k = ss(.1, .22, t) * (1 - ss(.28, .5, t)); POSES.garde(P, t); P('chest', 6, -18 + 22 * a - 48 * k, 0); P('spine', 8, -20 * k, 0); P('uarmL', -68, 0, 10 + 55 * a + 40 * k); P('farmL', -100 + 25 * k, 0, 0); },
+  pied(P, t) { const a = ss(0, .14, t) * (1 - ss(.38, .6, t)), k = ss(.12, .24, t) * (1 - ss(.3, .44, t)); POSES.garde(P, t); P('spine', 8 - 20 * a, 0, 0); P('thighR', 8 - 98 * a, -8, -6); P('shinR', 22 + 62 * a - 76 * k, 0, 0); P('footR', -22 * (1 - a), 0, 0); P('thighL', -8, 6, 4); P('shinL', 14, 0, 0); P('footL', -6, 0, 0); },
+  lame(P, t) { const a = ss(0, .14, t) * (1 - ss(.16, .28, t)), k = ss(.15, .3, t) * (1 - ss(.36, .6, t)); POSES.garde(P, t); P('chest', 6 + 10 * k, -10 - 40 * a + 44 * k, 0); P('uarmR', -70 - 80 * a + 25 * k, 0, -40 * a + 26 * k); P('farmR', -70 + 55 * k, 0, 0); },
+  volant(P, t, h) { const s = h.steer * 24; P('hips', -8, 0, 0); P('spine', 4, 0, 0); P('chest', 4, s * .1, 0); P('uarmL', -52 - s, 0, 6); P('farmL', -46 + s * .4, 0, 0); P('uarmR', -52 + s, 0, -6); P('farmR', -46 - s * .4, 0, 0); grip(P, 'L', .8); grip(P, 'R', .8); LR(P, 'thigh', -80, 0, 9); LR(P, 'shin', 68, 0, 0); P('footL', 5, 0, 0); P('footR', 10, 0, 0); P('head', -2, -s * .5, 0); },
+  passager(P, t) { P('hips', -10, 0, 0); P('spine', 5, 0, 0); LR(P, 'thigh', -82, 0, 8); LR(P, 'shin', 80, 0, 0); LR(P, 'uarm', -24, 0, 6); LR(P, 'farm', -58, 0, 0); LR(P, 'fing1', 0, 0, -20); },
+  moto(P, t, h) { const s = h.steer * 14; P('hips', 10, 0, 0); P('spine', 10, 0, 0); P('chest', 6, s * .3, 0); P('uarmL', -50 - s, 0, 13); P('farmL', -32 + s, 0, 0); P('uarmR', -50 + s, 0, -13); P('farmR', -32 - s, 0, 0); grip(P, 'L', .8); grip(P, 'R', .8); LR(P, 'thigh', -70, 0, 17); LR(P, 'shin', 82, 0, 0); LR(P, 'foot', -4, 0, 0); P('head', -18, 0, 0); },
+  pagaie(P, t, h) { const w = Math.sin(t * 2.6) * cl(h.oar), v = Math.cos(t * 2.6) * cl(h.oar); P('hips', -4, 0, 0); P('spine', 12 + 12 * w, -14 + 8 * v, 0); P('chest', 6, -10 * w, 0); P('uarmR', -62 - 34 * w, 0, -16); P('farmR', -34 + 16 * w, 0, 0); P('uarmL', -92 - 26 * w, 0, -34); P('farmL', -46, 0, 0); grip(P, 'L'); grip(P, 'R'); LR(P, 'thigh', -84, 0, 12); LR(P, 'shin', 96, 0, 0); },
+  saut(P, t) { P('spine', 8, 0, 0); P('uarmL', -46, 0, 34); P('uarmR', -30, 0, -38); LR(P, 'farm', -46, 0, 0); P('thighL', -58, 0, 4); P('shinL', 66, 0, 0); P('thighR', -14, 0, -4); P('shinR', 48, 0, 0); LR(P, 'foot', 22, 0, 0); },
+  nage(P, t) { const a = t * 3.4; P('hips', 72, Math.sin(a) * 14, 0); P('chest', -8, 0, 0); P('head', -46, 0, 0); P('uarmL', -100 - 80 * Math.sin(a), 0, 14 + 12 * Math.cos(a)); P('uarmR', -100 + 80 * Math.sin(a), 0, -14 + 12 * Math.cos(a)); P('farmL', -20 - 25 * Math.max(0, Math.cos(a)), 0, 0); P('farmR', -20 - 25 * Math.max(0, -Math.cos(a)), 0, 0); P('thighL', 18 * Math.sin(a * 2), 0, 3); P('thighR', -18 * Math.sin(a * 2), 0, -3); LR(P, 'shin', 14, 0, 0); LR(P, 'foot', 50, 0, 0); },
+  mains(P, t, h) { const b = Math.sin(t * 9 + h.seed) * 2; P('spine', 6, 0, 0); LR(P, 'uarm', -128 + b, 0, 26); LR(P, 'farm', -44, 0, 0); LR(P, 'thigh', -8, 0, 5); LR(P, 'shin', 16, 0, 0); LR(P, 'foot', -8, 0, 0); },
+  parle(P, t, h) { const a = Math.sin(t * 2.1 + h.seed), b = Math.sin(t * 3.3 + h.seed * 2); P('uarmR', -28 - 14 * a, 0, -12 - 6 * b); P('farmR', -72 - 22 * b, 20 * a, 0); P('handR', -10 + 14 * a, 0, 0); P('uarmL', -8 - 12 * Math.max(0, b), 0, 9); P('farmL', -34 - 34 * Math.max(0, b), 0, 0); P('chest', 2, 4 * a, 0); P('head', 3 * b, 6 * a, 2 * b); },
+  telephone(P, t) { P('uarmR', -38, 0, -28); P('farmR', -138, 10, 0); grip(P, 'R', .7); P('head', 5, -4, -9); },
+  charge(P) { LR(P, 'uarm', -10, 0, 9); P('uarmR', -168, 0, -8); P('farmR', -38, 0, 0); P('chest', -2, 0, 0); },
+  danse(P, t, h) { const a = Math.sin(t * 6.2 + h.seed), b = Math.sin(t * 3.1 + h.seed); P('hips', 6, 14 * b, 7 * a); P('spine', 6, -12 * b, -6 * a); P('chest', 4, -10 * b, 5 * a); P('uarmL', -55 - 24 * a, 0, 30); P('farmL', -86 + 16 * b, 0, 0); P('uarmR', -55 + 24 * a, 0, -30); P('farmR', -86 - 16 * b, 0, 0); P('thighL', -26 - 14 * a, 6, 10); P('shinL', 38 + 16 * a, 0, 0); P('thighR', -26 + 14 * a, -6, -10); P('shinR', 38 - 16 * a, 0, 0); P('footL', -12, 0, 0); P('footR', -12, 0, 0); P('head', 6 * a, 0, 5 * b); },
+  chute(P, t) { const k = ss(0, .55, t), r = ss(.35, .8, t); P('hips', -86 * k, 8 * k, 5 * k); P('spine', -6 + 10 * r, 6, 4); P('chest', -4, 0, 6); P('head', 10 - 18 * r, 24 * r, 0); P('uarmL', -50 * (1 - r), 0, 62 * k); P('farmL', -34 * k, 0, 0); P('uarmR', -70 * (1 - r) + 10, 0, -44 * k); P('farmR', -62 * k, 0, 0); P('thighL', -36 * k * (1 - r) - 12 * r, 0, 9); P('shinL', 46 * k * (1 - .5 * r), 0, 0); P('thighR', -14 * k, 0, -13); P('shinR', 20 * k, 0, 0); LR(P, 'foot', 24 * k, 0, 0); },
+  assis(P) { P('hips', -6, 0, 0); P('spine', 8, 0, 0); LR(P, 'thigh', -84, 0, 10); LR(P, 'shin', 86, 0, 0); LR(P, 'uarm', -30, 0, 8); LR(P, 'farm', -50, 0, 0); },
+};
+const BASEONLY = { volant: 1, passager: 1, moto: 1, pagaie: 1, nage: 1, chute: 1, saut: 1, assis: 1, danse: 1 }; // remplacent la marche
+const E3 = new T.Euler(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3();
+
+export class Human {
+  constructor(look, { lod = 1, size = 512, mat } = {}) {
+    this.root = new T.Group(); this.seed = Math.random() * 20; this.scale = 1; this.n = H.bones.length;
+    this.pose = new Float32Array(this.n * 3); this.tmp = new Float32Array(this.n * 3); this.tw = new Float32Array(this.n);
+    this.layers = {}; this.phase = Math.random(); this.speed = 0; this.t = this.seed; this.recoil = 0; this.aimPitch = 0; this.steer = 0; this.oar = 0; this.lean = 0; this.turn = 0; this.hipY = null;
+    this.emo = new Float32Array(H.emotions.length); this.mood = 'neutre'; this.moodK = 1; this.flash = null; this.blinkT = 2; this.talk = 0; this.look = null; this.lookYaw = 0; this.lookPitch = 0; this.sac = [0, 0, 0];
+    this.setLook(look, lod, size, mat);
+  }
+  setLook(L, lod, size, mat) {
+    this.L = L; if (this.mesh) { this.mesh.removeFromParent(); if (!this.sharedMat) { this.mat.map.dispose(); this.mat.dispose(); } }
+    this.rig = rig(L.body); this.b = this.rig.bones; this.mat = mat || material(L, size); this.sharedMat = !!mat;
+    const m = new T.SkinnedMesh(geometry(L, lod), this.mat); m.add(this.rig.arr[0]); m.bind(new T.Skeleton(this.rig.arr, this.rig.inv), new T.Matrix4()); m.castShadow = true; m.frustumCulled = true; m.receiveShadow = !lod;
+    this.mesh = m; this.root.add(m); const J = H.bodies[L.body].joints, id = n => J[H.bones.indexOf(n)], d = (a, b) => Math.hypot(...id(a).map((v, i) => v - id(b)[i]));
+    this.Lt = d('thighL', 'shinL'); this.Ls = d('shinL', 'footL'); this.ah = id('footL')[1]; this.hip0 = id('hips')[1] - id('thighL')[1]; this.rootBone = this.rig.arr[0]; this.hipZ = id('hips')[2];
+    this.idx = Object.fromEntries(H.bones.map((b, i) => [b, i])); this.root.scale.setScalar(this.scale);
+  }
+  play(name, on = true, rate = 9) { const l = this.layers[name] ||= { w: 0, t: 0 }; if (on && !l.on) l.t = 0; l.on = on; l.rate = rate; return l; }
+  once(name, dur) { const l = this.play(name, true, 22); l.t = 0; l.dur = dur; }
+  emote(m, dur = 0, k = 1) { if (dur) this.flash = { m, t: dur, k }; else { this.mood = m; this.moodK = k; } }
+  update(dt, speed = 0) {
+    this.t += dt; const P = this.pose, n = this.n, I = this.idx; P.fill(0);
+    this.speed += (speed - this.speed) * (1 - Math.exp(-dt * 9)); const v = this.speed, mv = ss(.05, .9, v), rn = ss(2.2, 4.6, v);
+    const amp = mix(mix(.55, 1.08, cl(v / 1.7)), mix(.86, 1.12, cl((v - 3) / 4)), rn), stride = mix(mix(.95, 1.62, cl(v / 1.8)), mix(2.4, 4.1, cl((v - 3) / 4.5)), rn); this.phase = (this.phase + dt * v / stride) % 1;
+    const set = (b, x, y, z) => { const i = I[b] * 3; P[i] = x; P[i + 1] = y; P[i + 2] = z; }, add = (b, x, y, z, k) => { const i = I[b] * 3; P[i] = mix(P[i], x, k); P[i + 1] = mix(P[i + 1], y, k); P[i + 2] = mix(P[i + 2], z, k); };
+    POSES.repos(set, this.t, this);
+    if (mv > .001) {
+      const g = (c, p) => mix(cyc(G.walk[c], p), cyc(G.run[c], p), rn), p = this.phase, TAU = Math.PI * 2, fem = this.L.sex === 'F' ? 1.5 : 1;
+      for (const [s, q, sg] of [['L', p, 1], ['R', p + .5, -1]]) {
+        add('thigh' + s, -g('hip', q) * amp - rn * 4, sg * 4, sg * mix(.5, 0, rn), mv); add('shin' + s, g('knee', q) * mix(1, amp, rn), 0, 0, mv); add('foot' + s, -g('ank', q), sg * 3, 0, mv); add('toe' + s, -g('toe', q), 0, 0, mv);
+        const o = Math.sin(TAU * (q + .27)); // bras opposé à la jambe, léger retard du coude
+        add('uarm' + s, mix(6 + o * 19 * amp, 14 + o * 40, rn), 0, sg * mix(8, 13, rn), mv); add('farm' + s, mix(-17 + Math.sin(TAU * (q + .21)) * 9, -88 + Math.sin(TAU * (q + .2)) * 16, rn), 0, 0, mv); add('hand' + s, 0, 0, 0, mv); add('clav' + s, 0, sg * o * -4, 0, mv);
+        add('fing1' + s, 0, 0, -sg * mix(20, 62, rn), mv); add('fing2' + s, 0, 0, -sg * mix(28, 78, rn), mv);
+      }
+      const c = Math.cos(TAU * p), s1 = Math.sin(TAU * p), s2 = Math.sin(TAU * 2 * p);
+      add('hips', mix(2, 8, rn) + this.lean * 9, -c * 6 * amp, (s1 * 3.4 * fem * (1 - rn * .5)) + this.turn * 8, mv); add('spine', mix(2, 7, rn) + s2 * 1, c * 6 * amp, -s1 * 3 * fem, mv); add('chest', mix(1, 4, rn), c * 7 * amp, -s1 * 1.2 - this.turn * 3, mv); add('head', mix(-3, -12, rn) - s2 * 1.2, -c * 6 * amp, -this.turn * 4, mv);
+    }
+    let legs = 1;
+    for (const k in this.layers) {
+      const l = this.layers[k]; if (l.dur && l.t > l.dur) { l.on = false; l.dur = 0; } l.t += dt; l.w += ((l.on ? 1 : 0) - l.w) * (1 - Math.exp(-dt * (l.rate || 9))); if (l.w < .004) { if (!l.on) delete this.layers[k]; continue; }
+      const full = BASEONLY[k]; if (full) { legs *= 1 - l.w; if (l.w > .001) for (let i = 0; i < n * 3; i++) P[i] *= 1 - l.w * .999; }
+      const lg = 1 - mv; POSES[k]((b, x, y, z) => { let w = l.w; if (!full && /^(thigh|shin|foot|toe)/.test(b)) w *= lg; if (full) { const i = I[b] * 3; P[i] += x * l.w; P[i + 1] += y * l.w; P[i + 2] += z * l.w; } else add(b, x, y, z, w); }, l.t, this);
+    }
+    this.recoil *= Math.exp(-dt * 13);
+    // regard : la tête et les yeux suivent un point
+    let ty = 0, tp = 0; if (this.look) { V.copy(this.look); this.root.worldToLocal(V); V.y -= 1.62; ty = Math.atan2(V.x, V.z) / D; tp = -Math.atan2(V.y, Math.hypot(V.x, V.z)) / D; if (Math.abs(ty) > 105) ty = tp = 0; }
+    const kk = 1 - Math.exp(-dt * 6); this.lookYaw += (cl(ty, -68, 68) - this.lookYaw) * kk; this.lookPitch += (cl(tp, -30, 30) - this.lookPitch) * kk;
+    P[I.neck * 3 + 1] += this.lookYaw * .3; P[I.head * 3 + 1] += this.lookYaw * .5; P[I.head * 3] += this.lookPitch * .6;
+    if ((this.sac[2] -= dt) < 0) this.sac = [(Math.random() - .5) * 9, (Math.random() - .5) * 5, .4 + Math.random() * 1.8];
+    for (const e of ['eyeL', 'eyeR']) { P[I[e] * 3] = this.sac[1] + this.lookPitch * .4; P[I[e] * 3 + 1] = this.sac[0] + cl(ty - this.lookYaw * .8, -24, 24) * .8; }
+    // bassin posé sur l'appui le plus bas : le poids du corps se lit dans la hanche
+    let low = 1e9; for (const s of 'LR') { const a = -P[I['thigh' + s] * 3] * D, k = P[I['shin' + s] * 3] * D, f = -P[I['foot' + s] * 3] * D; const b = a - k, c = b + f, ky = -this.Lt * Math.cos(a) * Math.cos(P[I['thigh' + s] * 3 + 2] * D) - this.Ls * Math.cos(b); low = Math.min(low, ky - this.ah * Math.cos(c) + Math.sin(c) * -.05, ky - this.ah * Math.cos(c) + Math.sin(c) * .13); }
+    let hy = -low + this.hip0; if (rn > 0 && legs > .5) hy += rn * mv * Math.max(0, Math.sin(Math.PI * 4 * (this.phase + .06))) * .055;
+    const f = this.layers.chute; if (f) hy = mix(hy, .14, ss(.05, .5, f.t) * f.w); if (this.sitY != null) hy = mix(this.sitY, hy, legs);
+    this.hipY = this.hipY == null ? hy : this.hipY + (hy - this.hipY) * (1 - Math.exp(-dt * 24)); const hb = this.rootBone; hb.position.set(Math.sin(this.phase * Math.PI * 2 + .4) * .018 * mv * (1 - rn) * legs, this.hipY, this.hipZ);
+    const A = this.rig.arr; for (let i = 0; i < n; i++) A[i].quaternion.setFromEuler(E3.set(P[i * 3] * D, P[i * 3 + 1] * D, P[i * 3 + 2] * D, 'XYZ'));
+    this.face(dt);
+  }
+  face(dt) {
+    if (this.flash && (this.flash.t -= dt) < 0) this.flash = null; const m = this.flash?.m || this.mood, k = this.flash?.k ?? this.moodK, E = H.emotions, e = this.emo;
+    this.blinkT -= dt; if (this.blinkT < -.16) this.blinkT = 1.2 + Math.random() * 4.2; const bl = this.blinkT < 0 ? Math.sin(Math.PI * cl(-this.blinkT / .16)) : 0; const dead = this.layers.chute?.t > .8 && this.dead;
+    const sp = this.talk > 0 ? 1 : 0; this.talk -= dt; const a = sp * Math.max(0, Math.sin(this.t * 13 + Math.sin(this.t * 5) * 2)), o = sp * Math.max(0, Math.sin(this.t * 8.3 + 1));
+    for (let i = 0; i < E.length; i++) { const n = E[i]; if (n === 'blink') { e[i] = dead ? 1 : bl * (m === 'surprise' || m === 'peur' ? 1.25 : 1); continue; } let g = 0; if (n === m) g = k * (.92 + .08 * Math.sin(this.t * 1.9)) * (sp ? .7 : 1); if (n === 'parleA') g = a; if (n === 'parleO') g = o * .7; e[i] += (g - e[i]) * (1 - Math.exp(-dt * (n[0] === 'p' && n[1] === 'a' ? 22 : 9))); }
+    const inf = this.mesh.morphTargetInfluences; for (let i = 0; i < E.length; i++) inf[i] = e[i];
+  }
+  hand(s, v) { return this.b['hand' + s].getWorldPosition(v || new T.Vector3()); }
+}
+const pick = a => a[Math.random() * a.length | 0];
+export function randomLook(kind) {
+  const sex = kind ? 'M' : Math.random() < .5 ? 'M' : 'F', body = sex + (Math.random() < .62 ? 1 : 2), skin = SKINS[Math.random() < .93 ? Math.random() * 5 | 0 : 6];
+  if (kind === 'police') return { sex, body: 'M1', skin, outfit: 'chemise', top: '#31456b', bottom: '#1a2236', shoes: 'cuir', shoeColor: '#15120f', hair: 'ras', hat: 'beret', hatColor: '#0e1626' };
+  if (kind === 'zem') return { sex, body, skin, outfit: 'tee', top: '#f0b90f', bottom: pick(['#33415c', '#4a4238', '#20242c']), shoes: 'baskets', shoeColor: '#2c2c30', hair: 'ras', hat: Math.random() < .5 ? 'casquette' : null, hatColor: '#26272b' };
+  if (kind === 'gang') return { sex, body: 'M1', skin, outfit: pick(['tee', 'veste']), top: pick(['#7a1414', '#1b1b1f']), bottom: '#20222a', shoes: 'baskets', shoeColor: '#b11d1d', hair: 'ras', hat: Math.random() < .6 ? 'casquette' : null, hatColor: '#8a1010' };
+  const wax = Math.random() < .6, plain = pick(['#e9e4d8', '#c9402e', '#2f6fa8', '#d9a02b', '#3d7a4b', '#7d3f73', '#26292f']), den = pick(['#4b6a94', '#2b3a55', '#6f6554', '#25272d']);
+  const o = pick(sex === 'M' ? ['tee', 'chemise', 'raye', 'tee', 'chemise', 'veste'] : ['tailleur', 'tailleur', 'tee', 'short']), w = Math.random() * WAX.length | 0;
+  const top = wax && o !== 'veste' ? w : plain, bottom = wax && (o === 'tailleur' || (sex === 'M' && o === 'chemise' && Math.random() < .5)) ? w : den;
+  return { sex, body, skin, outfit: o, top, bottom, accent: '#efe8d8', shoes: Math.random() < .6 ? 'baskets' : 'cuir', shoeColor: pick(['#2a4d8f', '#b9b3a6', '#23232a', '#8c2f22', '#5a3823']), hair: sex === 'F' ? pick(['tresses', 'tresses', 'afro', 'ras']) : Math.random() < .15 ? 'afro' : 'ras', hat: sex === 'F' ? (Math.random() < .4 ? 'foulard' : null) : (Math.random() < .2 ? 'casquette' : null), hatColor: sex === 'F' ? (wax ? w : pick(['#8f1f2a', '#1f4f7a'])) : pick(['#222', '#9b2020', '#e8e4da']) };
+}
+
+/** Silhouette figée dans une pose (conducteurs, passagers) : géométrie simple à répéter en grand nombre. */
+export function baked(look, pose, opt = {}) {
+  const h = new Human(look, { lod: 2, size: 256 }); h.sitY = 0; h.play(pose, true, 99); if (opt.steer) h.steer = opt.steer; for (let i = 0; i < 30; i++) { h.seed = 0; h.update(.05, 0); } h.root.updateMatrixWorld(true); h.mesh.skeleton.update();
+  const g0 = h.mesh.geometry, g = new T.BufferGeometry(), p = g0.attributes.position, P = new Float32Array(p.count * 3), v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); h.mesh.applyBoneTransform(i, v); v.toArray(P, i * 3); }
+  g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', g0.attributes.uv); g.setAttribute('rough', g0.attributes.rough); g.setIndex(g0.index); g.computeVertexNormals(); return { geo: g, mat: h.mat };
+}

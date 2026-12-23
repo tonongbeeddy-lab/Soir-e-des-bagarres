@@ -1,0 +1,37 @@
+# Gangster in Benin
+
+Jeu d'action 3D en monde ouvert situé à Cotonou. Il tourne dans le navigateur, sur téléphone et sur ordinateur.
+
+## Lancer
+
+Sers le dossier avec un serveur web simple, puis ouvre `index.html` :
+
+    python3 -m http.server 8000
+
+## Commandes
+
+| Action | Ordinateur | Téléphone |
+|---|---|---|
+| Bouger | ZQSD ou flèches | Glisser à gauche |
+| Regarder | Souris | Glisser à droite |
+| Courir, sauter | Maj, Espace | Boutons |
+| Agir, parler, entrer | E | Bouton vert |
+| Monter, descendre | F | Bouton jaune |
+| Viser, tirer ou frapper | Clic droit, clic gauche | Boutons |
+
+## Ajouter ta musique
+
+Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans le menu Pause. « Choisir ma musique » lit aussi un fichier de l'appareil, sans l'envoyer nulle part.
+
+## Organisation
+
+- `js/jeu.js` : joueur, caméra, missions, boutiques, menus
+- `js/monde.js` : ville, ciel, lumière, eau
+- `js/ia.js` : circulation, passants, police
+- `js/humains.js` : corps, mouvements, expressions du visage
+- `js/son.js` : bruitages et radio, synthétisés
+- `tools/` : scripts Blender (`bpy`) qui fabriquent `assets/`
+
+Après `build_vehicles.py` ou `build_ville.py`, relance `build_lod_pack.mjs`. Termine toujours par `node tools/bin_texte.mjs` : le jeu lit les `.txt`. Pour retrouver les `.bin`, lance `node tools/bin_texte.mjs retour`.
+
+Voir `CREDITS.md` pour les composants tiers.
