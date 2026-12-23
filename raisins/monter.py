@@ -11,7 +11,7 @@ for m in re.finditer(r"^plan\('(\w+)', ([\d.]+), ([\d.]+), '(\w+)'(.*)$", src, r
 POL = 'polices/LilitaOne.ttf'; F_ = {}
 def pol(t): return F_.setdefault(t, ImageFont.truetype(POL, t))
 sm = lambda x: x * x * (3 - 2 * x)
-BRUME = {'village': ((.70, .80, .72), .55), 'epave': ((.72, .82, .76), .5), 'sentier': ((.62, .78, .66), .85), 'fourche': ((.62, .78, .66), .85), 'vigne': ((.62, .78, .66), .8), 'canopee': ((.74, .85, .93), .75)}
+BRUME = {'village': ((.70, .80, .72), .55), 'epave': ((.72, .82, .76), .5), 'sentier': ((.64, .78, .66), .62), 'fourche': ((.64, .78, .66), .62), 'vigne': ((.64, .78, .66), .58), 'canopee': ((.74, .85, .93), .55)}
 _f, _j = {}, {}
 def lire_fond(p):
     k = p['fond']
@@ -91,7 +91,7 @@ def fumee(im, i, x, y, dx, dy, ech, n=46, col=.07):
         ph = rng.random(); v = (T * .9 + ph) % 1; a0, a1, r0 = rng.normal(0, 1, 3); cx = x + dx * v * ech + a0 * 40 * v * ech ** .5 * .5; cy = y + dy * v * ech + a1 * 50 * v; r = (18 + 130 * v) * (1 + .2 * r0) * (.5 + ech * .5); x0, x1, y0, y1 = int(max(0, cx - r)), int(min(w, cx + r)), int(max(0, cy - r)), int(min(h, cy + r))
         if x1 - x0 < 3 or y1 - y0 < 3: continue
         Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32); d = np.hypot(X - cx, Y - cy) / r; q = np.clip(1 - d, 0, 1) ** 1.3 * (.75 + .25 * np.sin(X * .06 + k) * np.cos(Y * .05 + k * 2)); al = (q * (1 - v) ** .8 * .85)[..., None]; c = np.array([col, col, col * 1.1], np.float32) * (1 + 3 * v); 
-        if v < .10: c = np.array([.05, .35, 1.], np.float32)
+        if v < .05: c = np.array([.05, .35, 1.], np.float32)
         im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - al) + c * al
 CEL = (567, 600)
 FUMEE = json.load(open('fumee.json')) if os.path.exists('fumee.json') else {}
@@ -102,7 +102,7 @@ def image(i):
     t = i / FPS; p = next((q for q in PL if q['a'] <= t < q['b']), None) or max((q for q in PL if q['a'] <= t), key=lambda q: q['a']); u = min(1, (t - p['a']) / (p['b'] - p['a'])); im = lire_fond(p).copy(); q = acteurs(p, min(i, round(p['b'] * FPS) - 1))
     sen = p['nom']
     if q is not None:
-        q = cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC); b = cv2.GaussianBlur(q, (0, 0), 1.6); q[..., :3] = np.clip(q[..., :3] + .55 * (q[..., :3] - b[..., :3]) * q[..., 3:], 0, None); a = np.clip(q[..., 3:], 0, 1); im = im * (1 - a) + np.clip(q[..., :3], 0, 1)
+        q = cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC); b = cv2.GaussianBlur(q, (0, 0), 1.6); q[..., :3] = np.clip(q[..., :3] + .32 * (q[..., :3] - b[..., :3]) * q[..., 3:], 0, None); a = np.clip(q[..., 3:], 0, 1); im = im * (1 - a) + np.clip(q[..., :3], 0, 1)
     if sen in FUMEE: x, y, dx, dy, e = [float(np.interp(u, [0, 1], v)) for v in FUMEE[sen]]; fumee(im, i, x, y, dx, dy, e)
     if sen == 'celeste':            # visage noyé de lumière
         Y, X = np.mgrid[0:H, 0:W].astype(np.float32); d = np.hypot((X - CEL[0]) / 1.0, Y - CEL[1]); g = (np.exp(-(d / 150) ** 2) * 1.15 + np.exp(-(d / 420) ** 1.3) * .55) * (1 + .05 * math.sin(t * 2.5)); an = np.arctan2(Y - CEL[1], X - CEL[0]); g = g + np.exp(-d / 620) * .16 * (.5 + .5 * np.sin(an * 14 + t * .5)) ** 3; im = 1 - (1 - np.clip(im, 0, 1)) * (1 - np.clip(g, 0, 1)[..., None] * np.array([.86, .97, 1.], np.float32))
@@ -145,9 +145,11 @@ def _P(*a):
 _y, _x = np.mgrid[0:H, 0:W].astype(np.float32); _VIG = (1 - .30 * np.clip(np.hypot((_x / W - .5) * 1.0, (_y / H - .48) * 1.15) - .32, 0, 1) ** 1.2 * 1.6)[..., None]
 _DR = {n: drapeau(n) for n in ('sen', 'fra', 'ame')}; _PO = pouce(); _B1, _B2 = bouton("S'ABONNER", (226, 26, 40)), bouton('ABONNÉ ✓' if False else 'ABONNÉ !', (90, 92, 98))
 def bloc(a):
-    k, i0, i1 = a; f = f'rendu/bloc{k:03d}.mp4'; e = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-threads', '1', '-pix_fmt', 'yuv420p', f], stdin=subprocess.PIPE)
+    k, i0, i1 = a; f = f'rendu/bloc_{i0:04d}_{i1:04d}.mp4'; g = f + '.part'
+    if os.path.exists(f): return f
+    e = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-threads', '1', '-pix_fmt', 'yuv420p', '-f', 'mp4', g], stdin=subprocess.PIPE)
     for i in range(i0, i1): e.stdin.write(image(i).tobytes())
-    e.stdin.close(); e.wait(); return f
+    e.stdin.close(); assert e.wait() == 0; os.replace(g, f); return f
 if __name__ == '__main__':
     if sys.argv[1] == 'image':
         for s in sys.argv[2:]: Image.fromarray(image(int(float(s) * FPS))).save(f'rendu/v_{s}.jpg', quality=92)

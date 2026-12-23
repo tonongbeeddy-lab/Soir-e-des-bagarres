@@ -8,7 +8,7 @@ def reglages(s, w, h, spp):
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('TH', 4))
 def scene(p, jeu):
     bpy.ops.wm.read_factory_settings(use_empty=True); D._c.clear(); s = bpy.context.scene; d = p.decor
-    if d == 'cabine': D.cabine(); D.lumiere((.3, .2, 0), 0, ciel=((.7, .8, .9), (.5, .5, .5)), fciel=1.2); [(lambda l, o: (setattr(l, 'energy', e), setattr(l, 'size', z), setattr(l, 'color', c), setattr(o, 'location', q), setattr(o, 'rotation_euler', (Vector((0, 0, 1)) - Vector(q)).to_track_quat('-Z', 'Y').to_euler()), s.collection.objects.link(o)))(l := bpy.data.lights.new('l', 'AREA'), bpy.data.objects.new('l', l)) for q, e, z, c in (((0, -1.9, 2.05), 95, 1.4, (1, .94, .85)), ((-1.9, -1.4, 1.5), 70, .7, (.85, .93, 1)))]
+    if d == 'cabine': D.cabine(); D.lumiere((.3, .2, 0), 0, ciel=((.7, .8, .9), (.5, .5, .5)), fciel=.8); [(lambda l, o: (setattr(l, 'energy', e), setattr(l, 'size', z), setattr(l, 'color', c), setattr(o, 'location', q), setattr(o, 'rotation_euler', (Vector((0, 0, 1)) - Vector(q)).to_track_quat('-Z', 'Y').to_euler()), s.collection.objects.link(o)))(l := bpy.data.lights.new('l', 'AREA'), bpy.data.objects.new('l', l)) for q, e, z, c in (((0, -1.9, 2.05), 60, 1.4, (1, .94, .85)), ((-1.9, -1.4, 1.5), 55, .7, (.85, .93, 1)))]
     elif d == 'cieux': D.cieux(); D.lumiere((.9, .2, 2.7), 4.5, (1, .93, .80), ((.30, .50, .92), (.80, .86, .95)), .95, .1)
     elif d == 'canopee': D.canopee(); D.lumiere((.85, .1, .7), 4.6, (1, .93, .82), ((.22, .42, .78), (.55, .68, .80)), .9)
     else: getattr(D, {'vigne': 'foret_vigne'}.get(d, d))(); D.lumiere((.62, .16, .55) if d == 'village' else (.72, .25, .35), 5.6 if d == 'village' else 7.0, ciel=((.42, .60, .66), (.13, .19, .13)), fciel=2.5 if d != 'village' else 1.35)
@@ -61,7 +61,7 @@ for p in P:
     if not ESS and p.pas < 50 and L[-1] != i1 - 1: L.append(i1 - 1)
     d0, d1 = int(os.environ.get('PART', '0/1').split('/')[0]), int(os.environ.get('PART', '0/1').split('/')[1]); L = [i for k, i in enumerate(L) if k % d1 == d0]; L = [i for i in L if ESS or not os.path.exists(f'{dos}/{i:05d}.png')]
     if not L: continue
-    t0 = time.time(); s = scene(p, True); reglages(s, round(1080 * ECH / 2) * 2, round(1920 * ECH / 2) * 2, SPP); s.render.film_transparent = True; r = s.render; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 40
+    t0 = time.time(); s = scene(p, True); e_ = ECH * {'cabine': 1.4, 'indemnes': 1.25, 'reaction': 1.2, 'conduits': 1.2, 'marche': 1.1}.get(p.nom, 1.); reglages(s, round(1080 * e_ / 2) * 2, round(1920 * e_ / 2) * 2, SPP); s.render.film_transparent = True; r = s.render; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 40
     for o in D.coll().objects: o.visible_camera = False
     if p.decor not in ('cabine', 'cieux', 'canopee'):          # le feuillage n'est pas recalculé à chaque image : on garde le sol (rebond, ombres) et le trône
         for q in D.coll().objects:
