@@ -53,6 +53,11 @@ body:not(.touch) #action{bottom:9%}
 #tact .volant,.conduit #tact .pied,#tact #b-veh,#tact .feu,#tact #b-vise{display:none}.conduit #tact .volant{display:grid}.prochev #tact #b-veh{display:grid}.arme:not(.conduit) #tact .feu,.arme:not(.conduit) #tact #b-vise{display:grid}.dedans #tact .pied{display:none}
 #panneau.on~#x,.cote~#tact{display:none}
 
+/* repère du but, à l'écran */
+#guide{position:absolute;left:0;top:0;display:none;font-weight:700;font-size:18px;color:var(--encre);background:var(--mangue);padding:5px 11px 6px;border-radius:8px;text-shadow:none;white-space:nowrap;will-change:transform}#guide.on{display:block}#guide i{position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--mangue);border-bottom:0}#guide.gauche i{left:-8px;bottom:50%;margin:0 0 -8px;border:8px solid transparent;border-right-color:var(--mangue);border-left:0}#guide.droite i{left:auto;right:-8px;bottom:50%;margin:0 0 -8px;border:8px solid transparent;border-left-color:var(--mangue);border-right:0}
+#obj.neuf{animation:neuf 2.6s;transform-origin:left top}@keyframes neuf{0%{transform:translateY(26px) scale(1.5);opacity:0;color:var(--mangue)}12%,70%{transform:translateY(26px) scale(1.5);opacity:1;color:var(--mangue)}100%{transform:none}}@media (prefers-reduced-motion:reduce){#obj.neuf{animation:none}}
+#passer{display:none;position:fixed;right:calc(16px + var(--d));top:calc(12px + var(--h));z-index:16;background:rgba(27,17,11,.75);color:var(--creme);padding:10px 16px 11px;border-radius:8px;font-size:17px}.film #passer{display:block}
+
 /* dialogue : bandes de cinéma */
 #cine{position:fixed;inset:auto 0 0 0;padding:16px 24px calc(20px + var(--b));background:rgba(12,7,5,.98);text-align:center;display:none;min-height:16vh;z-index:12;cursor:pointer}body.cine #cine{display:block}body.cine::before{content:"";position:fixed;inset:0 0 auto 0;height:9vh;background:#0c0705;z-index:12}
 #qui{font-weight:700;color:var(--mangue);font-size:19px}#dit{font-size:clamp(20px,2.9vmin,28px);max-width:34em;margin:2px auto 0;line-height:1.2}

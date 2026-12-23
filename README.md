@@ -26,7 +26,7 @@ Sers le dossier avec un serveur web simple, puis ouvre `index.html` :
 
 ## Modes
 
-- Histoire : sept chapitres, avec dialogues à choix.
+- Histoire : scène d'ouverture filmée, puis sept chapitres avec dialogues à choix. Un repère à l'écran montre toujours où aller. « Passer la scène » saute le film.
 - Missions : les six missions du port.
 - Balade : aucune contrainte.
 - Course : trois circuits contre cinq pilotes.
@@ -35,7 +35,7 @@ Le mode se change à l'accueil ou dans Pause.
 
 ## Voix
 
-Les 123 phrases sont dans `voix/TEXTES.md`. Une voix se dépose dans `voix/` sous son numéro (`h01.mp3`), puis se déclare dans `voix/liste.json` : `{ "h01": ["h01.mp3", 3.2] }` (fichier, durée en secondes). Sans fichier, le jeu affiche le texte seul.
+Toutes les phrases sont dans `voix/TEXTES.md`. Une voix se dépose dans `voix/` sous son numéro (`h01.mp3`), puis se déclare dans `voix/liste.json` : `{ "h01": ["h01.mp3", 3.2] }` (fichier, durée en secondes). Sans fichier, le jeu affiche le texte seul.
 
 ## Lieux et activités
 
@@ -76,6 +76,7 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/club.js` : bars, danse, musique du club
 - `js/faune.js` : animaux
 - `js/ciel.js` : montagnes, nuages, vue d'altitude
+- `js/intro.js` : scène d'ouverture et plans qui montrent le but
 - `js/histoire.js`, `js/choix.js`, `js/voix.js` : chapitres, dialogues à choix, voix
 - `js/prison.js`, `js/banque.js`, `js/loisirs.js`, `js/course.js` : prison, braquages, gym et jeux, courses
 - `js/cosmos.js` : trou noir, galaxies, combinaison, sol des planètes

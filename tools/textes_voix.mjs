@@ -1,7 +1,7 @@
 // Écrit voix/TEXTES.md : toutes les phrases à enregistrer, par personnage. node tools/textes_voix.mjs
-import fs from 'node:fs'; import { HISTOIRE, BAR, BAVARDE, REPLIQUES, PERSOS_H } from '../js/histoire.js'; import { MISSIONS, PERSOS } from '../js/missions.js';
-const nom = k => k === 'moi' ? 'TOI (le héros)' : (PERSOS[k] || PERSOS_H[k]).nom, EM = { joie: 'joyeux', colere: 'en colère', peur: 'effrayé, tendu', tristesse: 'triste', surprise: 'surpris', neutre: 'calme', degout: 'dégoûté' }, L = [], vu = new Set(), a = (s, l) => { if (!vu.has(l[3])) { vu.add(l[3]); L.push([s, l]); } };
-for (const c of HISTOIRE) for (const s of c.steps) s.say?.forEach(l => a('Histoire · ' + c.t, l));
+import fs from 'node:fs'; import { INTRO, HISTOIRE, BAR, BAVARDE, REPLIQUES, PERSOS_H } from '../js/histoire.js'; import { MISSIONS, PERSOS } from '../js/missions.js';
+const nom = k => k === 'zem' ? 'Le zémidjan' : k === 'moi' ? 'TOI (le héros)' : (PERSOS[k] || PERSOS_H[k]).nom, EM = { joie: 'joyeux', colere: 'en colère', peur: 'effrayé, tendu', tristesse: 'triste', surprise: 'surpris', neutre: 'calme', degout: 'dégoûté' }, L = [], vu = new Set(), a = (s, l) => { if (!vu.has(l[3])) { vu.add(l[3]); L.push([s, l]); } };
+INTRO.forEach(l => a('Histoire · Scène d’ouverture', l)); for (const c of HISTOIRE) for (const s of c.steps) s.say?.forEach(l => a('Histoire · ' + c.t, l));
 for (const [t, A] of [['La femme du bar', BAR], ['Bavardage au bar (facultatif)', BAVARDE]]) for (const n of Object.values(A)) { a(t, n.q); n.r?.forEach(r => a(t, ['moi', 'neutre', r[0], r[2]])); }
 for (const l of Object.values(REPLIQUES)) a('Prison, banque, course, espace', l);
 let i = 0; for (const c of MISSIONS) for (const s of c.steps) s.say?.forEach(l => { l[3] ??= 'm' + String(++i).padStart(2, '0'); a('Missions · ' + c.t, l); });

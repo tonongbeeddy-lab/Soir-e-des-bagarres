@@ -5,10 +5,22 @@ export const PERSOS_H = {
   commissaire: { nom: 'Commissaire Houéto', L: { sex: 'M', body: 'M2', skin: '#432619', outfit: 'costume', top: '#23303f', bottom: '#23303f', accent: '#c9a24a', shoes: 'cuir', shoeColor: '#15120f', hair: 'ras', hat: null, hatColor: '#222' } },
   detenu: { nom: 'Le Vieux', L: { sex: 'M', body: 'M1', skin: '#3a2116', outfit: 'tee', top: '#d9702a', bottom: '#d9702a', accent: '#fff', shoes: 'baskets', shoeColor: '#ddd', hair: 'ras', hat: null, hatColor: '#222' } },
 };
+// Ouverture du mode histoire : une réplique par plan (js/intro.js)
+export const INTRO = [
+  ['moi', 'neutre', 'Cotonou. Dix ans que je n’ai pas revu ma ville.', 'i01'],
+  ['moi', 'colere', 'On m’a tout pris : mes amis, mon argent, mon nom. Aujourd’hui, je reviens.', 'i02'],
+  ['commissaire', 'peur', 'Patron, il est revenu. Mes hommes l’ont vu à l’aéroport.', 'i03'],
+  ['boss', 'colere', 'Dix ans, et il ose remettre les pieds dans ma ville ?', 'i04'],
+  ['boss', 'colere', 'Mets sa tête à prix, Houéto. Je le veux avant demain matin.', 'i05'],
+  ['commissaire', 'joie', 'Ce sera fait, Baron.', 'i06'],
+  ['moi', 'neutre', 'Le Baron croit que cette ville est à lui. Il a oublié d’où je viens.', 'i07'],
+  ['zem', 'joie', 'Voilà, chef. Place de l’Amazone ! Garde la moto, on m’a dit de te la laisser.', 'i08', 'Le zémidjan'],
+  ['moi', 'joie', 'Afi. Elle m’a attendu tout ce temps.', 'i09'],
+];
 export const HISTOIRE = [
   { t: 'Le retour', qui: 'afi', at: [-9, 169, 2.6], prix: 10000, steps: [
     { say: [['afi', 'joie', 'Mon chéri ! Tu es enfin revenu. Cotonou n’était pas pareille sans toi.', 'h01'], ['moi', 'joie', 'Afi. Je t’avais promis de revenir. Et je suis revenu pour devenir quelqu’un.', 'h02'], ['afi', 'peur', 'Fais attention. Le commissaire Houéto a mis ta tête à prix. Il paie tout le monde pour te trouver.', 'h03'], ['moi', 'neutre', 'Il me faut un contact. On m’a parlé d’un bar, ce soir.', 'h04'], ['afi', 'colere', 'Alors vas-y, écoute, et ne fais confiance à personne. Surtout pas aux jolis sourires.', 'h05']] },
-    { attend: 'bar', lieu: 'club', heure: 21, txt: 'Entre dans le bar.' }, { fuir: 1, txt: 'Sème la police.' },
+    { attend: 'bar', lieu: 'club', heure: 21, but: 'Le bar', txt: 'Va au bar et entre.' }, { fuir: 1, txt: 'Sème la police.' },
     { say: [['moi', 'colere', 'Afi, c’était un piège. La fille du bar m’a vendu à la police.', 'h06'], ['afi', 'colere', 'Je t’avais prévenu ! Bon, tu es vivant, c’est tout ce qui compte. Va voir Kpakpa, il a un plan.', 'h07']] }] },
   { t: 'La banque du Golfe', qui: 'kpakpa', at: [-41, -139.6, 0], prix: 40000, steps: [
     { say: [['kpakpa', 'joie', 'Voilà l’homme que toute la police cherche ! J’ai un coup énorme. La banque du Golfe.', 'h08'], ['moi', 'surprise', 'Une banque ? En plein jour ?', 'h09'], ['kpakpa', 'neutre', 'Trois minutes, pas une de plus. Tu fais lever les mains, tu vides les caisses, et le coffre si tu as du courage.', 'h10'], ['moi', 'joie', 'Du courage, j’en ai. Prépare la voiture.', 'h11']] },

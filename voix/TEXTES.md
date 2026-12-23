@@ -2,6 +2,18 @@
 
 Un fichier par phrase, nommé avec le numéro (exemple : `h01.mp3`). Les phrases sans fichier restent en texte.
 
+## Histoire · Scène d’ouverture
+
+- **i01** · TOI (le héros) (calme) : « Cotonou. Dix ans que je n’ai pas revu ma ville. »
+- **i02** · TOI (le héros) (en colère) : « On m’a tout pris : mes amis, mon argent, mon nom. Aujourd’hui, je reviens. »
+- **i03** · Commissaire Houéto (effrayé, tendu) : « Patron, il est revenu. Mes hommes l’ont vu à l’aéroport. »
+- **i04** · Le Baron Dossa (en colère) : « Dix ans, et il ose remettre les pieds dans ma ville ? »
+- **i05** · Le Baron Dossa (en colère) : « Mets sa tête à prix, Houéto. Je le veux avant demain matin. »
+- **i06** · Commissaire Houéto (joyeux) : « Ce sera fait, Baron. »
+- **i07** · TOI (le héros) (calme) : « Le Baron croit que cette ville est à lui. Il a oublié d’où je viens. »
+- **i08** · Le zémidjan (joyeux) : « Voilà, chef. Place de l’Amazone ! Garde la moto, on m’a dit de te la laisser. »
+- **i09** · TOI (le héros) (joyeux) : « Afi. Elle m’a attendu tout ce temps. »
+
 ## Histoire · Le retour
 
 - **h01** · Afi (joyeux) : « Mon chéri ! Tu es enfin revenu. Cotonou n’était pas pareille sans toi. »
