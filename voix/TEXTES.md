@@ -20,6 +20,17 @@ Un fichier par phrase, nommé avec le numéro (exemple : `h01.mp3`). Les phrases
 - **i11** · TOI (le héros) (effrayé, tendu) : « Les hommes du Baron ! Il faut que je rejoigne Afi, vite ! »
 - **i12** · Un bandit (en colère) : « Il a disparu ! Fouillez toutes les rues ! »
 
+## Histoire · Les cris des bandits
+
+- **g01** · Un bandit (en colère) : « Il est là ! Barrez-lui la route ! »
+- **g02** · Un bandit (en colère) : « Cinquante millions ! »
+- **g03** · Un bandit (en colère) : « Arrête-toi ! »
+- **g04** · Un bandit (en colère) : « Tu es mort ! »
+- **g05** · Un bandit (en colère) : « Par là, par là ! »
+- **g06** · Un bandit (en colère) : « C’est lui ! »
+- **g07** · Un bandit (en colère) : « Dégage de notre port ! »
+- **g08** · Un bandit (en colère) : « Tu vas le regretter ! »
+
 ## Histoire · Le retour
 
 - **h01** · Afi (joyeux) : « Mon chéri ! Tu es enfin revenu. Cotonou n’était pas pareille sans toi. »

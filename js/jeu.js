@@ -16,7 +16,7 @@ import * as Rail from './rail.js';
 import * as Match from './match.js';
 import * as Club from './club.js';
 import * as Ciel from './ciel.js';
-import { HISTOIRE, PERSOS_H } from './histoire.js';
+import { HISTOIRE, PERSOS_H, CRIS } from './histoire.js';
 import * as Voix from './voix.js';
 import * as Intro from './intro.js';
 import * as Poursuite from './poursuite.js';
@@ -99,7 +99,9 @@ const txt = (e, s) => { if (e._ !== s) { e._ = s; e.textContent = s; } }; const 
 let toastT = 0; const toast = (s, t = 3.2) => { txt(el.toast, s); cls(el.toast, 'on', 1); toastT = t; };
 const money = n => { save.argent = max(0, save.argent + n); el.argent.classList.remove('bump'); void el.argent.offsetWidth; el.argent.classList.add('bump'); if (n > 0) Son.jouer.argent(); persist(); };
 const fade = (f, t = .35) => { el.fondu.classList.add('on'); G.fading = true; setTimeout(() => { try { f(); } finally { setTimeout(() => { el.fondu.classList.remove('on'); G.fading = false; }, 140); } }, t * 1000); };
-const bub = []; G.bubble = (h, t, d) => { if (G.dial || G.cine || bub.length > 1 || hypot(h.x - p.x, h.z - p.z) > 14) return; const e = document.createElement('div'); e.className = 'bulle'; e.textContent = t; el.bulles.append(e); bub.push({ h, e, t: d }); };
+const bub = []; const CRI = Object.fromEntries(CRIS.map(l => [l[2], l[3]])), VC = new T.Vector3(); // cri d'un bandit : la voix vient de sa place à l'écran, plus forte quand il est proche
+G.crie = (h, t) => { if (!CRI[t] || G.dial || G.cine) return 0; const d = hypot(h.x - p.x, h.z - p.z); VC.set(h.x, p.y + 1.5, h.z).applyMatrix4(cam.matrixWorldInverse); return Voix.crie(CRI[t], d, VC.x / (d + 2)); };
+G.bubble = (h, t, d) => { if (G.dial || G.cine || bub.length > 1 || hypot(h.x - p.x, h.z - p.z) > 14) return; const e = document.createElement('div'); e.className = 'bulle'; e.textContent = t; el.bulles.append(e); bub.push({ h, e, t: d }); };
 function bubbles(dt) { for (let i = bub.length - 1; i >= 0; i--) { const b = bub[i]; b.t -= dt; V.set(b.h.x, b.h.y + 2.05, b.h.z).project(cam); const vis = V.z < 1 && abs(V.x) < 1.1; b.e.style.transform = `translate(-50%,-100%) translate(${(V.x * .5 + .5) * innerWidth}px,${(-V.y * .5 + .5) * innerHeight}px)`; b.e.style.opacity = vis ? min(1, b.t * 3) : 0; if (b.t < 0) { b.e.remove(); bub.splice(i, 1); } } }
 // carte
 const MAP = { x0: -1040, z0: -690, w: 1600, h: 1150, s: 1.4 }; let mapC;

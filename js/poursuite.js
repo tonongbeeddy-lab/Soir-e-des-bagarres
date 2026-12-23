@@ -16,7 +16,7 @@ export const actif = () => !!S;
 
 /** Lance la poursuite : at = place d'Afi, fin = suite du chapitre. */
 export function commence(at, fin) {
-  prepare(); S = { at, fin, t: 0, i: 0, relais: 0, barrage: 0, trace: [], cri: 5 }; G.goal = [at[0] + sin(at[2]) * 1.3, at[1] + cos(at[2]) * 1.3]; G.goalR = 0; place(DEPART); G.chasse = ordre; X.Son.chasse(true);
+  prepare(); S = { at, fin, t: 0, i: 0, relais: 0, barrage: 0, trace: [], cri: 2.5 }; G.goal = [at[0] + sin(at[2]) * 1.3, at[1] + cos(at[2]) * 1.3]; G.goalR = 0; place(DEPART); G.chasse = ordre; X.Son.chasse(true);
   X.carte('Fuis !', 'Rejoins Afi'); X.toast(X.TOUCH ? 'Cours ! Pousse le rond de gauche à fond et suis le repère orange.' : 'Cours ! Z + Maj, et suis le repère orange.', 6);
 }
 function place([x, z, r]) {
@@ -42,7 +42,7 @@ export function vie(dt) {
   while (S.i < FUITE.length && (hypot(FUITE[S.i][0] - p.x, FUITE[S.i][1] - p.z) < 12 || S.i + 1 < FUITE.length && hypot(FUITE[S.i + 1][0] - p.x, FUITE[S.i + 1][1] - p.z) < hypot(FUITE[S.i + 1][0] - FUITE[S.i][0], FUITE[S.i + 1][1] - FUITE[S.i][1]))) S.i++;
   if (p.x < -100) S.relais = 1;
   if (!S.barrage && p.x < -62) { S.barrage = 1; [[-101, 122], [-98.5, 119]].forEach(([x, z], i) => { const h = bandit(4 + i, x, z, 0); h.fige = 0; h.st = 'attaque'; h.chasse = 1; h.cd = 1.8 + i * .7; if (!i) G.crowd.say(h, 'Il est là ! Barrez-lui la route !', 3); }); }
-  if ((S.cri -= dt) < 0) { S.cri = 5 + random() * 4; G.crowd.noise(p.x, p.z, 24); const v = pris.filter(h => h.on && !h.down && h.chasse && G.inView(h.x, h.z)); if (v.length) G.crowd.say(v[random() * v.length | 0], ['Arrête-toi !', 'Tu es mort !', 'Cinquante millions !', 'Par là, par là !'][random() * 4 | 0], 2); }
+  if ((S.cri -= dt) < 0) { S.cri = 3.2 + random() * 3; G.crowd.noise(p.x, p.z, 24); const loin = h => hypot(h.x - p.x, h.z - p.z), v = pris.filter(h => h.on && !h.down && h.chasse && loin(h) < 45), h = v[random() * v.length | 0]; if (h) { const l = (h === pris[0] ? ['Cinquante millions !'] : ['Arrête-toi !', 'Tu es mort !', 'Par là, par là !', 'C’est lui !']).filter(t => t !== S.dit || h === pris[0]), t = S.dit = l[random() * l.length | 0]; if (G.inView(h.x, h.z)) G.crowd.say(h, t, 2); else G.crie(h, t); } }
   if (hypot(p.x - G.goal[0], p.z - G.goal[1]) < 5 && !G.fading) arrivee();
 }
 /** Prochain point du chemin de fuite, avec la distance qui reste : [x, z, nom, distance]. */

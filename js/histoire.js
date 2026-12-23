@@ -23,6 +23,12 @@ export const POURSUITE = {
   moi: ['moi', 'peur', 'Les hommes du Baron ! Il faut que je rejoigne Afi, vite !', 'i11'],
   cache: ['bandit', 'colere', 'Il a disparu ! Fouillez toutes les rues !', 'i12', 'Un bandit'],
 };
+// Ce que crient les hommes du Baron pendant la poursuite et les bagarres. Les deux premières phrases sont dites par leur chef.
+export const CRIS = [
+  ['bandit', 'colere', 'Il est là ! Barrez-lui la route !', 'g01'], ['bandit', 'colere', 'Cinquante millions !', 'g02'],
+  ['bandit', 'colere', 'Arrête-toi !', 'g03'], ['bandit', 'colere', 'Tu es mort !', 'g04'], ['bandit', 'colere', 'Par là, par là !', 'g05'],
+  ['bandit', 'colere', 'C’est lui !', 'g06'], ['bandit', 'colere', 'Dégage de notre port !', 'g07'], ['bandit', 'colere', 'Tu vas le regretter !', 'g08'],
+];
 export const CACHETTE = [-160, 103, 0];
 export const HISTOIRE = [
   { t: 'Le retour', qui: 'afi', at: CACHETTE, prix: 10000, steps: [
