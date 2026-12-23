@@ -87,9 +87,11 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/son.js` : bruitages et radio, synthétisés, sauf les coups de feu (`sons/`, découpés par `tools/tirs.py`)
 - `tools/` : scripts Blender (`bpy`) qui fabriquent `assets/`
 
-Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`, puis `build_afi.py` (corps et tresses d'Afi, `assets/afi.*`), `textures_web.py` (textures des tenues en WebP), `serre.py` et `poids.mjs`.
+Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`, puis `textures_web.py` (textures des tenues en WebP), `serre.py` et `poids.mjs`.
 
 Le héros (corps `M3`) est sculpté par `tools/build_heros.py` (muscles dans `heros_muscles.py`, barbe, bonnet, vanilles, bandages, jogging et tatouages dans `heros_pieces.py`, écriture dans `heros_ecrit.py`) : `python3 tools/build_heros.py <makehuman-data/package> <sortie> <image des tatouages>`, puis `node tools/build_lod_heros.mjs <sortie> <meshoptimizer>`. Copie ensuite le contenu dans `assets/` et relance `serre.py heros herost`, `textures_web.py` et `poids.mjs`. Torse nu est une tenue comme les autres (`outfit: 'torse'`) ; `barbe`, `tatou` et le bonnet (`hat: 'durag'`) sont des choix de l'apparence. Les gilets et manteaux posés sur lui sont dans `herost.*`, téléchargé après l'accueil.
+
+L'actrice Afi (corps `F3`) et la vendeuse de pain (corps `F4`) viennent de `tools/build_filles.py` : visages réglés sur des mesures puis peints (`filles_visages.py`), robe polo, ensemble camouflage et sandales (`filles_habits.py`), nattes, bonnet, sacs, bijoux et téléphone (`filles_pieces.py`). `python3 tools/build_filles.py <makehuman-data/package> <sortie>`, puis `node tools/build_lod_filles.mjs <sortie> <meshoptimizer>`, copie dans `assets/`, `serre.py filles`, `textures_web.py` et `poids.mjs`. Une tenue déjà cousue est gardée dans `tools/.tenues` ; `REFAIS=camo` la recoud. `assets/filles.*` est téléchargé après l'accueil. L'étal de pain vient de `tools/build_pain.py` (`assets/pain.*`) et la vente est dans `js/loisirs.js`.
 
 Le grand sapin de Noël de la place de l'Amazone vient de `tools/build_sapin.py` (`assets/sapin.*`).
 

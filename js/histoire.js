@@ -1,6 +1,6 @@
 // Mode histoire : chapitres, scène du bar et répliques de prison. Le dernier champ d'une réplique est le numéro de sa voix (voix/<numéro>.mp3).
 export const PERSOS_H = {
-  afi: { nom: 'Afi', L: { sex: 'F', body: 'F3', skin: '#6f432c', outfit: 'jean', top: '#e8b03a', bottom: '#6f93bd', accent: '#e9edf2', shoes: 'baskets', shoeColor: '#f0ece2', hair: 'tresses', hat: null, hatColor: '#222' } },
+  afi: { nom: 'Afi', L: { sex: 'F', body: 'F3', skin: '#8f532f', outfit: 'camo', top: '#1b1b1f', bottom: 50, accent: '#eeeae2', shoes: 'claquettes', shoeColor: '#7d7f63', hair: 'ras', hat: 'bonnet', hatColor: '#a9abb0', acc: 'actrice' } },
   naya: { nom: 'Naya', L: { sex: 'F', body: 'F2', skin: '#5a3423', outfit: 'robe_soir', top: '#8a1226', bottom: '#8a1226', accent: '#e8c46a', shoes: 'cuir', shoeColor: '#1a1214', hair: 'afro', hat: null, hatColor: '#222' } },
   commissaire: { nom: 'Commissaire Houéto', L: { sex: 'M', body: 'M2', skin: '#432619', outfit: 'costume', top: '#23303f', bottom: '#23303f', accent: '#c9a24a', shoes: 'cuir', shoeColor: '#15120f', hair: 'ras', hat: null, hatColor: '#222' } },
   detenu: { nom: 'Le Vieux', L: { sex: 'M', body: 'M1', skin: '#3a2116', outfit: 'tee', top: '#d9702a', bottom: '#d9702a', accent: '#fff', shoes: 'baskets', shoeColor: '#ddd', hair: 'ras', hat: null, hatColor: '#222' } },

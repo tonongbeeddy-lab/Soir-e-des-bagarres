@@ -1,6 +1,6 @@
 // Loisirs : salle de gym (« Travailler »), salle de jeux (mini-jeux) et marchandes de Dantokpa.
 import * as T from 'three';
-import { INT, etals } from './monde.js';
+import { INT, etals, ETAL } from './monde.js';
 import { GEO, packMat } from './pack.js';
 import { REPLIQUES as R } from './histoire.js';
 import * as Voix from './voix.js';
@@ -78,4 +78,14 @@ export function marche(dt) {
   for (const h of gens) { if (h.on) continue; const a = pr.shift(); if (!a) break; const [x, z, r] = a[1], hx = x - sin(r) * 1.25, hz = z - cos(r) * 1.25; if (a[0] > 9 || !G.inView(hx, hz) || mT > 1) { } G.crowd.place(h, hx, hz, r); h.kind = 'perso'; h.st = 'pose'; h.et = a[2]; h.play(['hanches', 'parle', 'bras'][a[2] % 3], true, 99); h.emote('joie', 0, .5); h.cd = 2; }
   const v = gens.find(h => h.on && hypot(h.x - p.x, h.z - p.z) < 5); if (v && random() < .12) G.crowd.say(v, pick(MOTS), 3);
 }
-export function vendeuse() { if (!mode || p.veh) return null; const h = gens.find(h => h.on && !h.down && hypot(h.x - p.x, h.z - p.z) < 2.7); return h ? ['Acheter des fruits · ' + X.fmt(800), () => { if (!mise(800)) return; p.hp = min(100, p.hp + 30); p.h.emote('joie', 2.5); h.emote('joie', 3); G.crowd.say(h, 'Merci, mon chéri ! Reviens demain !', 2.6); X.toast('Mangue bien mûre : +30 points de vie', 2.4); }] : null; }
+// ------------------------------------------------------------------ vendeuse de pain, place de l'Amazone
+export const PAIN = { sex: 'F', body: 'F4', skin: '#9c5f38', outfit: 'robe_polo', top: '#4a2a22', bottom: '#4a2a22', accent: '#f1ece4', shoes: 'tresse', shoeColor: '#c9a56a', hair: 'nattes', hairColor: '#0f0c0b', hat: null, hatColor: '#222', acc: 'vendeuse', nom: 'Vendeuse de pain' };
+let bT = 0, boul = null; const CRI = ['Pain chaud ! Pain de mie, pain sucré !', 'Chef, prends deux, je te fais un bon prix !', 'Pain frais de ce matin, touche toi-même !', 'Bon pain de l’Amazone, approche !'];
+export function boulangere(dt) {
+  if ((bT -= dt) > 0) return; bT = .4; const d = hypot(p.x - ETAL[0], p.z - ETAL[1]), la = !p.inside && !p.espace && d < 90;
+  if (!la) { if (boul?.on) X.hide(boul); return; } if (!boul) { boul = G.crowd.wrap(new X.Human(PAIN, { lod: 0, size: X.qualite === 'bas' ? 1024 : 2048 }), 'perso'); boul.lock = boul.fixe = 1; boul.nom = PAIN.nom; }
+  if (!boul.on) { G.crowd.place(boul, ETAL[0] - .27, ETAL[1], -PI / 2); boul.st = 'pose'; boul.play('vend', true, 99); boul.emote('joie', 0, .35); boul.cd = 1e9; }
+  if (d < 9 && !G.dial && !G.cine && random() < .05) G.crowd.say(boul, pick(CRI), 3);
+}
+const acheterPain = () => { if (!mise(500)) return; p.hp = min(100, p.hp + 25); p.h.emote('joie', 2.5); boul.emote('joie', 3); G.crowd.say(boul, pick(['Merci mon frère ! Bon appétit !', 'Voilà ton pain bien chaud. À demain !', 'Que Dieu te donne plus !']), 2.6); X.toast('Bon pain de l’Amazone : +25 points de vie', 2.4); };
+export function vendeuse() { if (p.veh || p.inside) return null; if (boul?.on && !boul.down && hypot(boul.x - p.x, boul.z - p.z) < 3.1) return ['Acheter du pain · ' + X.fmt(500), acheterPain]; if (!mode) return null; const h = gens.find(h => h.on && !h.down && hypot(h.x - p.x, h.z - p.z) < 2.7); return h ? ['Acheter des fruits · ' + X.fmt(800), () => { if (!mise(800)) return; p.hp = min(100, p.hp + 30); p.h.emote('joie', 2.5); h.emote('joie', 3); G.crowd.say(h, 'Merci, mon chéri ! Reviens demain !', 2.6); X.toast('Mangue bien mûre : +30 points de vie', 2.4); }] : null; }

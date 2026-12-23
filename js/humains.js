@@ -5,14 +5,15 @@ import { image, lis } from './charge.js';
 
 const TY = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array };
 const D = Math.PI / 180;
-let H, BIN, AH; const IMG = {}, BINS = {};
+let H, BIN; const IMG = {}, BINS = {};
 const get = ([o, n, t, b]) => new TY[t](b ? BINS[b] : BIN, o, n);
-// corps d'Afi (F3) et du héros (M3) : positions propres dans assets/afi.* et assets/heros.*. Le quatrième nombre d'un tableau dit de quel fichier il vient.
+// corps du héros (M3), de l'actrice (F3) et de la vendeuse (F4) : données propres dans assets/heros.* et assets/filles.*. Le quatrième nombre d'un tableau dit de quel fichier il vient.
 const marque = (o, b) => { if (Array.isArray(o) && o.length === 3 && TY[o[2]]) o.push(b); else if (o && typeof o === 'object') for (const v of Object.values(o)) marque(v, b); return o; };
-const de = (e, pn, c, b) => { const a = b === 'F3' && AH.parts[pn]; return get(a?.[c] || (c === 'pos' || c === 'nrm' ? e[c][b] || e[c].M1 : e[c])); };
+const de = (e, c, b) => get(e[c][b] || e[c][b[0] + 1] || e[c].M1);
+const FILLE = b => b === 'F3' || b === 'F4';
 
 const img = n => image(n + '.webp').then(i => IMG[n] = i);
-export const OUTFITS = { M: ['torse', 'tee', 'chemise', 'raye', 'pull', 'veste', 'costume', 'salopette', 'plongee'], F: ['tee', 'tailleur', 'short', 'robe_soir', 'robe_ete', 'robe_droite', 'robe_boheme', 'robe_noire', 'jean', 'plongee'] };
+export const OUTFITS = { M: ['torse', 'tee', 'chemise', 'raye', 'pull', 'veste', 'costume', 'salopette', 'plongee'], F: ['tee', 'tailleur', 'short', 'robe_soir', 'robe_ete', 'robe_droite', 'robe_boheme', 'robe_noire', 'robe_polo', 'jean', 'camo', 'plongee'] };
 // gilets et manteaux : portés par-dessus ces tenues
 export const DESSUS = { gilet: ['tee', 'chemise', 'raye', 'pull', 'tailleur'], doudoune: ['tee', 'chemise', 'raye', 'pull', 'tailleur', 'short'], blazer: ['tee', 'chemise', 'raye', 'pull', 'tailleur', 'short', 'robe_droite'], manteau: ['tee', 'chemise', 'raye', 'pull', 'costume', 'tailleur', 'robe_droite'] };
 export const overOf = L => DESSUS[L.over]?.includes(L.outfit) ? L.over : null;
@@ -21,19 +22,20 @@ const lisJson = n => lis(n + '.json').then(async b => JSON.parse(await b.text())
 const ajoute = P => { for (const [n, e] of Object.entries(P)) { const c = H.parts[n]; if (c) { Object.assign(c.pos, e.pos); Object.assign(c.nrm, e.nrm); } else H.parts[n] = e; } };
 export async function loadHumans() {
   let HE; const js = lisJson;
-  await Promise.all([js('humains').then(j => H = j), binaire('humains').then(b => BIN = b), js('afi').then(j => AH = marque(j, 'afi')), binaire('afi').then(b => BINS.afi = b), js('heros').then(j => HE = marque(j, 'heros')), binaire('heros').then(b => BINS.heros = b),
-    ...['peau_M', 'peau_F', 'peau_M_n', 'peau_F_n', 'yeux', 'sourcils', 'cils', 'dents', 'S_baskets', 'S_cuir', 'S_sandales', ...HEROS, ...toutes().filter(n => !fichier(n)).flatMap(n => [n, n + '_n'])].map(img)]); Object.assign(H.bodies, AH.bodies, HE.bodies); H.masksH = HE.masksH;
+  await Promise.all([js('humains').then(j => H = j), binaire('humains').then(b => BIN = b), js('heros').then(j => HE = marque(j, 'heros')), binaire('heros').then(b => BINS.heros = b),
+    ...['peau_M', 'peau_F', 'peau_M_n', 'peau_F_n', 'yeux', 'sourcils', 'cils', 'dents', 'S_baskets', 'S_cuir', 'S_sandales', ...HEROS, ...toutes().filter(n => !fichier(n)).flatMap(n => [n, n + '_n'])].map(img)]); Object.assign(H.bodies, HE.bodies); H.masksH = HE.masksH;
   H.lodH = HE.lodH; ajoute(HE.parts);
 }
-const HEROS = ['peau_H', 'visage_H', 'pec_H', 'bras_H'].flatMap(n => [n, n + '_n']).concat('tatou_lion', 'tatou_corps', 'tatou_bras', 'barbe_peau', 'barbe', 'C_durag', 'M_torse', 'M_torse_n');
+const HEROS = ['peau_H', 'visage_H', 'pec_H', 'bras_H'].flatMap(n => [n, n + '_n']).concat('tatou_lion', 'tatou_corps', 'tatou_bras', 'barbe_peau', 'barbe', 'C_durag', 'M_torse', 'M_torse_n'), FILLES = ['visage_F3', 'visage_F3_n', 'visage_F4', 'visage_F4_n', 'crane_F4', 'S_claquettes', 'S_claquettes_n', 'S_tresse', 'S_tresse_n', 'C_bonnet', 'C_bonnet_n'];
 // Tenues téléchargées après l'accueil (tools/serre.py et tools/poids.mjs lisent cette liste). En attendant, une tenue proche les remplace, puis chacun se change.
-export const TARD = ['x_gilet', 'x_doudoune', 'x_blazer', 'x_manteau', 'robe_boheme', 'robe_soir', 'robe_noire', 'robe_droite', 'costume', 'salopette', 'raye', 'tailleur', 'plongee'];
+export const TARD = ['x_gilet', 'x_doudoune', 'x_blazer', 'x_manteau', 'robe_boheme', 'robe_soir', 'robe_noire', 'robe_droite', 'robe_polo', 'camo', 'costume', 'salopette', 'raye', 'tailleur', 'plongee'];
 const toutes = () => ['M', 'F'].flatMap(s => [...OUTFITS[s].filter(o => o !== 'torse'), ...Object.keys(DESSUS).map(o => 'x_' + o)].map(o => `${s}_${o}`)), fichier = n => TARD.includes(n.slice(2)), attente = []; let complet = false;
 /** Cette tenue arrive-t-elle après l'accueil ? */
-export const tardive = L => TARD.includes(L.outfit) || !!overOf(L);
-const enAttente = L => !complet && tardive(L), proche = L => ({ ...L, over: null, outfit: !TARD.includes(L.outfit) ? L.outfit : L.sex === 'M' ? 'chemise' : /robe/.test(L.outfit) ? 'robe_ete' : 'tee' });
+const NEUF = { hair: 'nattes', hat: 'bonnet', shoes: ['claquettes', 'tresse'] };   // coiffure, bonnet et sandales du lot « filles »
+export const tardive = L => TARD.includes(L.outfit) || !!overOf(L) || FILLE(L.body) || L.hair === NEUF.hair || L.hat === NEUF.hat || NEUF.shoes.includes(L.shoes);
+const enAttente = L => !complet && tardive(L), proche = L => ({ ...L, over: null, acc: null, body: FILLE(L.body) ? 'F1' : L.body, hair: L.hair === NEUF.hair ? 'vanilles' : L.hair, hat: L.hat === NEUF.hat ? null : L.hat, shoes: NEUF.shoes.includes(L.shoes) ? 'sandales' : L.shoes, outfit: !TARD.includes(L.outfit) ? L.outfit : L.sex === 'M' ? 'chemise' : /robe/.test(L.outfit) ? 'robe_ete' : 'tee' });
 export async function loadTenues() {
-  await Promise.all([binaire('humains2', BIN), lisJson('herost').then(j => ajoute(marque(j, 'herost').parts)), binaire('herost').then(b => BINS.herost = b), ...toutes().filter(fichier).flatMap(n => [n, n + '_n']).map(img)]); complet = true;
+  await Promise.all([binaire('humains2', BIN), Promise.all([lisJson('filles'), binaire('filles'), ...FILLES.map(img)]).then(([j, b]) => { BINS.filles = b; const F = marque(j, 'filles'); ajoute(F.parts); for (const k of ['bodies', 'masks', 'lodMasks', 'lod2Masks']) Object.assign(H[k], F[k]); }), lisJson('herost').then(j => ajoute(marque(j, 'herost').parts)), binaire('herost').then(b => BINS.herost = b), ...toutes().filter(fichier).flatMap(n => [n, n + '_n']).map(img)]); complet = true;
 }
 /** Chacun met sa vraie tenue, un par un pour ne pas saccader. */
 export async function change() { for (const f of attente.splice(0)) { f(); await new Promise(r => setTimeout(r, 120)); } }
@@ -41,14 +43,24 @@ export async function change() { for (const f of attente.splice(0)) { f(); await
 export const quandPrete = (L, f) => { if (enAttente(L)) attente.push(f); };
 
 // ------------------------------------------------------------------ tissus : pagnes originaux dessinés par le code
+const PALETTE = ['#17171a', '#202024', '#b9bcc2', '#ece7dc', '#a3161f', '#8d9198', '#0c0d11', '#131316', '#c9a24a'];   // accessoires : cuir, métal, perle, téléphone…
+const PLATES = ['sandales', 'claquettes', 'tresse'], SEMELLE = { cuir: [40, 30, 24], sandales: [176, 138, 96], claquettes: [52, 50, 42], tresse: [104, 74, 50] };
 export const WAX = [
   { n: 'Soleil', c: ['#0d2f6e', '#f2a516', '#f5e9cf', '#c4341c'] }, { n: 'Lagune', c: ['#0b5d63', '#f3c33c', '#eaf3ea', '#112f3b'] },
   { n: 'Piment', c: ['#a51f1b', '#f6b52a', '#1c1720', '#fbf0d8'] }, { n: 'Forêt', c: ['#14532d', '#e8b321', '#f4f0df', '#7a1f18'] },
   { n: 'Nuit', c: ['#241344', '#e9582b', '#f7d9a0', '#3f86c4'] }, { n: 'Indigo', c: ['#17255e', '#e9eef6', '#5f8fd0', '#0b1230'] }];
 const waxC = {};
+/** Toiles de camouflage dessinées par le code : numéros à partir de 50. */
+export const CAMOS = [{ n: 'Camouflage vert', c: ['#46562b', '#a59a2c', '#17190f', '#2f3d20'] }, { n: 'Camouflage sable', c: ['#9c8459', '#cbb887', '#4a3a26', '#6f6040'] }];
+export const nomTissu = i => (i >= 50 ? CAMOS[i - 50] : WAX[i]).n;
+function camo({ c }, g, S) { // taches allongées, sans raccord
+  const N = 64, al = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(77), gr = Array.from({ length: 3 }, () => Float32Array.from({ length: N * N }, al)), d = g.createImageData(S, S), col = c.map(hex), li = t => t * t * (3 - 2 * t);
+  const br = (k, x, y, fx, fy) => { x *= fx / S; y *= fy / S; const i = x | 0, j = y | 0, u = li(x - i), v = li(y - j), q = (a, b) => gr[k][(b % fy) * N + a % fx]; return (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v; };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const h = k => br(k, x, y, 5, 10) * .62 + br(k, x, y, 11, 20) * .28 + br(k, x, y, 24, 40) * .10, f = col[h(2) > .60 ? 2 : h(1) > .57 ? 1 : h(0) > .56 ? 3 : 0], o = (y * S + x) * 4; d.data[o] = f[0]; d.data[o + 1] = f[1]; d.data[o + 2] = f[2]; d.data[o + 3] = 255; } g.putImageData(d, 0, 0);
+}
 export function waxCanvas(i) {
   if (waxC[i]) return waxC[i];
-  const { c } = WAX[i], S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); if (i >= 50) { camo(CAMOS[i - 50], g, S); return waxC[i] = cv; } const { c } = WAX[i];
   g.fillStyle = c[0]; g.fillRect(0, 0, S, S); const N = 4, s = S / N;
   for (let y = -1; y <= N; y++) for (let x = -1; x <= N; x++) {
     const px = (x + .5 + (y & 1) * .5) * s, py = (y + .5) * s; g.save(); g.translate(px, py); g.lineWidth = 2.4;
@@ -63,22 +75,23 @@ const waxPx = {}; const waxData = i => waxPx[i] ||= waxCanvas(i).getContext('2d'
 const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
 
 // Zones de l'atlas : [x, y, taille] en fraction
-const CELL = { corps: [0, 0, .5], tenue: [.5, 0, .5], shoe: [0, .5, .25], H_afro: [.25, .5, .25], yeux: [0, .75, .25], sourcils: [.25, .75, .125], cils: [.375, .75, .125], dents: [.25, .875, .125], H_tresses: [.375, .875, .125], hat: [.5, .5, .25], sur: [.75, .5, .25], visage: [.5, .75, .25], pec: [.75, .75, .25], bras: [.066, .262, .138], tout: [0, 0, 1] }, VIS = [.752, .383, .262];   // case du visage du héros dans l'image de peau
-const px = (im, s) => { const c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, s, s); return g.getImageData(0, 0, s, s); };
+const CELL = { corps: [0, 0, .5], tenue: [.5, 0, .5], shoe: [0, .5, .25], H_afro: [.25, .5, .25], yeux: [0, .75, .25], sourcils: [.25, .75, .125], cils: [.375, .75, .125], dents: [.25, .875, .125], H_tresses: [.375, .875, .125], hat: [.5, .5, .25], sur: [.75, .5, .25], visage: [.5, .75, .25], pec: [.75, .75, .25], bras: [.066, .262, .138], tout: [0, 0, 1], crane: [.31, .08, .19, .37] }, VIS = [.752, .383, .262];   // case du visage du héros dans l'image de peau
+const px = (im, s, t = s) => { const c = document.createElement('canvas'); c.width = s; c.height = t; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, s, t); return g.getImageData(0, 0, s, t); };
 
 function atlas(L, S) {
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
-  const at = (k) => { const [x, y, s] = CELL[k]; return [Math.round(x * S), Math.round(y * S), Math.round(s * S)]; };
-  const k = hex(L.skin).map(v => v / 255 * 2), peau = (im, cell) => { const [x, y, s] = at(cell), d = px(IMG[im], s), a = d.data; for (let i = 0; i < a.length; i += 4) { a[i] *= k[0]; a[i + 1] *= k[1]; a[i + 2] *= k[2]; a[i + 3] = 255; } g.putImageData(d, x, y); };
-  const M3 = L.body === 'M3', encre = (im, x, y, w, h) => { g.globalCompositeOperation = 'multiply'; g.drawImage(IMG[im], x, y, w, h); g.globalCompositeOperation = 'source-over'; };
-  peau(M3 ? 'peau_H' : 'peau_' + L.sex, 'corps');
+  const at = (k) => { return CELL[k].map(v => Math.round(v * S)); };
+  const k = hex(L.skin).map(v => v / 255 * 2), peau = (im, cell) => { const [x, y, s, t] = at(cell), d = px(IMG[im], s, t), a = d.data; for (let i = 0; i < a.length; i += 4) { a[i] *= k[0]; a[i + 1] *= k[1]; a[i + 2] *= k[2]; a[i + 3] = 255; } g.putImageData(d, x, y); };
+  const M3 = L.body === 'M3', fille = FILLE(L.body), encre = (im, x, y, w, h) => { g.globalCompositeOperation = 'multiply'; g.drawImage(IMG[im], x, y, w, h); g.globalCompositeOperation = 'source-over'; };
+  peau(M3 ? 'peau_H' : 'peau_' + L.sex, 'corps'); if (fille) peau('visage_' + L.body, 'visage'); if (L.body === 'F4') peau('crane_F4', 'crane');
   if (M3) { peau('bras_H', 'bras'); peau('visage_H', 'visage'); peau('pec_H', 'pec'); if (L.tatou !== '') { encre('tatou_corps', 0, 0, S * .375, S * .1875); encre('tatou_bras', ...at('bras'), at('bras')[2]); encre('tatou_lion', ...at('pec'), at('pec')[2]); } }
   if (L.barbe && L.sex === 'M') { if (M3) g.drawImage(IMG.barbe_peau, ...at('visage'), at('visage')[2]); else g.drawImage(IMG.barbe_peau, VIS[0] * S / 2, VIS[1] * S / 2, VIS[2] * S / 2, VIS[2] * S / 2); }
   const over = overOf(L), fonce = (c, k) => typeof c === 'number' ? c : '#' + hex(c).map(v => Math.min(255, v * k | 0).toString(16).padStart(2, '0')).join('');
   if (over) teint('sur', `${L.sex}_x_${over}`, [null, L.overColor || '#23262e', over === 'gilet' ? fonce(L.overColor || '#23262e', .72) : fonce(L.overColor || '#23262e', .8), over === 'doudoune' ? '#c9ccd0' : '#2a211b']);
+  else if (L.acc) { const [x, y, s] = at('sur'); PALETTE.forEach((c, i) => { g.fillStyle = c; g.fillRect(x + i % 4 * s / 4, y + (i >> 2) * s / 4, s / 4, s / 4); }); }
   teint('tenue', `${L.sex}_${L.outfit}`, [null, L.top, L.bottom, L.accent || (L.outfit.startsWith('robe') ? fonce(typeof L.top === 'number' ? '#5b3218' : L.top, .6) : '#e8e2d4')]);
   function teint(cell, im, Z) { // ombrage du tissu x couleur ou pagne
-    const [x, y, s] = at(cell), d = px(IMG[im], s), a = d.data, ech = L.outfit.startsWith('robe') ? 2.2 : 1.35;
+    const [x, y, s] = at(cell), d = px(IMG[im], s), a = d.data, ech = L.outfit.startsWith('robe') ? 2.2 : L.outfit === 'camo' ? 2 : 1.35;
     const fl = Z.map(z => z == null ? null : typeof z === 'number' ? waxData(z) : hex(z)), wx = Z.map(z => typeof z === 'number');
     for (let i = 0, p = 0; i < a.length; i += 4, p++) {
       const sh = a[i] / 255 / .75, z = Math.max(1, Math.min(3, 255 - a[i + 3])), f = fl[z]; let r, v, b;
@@ -88,45 +101,47 @@ function atlas(L, S) {
     g.putImageData(d, x, y);
     if (cell === 'tenue' && L.badge && L.outfit === 'tee') { g.fillStyle = L.badge; g.font = `700 ${s * .055}px sans-serif`; g.textAlign = 'center'; g.fillText(L.word || 'POLICE', x + s * .55, y + s * .17); g.fillText(L.word || 'POLICE', x + s * .165, y + s * .15); }
   }
-  { const [x, y, s] = at('shoe'), d = px(IMG['S_' + L.shoes], s), a = d.data, c = [[0, 0, 0], hex(L.shoeColor), L.shoes === 'cuir' ? [40, 30, 24] : L.shoes === 'sandales' ? [176, 138, 96] : [232, 230, 224], [225, 222, 214]];
+  { const [x, y, s] = at('shoe'), d = px(IMG['S_' + L.shoes], s), a = d.data, c = [[0, 0, 0], hex(L.shoeColor), SEMELLE[L.shoes] || [232, 230, 224], L.shoes === 'tresse' ? hex(L.shoeColor) : [225, 222, 214]];
     for (let i = 0; i < a.length; i += 4) { const sh = a[i] / 255 / .75, f = c[Math.max(1, Math.min(3, 255 - a[i + 3]))]; a[i] = f[0] * sh; a[i + 1] = f[1] * sh; a[i + 2] = f[2] * sh; a[i + 3] = 255; } g.putImageData(d, x, y); }
   for (const k of ['yeux', 'sourcils', 'cils', 'dents']) { const [x, y, s] = at(k); g.clearRect(x, y, s, s); g.drawImage(IMG[k], x, y, s, s); }
   if (L.barbe === 'pleine' && L.hair !== 'afro' || L.outfit === 'torse') { const [x, y, s] = at('H_afro'); g.clearRect(x, y, s, s); g.drawImage(IMG.barbe, x, y, s, s); } else { const [x, y, s] = at('H_afro'), d = g.createImageData(s, s), a = d.data, c = hex(L.hairColor || '#1b1411'); for (let i = 0; i < a.length; i += 4) { const q = i / 4, u = q % s, v = q / s | 0, n = .55 + .5 * Math.sin(u * .9 + 5 * Math.sin(v * .5)) * Math.sin(v * .8 + 4 * Math.sin(u * .37)) + Math.random() * .7; a[i] = c[0] * n; a[i + 1] = c[1] * n; a[i + 2] = c[2] * n; a[i + 3] = 255; } g.putImageData(d, x, y); }
   { const [x, y, s] = at('H_tresses'); g.fillStyle = L.hairColor || '#17110e'; g.fillRect(x, y, s, s); g.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 0; i < 24; i++) g.fillRect(x, y + i * s / 24, s, s / 60); }
-  if (L.hat === 'durag') { teint('hat', 'C_durag', [null, L.hatColor || '#141416', L.hatColor || '#141416', L.hatLogo || '#efe9da']); } else { const [x, y, s] = at('hat'); if (typeof L.hatColor === 'number') { const w = waxCanvas(L.hatColor); g.drawImage(w, 0, 0, 256, 256, x, y, s, s); } else { g.fillStyle = L.hatColor || '#222'; g.fillRect(x, y, s, s); } }
+  if (L.hat === 'bonnet') teint('hat', 'C_bonnet', [null, L.hatColor || '#a9abb0', '#fff', '#fff']); else if (L.hat === 'durag') { teint('hat', 'C_durag', [null, L.hatColor || '#141416', L.hatColor || '#141416', L.hatLogo || '#efe9da']); } else { const [x, y, s] = at('hat'); if (typeof L.hatColor === 'number') { const w = waxCanvas(L.hatColor); g.drawImage(w, 0, 0, 256, 256, x, y, s, s); } else { g.fillStyle = L.hatColor || '#222'; g.fillRect(x, y, s, s); } }
   const t = new T.CanvasTexture(cv); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 const nCache = {};
 function atlasN(L, S) {
-  const ov = overOf(L), M3 = L.body === 'M3', k = [M3 ? 'M3' : L.sex, L.outfit, ov, S].join(); if (nCache[k]) return nCache[k];
+  const ov = overOf(L), M3 = L.body === 'M3', k = [M3 || FILLE(L.body) ? L.body : L.sex, L.outfit, ov, S, PLATES.indexOf(L.shoes), L.hat === 'bonnet'].join(); if (nCache[k]) return nCache[k];
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); g.fillStyle = '#8080ff'; g.fillRect(0, 0, S, S);
-  g.drawImage(IMG[M3 ? 'peau_H_n' : `peau_${L.sex}_n`], 0, 0, S / 2, S / 2); if (M3) for (const [n, c] of [['bras_H_n', 'bras'], ['visage_H_n', 'visage'], ['pec_H_n', 'pec']]) { const [x, y, s] = CELL[c]; g.drawImage(IMG[n], x * S, y * S, s * S, s * S); } g.drawImage(IMG[`${L.sex}_${L.outfit}_n`], S / 2, 0, S / 2, S / 2); if (ov) g.drawImage(IMG[`${L.sex}_x_${ov}_n`], S * .75, S * .5, S / 4, S / 4);
+  g.drawImage(IMG[M3 ? 'peau_H_n' : `peau_${L.sex}_n`], 0, 0, S / 2, S / 2); if (M3) for (const [n, c] of [['bras_H_n', 'bras'], ['visage_H_n', 'visage'], ['pec_H_n', 'pec']]) { const [x, y, s] = CELL[c]; g.drawImage(IMG[n], x * S, y * S, s * S, s * S); } if (FILLE(L.body)) g.drawImage(IMG[`visage_${L.body}_n`], S * .5, S * .75, S / 4, S / 4); g.drawImage(IMG[`${L.sex}_${L.outfit}_n`], S / 2, 0, S / 2, S / 2); if (ov) g.drawImage(IMG[`${L.sex}_x_${ov}_n`], S * .75, S * .5, S / 4, S / 4);
+  if (IMG[`S_${L.shoes}_n`]) g.drawImage(IMG[`S_${L.shoes}_n`], 0, S * .5, S / 4, S / 4); if (L.hat === 'bonnet') g.drawImage(IMG.C_bonnet_n, S * .5, S * .5, S / 4, S / 4);
   const t = new T.CanvasTexture(cv); t.flipY = false; return nCache[k] = t;
 }
 
-const HAT = { casquette: 'C_casquette', beret: 'C_beret', foulard: 'C_foulard', afro: 'H_afro', tresses: 'H_tresses', durag: 'C_durag', vanilles: 'H_vanilles' };
+const HAT = { casquette: 'C_casquette', beret: 'C_beret', foulard: 'C_foulard', afro: 'H_afro', tresses: 'H_tresses', durag: 'C_durag', vanilles: 'H_vanilles', nattes: 'H_nattes', bonnet: 'C_bonnet' };
 const gCache = {}, Z6 = [0, 0, 0, 0, 0, 0];
 const bodyTri = (k, M3) => { const t = get(H.parts[M3 ? 'corps_H' : 'corps'].tri), b = get(M3 ? H.masksH[k.slice(2)] : H.masks[k]), r = []; for (let i = 0; i < t.length / 3; i++) if (b[i >> 3] >> (i & 7) & 1) r.push(t[i * 3], t[i * 3 + 1], t[i * 3 + 2]); return r; };
 function geometry(L, lod) {
-  const key = [L.body, L.outfit, L.shoes, L.hair, L.hat, overOf(L), L.barbe === 'pleine' ? 1 : 0, L.face || 0, lod].join(); if (gCache[key]) return gCache[key];
-  const mk = `${L.sex}_${L.outfit}_${L.sex === 'M' && L.shoes === 'sandales' ? 'cuir' : L.shoes}`, M3 = L.body === 'M3', list = [M3 ? ['corps_H', 'tout', lod && H.lodH && L.outfit === 'torse' ? get(H.lodH[lod]) : bodyTri(mk, 1)] : ['corps', 'corps', lod ? get([0, H.lodMasks, H.lod2Masks][lod][mk]) : bodyTri(mk)], [`${L.sex}_${L.outfit}`, 'tenue'], ['S_' + L.shoes, 'shoe'], ['yeux', 'yeux'], ['sourcils', 'sourcils']];
-  const over = overOf(L), bit = over ? 1 << H.dessus.indexOf(over) : 0, robe = L.outfit.startsWith('robe'), fk = (L.face || 0) % (H.visages + 1); if (over) list.push([`${L.sex}_x_${over}`, 'sur']);
+  const key = [L.body, L.outfit, L.shoes, L.hair, L.hat, overOf(L), L.acc, L.barbe === 'pleine' ? 1 : 0, FILLE(L.body) ? 0 : L.face || 0, lod].join(); if (gCache[key]) return gCache[key];
+  const mk = `${L.sex}_${L.outfit}_${L.sex === 'M' && L.shoes === 'sandales' ? 'cuir' : PLATES.includes(L.shoes) ? 'sandales' : L.shoes}`, M3 = L.body === 'M3', list = [M3 ? ['corps_H', 'tout', lod && H.lodH && L.outfit === 'torse' ? get(H.lodH[lod]) : bodyTri(mk, 1)] : ['corps', 'corps', lod ? get([0, H.lodMasks, H.lod2Masks][lod][mk]) : bodyTri(mk)], [`${L.sex}_${L.outfit}`, 'tenue'], ['S_' + L.shoes, 'shoe'], ['yeux', 'yeux'], ...(FILLE(L.body) ? [] : [['sourcils', 'sourcils']])];
+  if (FILLE(L.body)) { const t = list[0][2], uv = get(H.parts.corps.uv), f = i => { const u = uv[i * 2] / 4096, v = 1 - uv[i * 2 + 1] / 4096; return u > VIS[0] && u < VIS[0] + VIS[2] && v > VIS[1] && v < VIS[1] + VIS[2]; }, a = [], b = []; for (let i = 0; i < t.length; i += 3) (f(t[i]) && f(t[i + 1]) && f(t[i + 2]) ? a : b).push(t[i], t[i + 1], t[i + 2]); list[0][2] = b; list.push(['corps', 'visage', a]); }   // visage à part, plus fin
+  if (L.outfit === 'camo') list.push(['F_ventre', 'corps']); if (L.acc && !overOf(L)) list.push(['A_' + L.acc, 'sur']); const over = overOf(L), bit = over ? 1 << H.dessus.indexOf(over) : 0, robe = L.outfit.startsWith('robe'), fk = FILLE(L.body) ? 0 : (L.face || 0) % (H.visages + 1); if (over) list.push([`${L.sex}_x_${over}`, 'sur']);
   if (!lod) list.push(['cils', 'cils'], ['dents', 'dents']);
-  if (L.hair === 'vanilles') list.push([L.hat ? 'H_nuque' : 'H_vanilles', 'H_tresses']); else if (HAT[L.hair] && !(L.hat && L.hair === 'afro')) list.push([HAT[L.hair], HAT[L.hair]]);
+  if (L.hair === 'vanilles') list.push([L.hat ? 'H_nuque' : 'H_vanilles', 'H_tresses']); else if (L.hair === 'nattes') { if (!L.hat) list.push(['H_nattes', 'H_tresses']); } else if (HAT[L.hair] && !(L.hat && L.hair === 'afro')) list.push([HAT[L.hair], HAT[L.hair]]);
   if (L.barbe === 'pleine' && L.sex === 'M' && L.hair !== 'afro') list.push(['barbe', 'H_afro']); if (L.outfit === 'torse') list.push(['A_bandes', 'H_afro']);
   if (HAT[L.hat]) list.push([HAT[L.hat], 'hat']);
   const P = [], N = [], U = [], SI = [], SW = [], IX = [], R = [], EV = [], FL = []; let nv = 0;
   for (const [pn, cell, mask] of list) {
-    const e = H.parts[pn], idx = mask || get((lod === 2 && e.lod2) || (lod && e.lod) || e.idx), cv = bit && (e.cv || e['cv' + L.sex]) ? get(e.cv || e['cv' + L.sex]) : null, pos = de(e, pn, 'pos', L.body), nr = de(e, pn, 'nrm', L.body), uv = get(e.uv), si = de(e, pn, 'si', L.body), sw = de(e, pn, 'sw', L.body);
-    const map = new Int32Array(e.n).fill(-1), [cx, cy, cs] = CELL[cell], v0 = nv, ro = cell === 'corps' ? .56 : cell === 'tout' ? .552 : cell === 'H_afro' ? .92 : cell === 'yeux' ? .08 : cell === 'shoe' ? .5 : cell === 'dents' ? .3 : cell === 'sur' ? (over === 'doudoune' ? .5 : .84) : L.outfit === 'plongee' ? .42 : L.outfit === 'robe_soir' ? .46 : .86, y0 = robe && cell === 'tenue' ? 1.0 : over === 'manteau' && cell === 'sur' ? .95 : 0;
+    const e = H.parts[pn], idx = mask || get((lod === 2 && e.lod2) || (lod && e.lod) || e.idx), cv = bit && (e.cv || e['cv' + L.sex]) ? get(e.cv || e['cv' + L.sex]) : null, pos = de(e, 'pos', L.body), nr = de(e, 'nrm', L.body), uv = get(e.uv), si = get(e.si), sw = get(e.sw);
+    const map = new Int32Array(e.n).fill(-1), [cx, cy, cs] = CELL[cell], v0 = nv, ro = cell === 'corps' || cell === 'visage' ? .56 : cell === 'tout' ? .552 : cell === 'H_afro' ? .92 : cell === 'yeux' ? .08 : cell === 'shoe' ? .5 : cell === 'dents' ? .3 : cell === 'sur' ? (L.acc && !over ? .46 : over === 'doudoune' ? .5 : .84) : L.outfit === 'plongee' ? .42 : L.outfit === 'robe_soir' ? .46 : .86, y0 = robe && L.outfit !== 'robe_polo' && cell === 'tenue' ? 1.0 : over === 'manteau' && cell === 'sur' ? .95 : 0;
     let fm = null; if (fk && e.fv) { const fv = get(e.fv), fd = get(e.fd), fn = get(e.fn), n = fv.length; fm = new Map(); for (let q = 0; q < n; q++) { const o = ((fk - 1) * n + q) * 3; fm.set(fv[q], [fd[o] / 1e5, fd[o + 1] / 1e5, fd[o + 2] / 1e5, fn[o] / 127, fn[o + 1] / 127, fn[o + 2] / 127]); } }
-    let c3 = 0, skip = false; const sous = cell === 'shoe' && L.shoes !== 'sandales' && (L.sex === 'M' || L.outfit === 'tee') && L.outfit !== 'plongee', cheville = H.bodies[L.body].joints[H.bones.indexOf('footL')];
+    let c3 = 0, skip = false; const sous = cell === 'shoe' && !PLATES.includes(L.shoes) && (L.sex === 'M' || L.outfit === 'tee') && L.outfit !== 'plongee', cheville = H.bodies[L.body].joints[H.bones.indexOf('footL')];
     for (const i of idx) {
       if (cv && c3 % 3 === 0) skip = cv[idx[c3]] & cv[idx[c3 + 1]] & cv[idx[c3 + 2]] & bit; c3++; if (skip) continue;
       if (map[i] < 0) { map[i] = nv++; const m = fm?.get(i) || Z6, py = pos[i * 3 + 1] / 1e4; let qx = pos[i * 3] / 1e4, qz = pos[i * 3 + 2] / 1e4;
         if (sous && py > .11) { const a = Math.min(1, (py - .11) / .035) * .34, s = Math.sign(qx); qx += (s * cheville[0] - qx) * a; qz += (cheville[2] - .01 - qz) * a; } // tige de la chaussure sous le pantalon
         P.push(qx + m[0], py + m[1], qz + m[2]); N.push(nr[i * 3] / 127 + m[3], nr[i * 3 + 1] / 127 + m[4], nr[i * 3 + 2] / 127 + m[5]); FL.push(y0 ? Math.min(1, Math.max(0, (y0 - py) / .9)) : 0);
-        const ue = e.ue || 4096; let u = uv[i * 2] / ue, w = uv[i * 2 + 1] / ue; if (cell === 'H_tresses') w /= 6; if (cell === 'tout') w = 1 - w; u = Math.min(.996, Math.max(.004, u)); w = Math.min(.996, Math.max(.004, w));
+        const ue = e.ue || 4096; let u = uv[i * 2] / ue, w = uv[i * 2 + 1] / ue; if (cell === 'H_tresses') w /= 6; if (cell === 'tout') w = 1 - w; if (cell === 'visage') { u = (u - VIS[0]) / VIS[2]; w = 1 - (1 - w - VIS[1]) / VIS[2]; } u = Math.min(.996, Math.max(.004, u)); w = Math.min(.996, Math.max(.004, w));
         U.push(cx + u * cs, cy + (1 - w) * cs); for (let k = 0; k < 4; k++) { SI.push(si[i * 4 + k]); SW.push(sw[i * 4 + k] / 255); } R.push(ro); }
       IX.push(map[i]);
     }
@@ -146,7 +161,7 @@ const roughPatch = u => s => {
     .replace('#include <opaque_fragment>', 'float sk=step(.55,vR)*step(vR,.57); float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); outgoingLight+=sk*fr*diffuseColor.rgb*vec3(.55,.28,.18)*.35*length(irradiance);\n#include <opaque_fragment>');
 };
 export function material(L, S) {
-  const m = new T.MeshStandardMaterial({ map: atlas(L, S), normalMap: atlasN(L, L.body === 'M3' && S >= 2048 ? 2048 : 1024), normalScale: new T.Vector2(.8, -.8), alphaTest: .4, roughness: 1, envMapIntensity: .8, side: L.outfit.startsWith('robe') || overOf(L) ? T.DoubleSide : T.FrontSide });
+  const m = new T.MeshStandardMaterial({ map: atlas(L, S), normalMap: atlasN(L, L.body === 'M3' && S >= 2048 ? 2048 : 1024), normalScale: new T.Vector2(.8, -.8), alphaTest: .4, roughness: 1, envMapIntensity: .8, side: L.outfit.startsWith('robe') || L.outfit === 'camo' || overOf(L) ? T.DoubleSide : T.FrontSide });
   m.userData.uJ = { value: new T.Vector4() }; m.onBeforeCompile = roughPatch(m.userData.uJ); m.customProgramCacheKey = () => 'humain'; return m;
 }
 
@@ -205,6 +220,7 @@ export const POSES = {
   voile(P, t, h) { const b = h.brk || 0, m = h.vir || 0, w = Math.sin(t * 1.2) * 3, l = b * 50 + Math.max(0, -m) * 40, r = b * 50 + Math.max(0, m) * 40; P('spine', -3, 0, 0); P('head', -4, m * -18, 0); P('uarmL', -158 + l, 0, 14); P('farmL', -34 - l * .9, 0, 0); P('uarmR', -158 + r, 0, -14); P('farmR', -34 - r * .9, 0, 0); grip(P, 'L', 1); grip(P, 'R', 1); P('thighL', -20 + w - b * 14, 0, 5); P('thighR', -14 - w - b * 14, 0, -5); P('shinL', 26 + w, 0, 0); P('shinR', 20 - w, 0, 0); LR(P, 'foot', 26, 0, 0); },
   bras(P, t, h) { const b = Math.sin(t * 1.5 + h.seed); P('uarmL', -26 + b, 0, 3); P('farmL', -92, 58, 0); P('uarmR', -31 + b, 0, -3); P('farmR', -84, -60, 0); LR(P, 'fing1', 0, 0, -24); P('chest', -3 + b * .6, 0, 0); P('thighL', -2, 5, 3); P('thighR', -9, -14, -5); P('shinR', 13, 0, 0); },
   porte(P, t) { const b = Math.sin(t * 1.4) * 1.5; P('uarmL', -138 + b, 0, 34); P('farmL', -62 - b, 0, 0); P('head', -3, 0, 0); P('chest', -4, 0, 0); },
+  vend(P, t, h) { const b = Math.sin(t * 1.4 + h.seed), w = Math.sin(t * .31 + h.seed); P('uarmR', -48 + b, 0, -1); P('farmR', -36, 0, 0); P('handR', 6, 0, 0); grip(P, 'R', .55); P('uarmL', 4, 0, 8); P('farmL', -12, 0, 0); P('hips', 0, 3, -3); P('spine', 2, 0, 3); P('chest', 0, 4 + b, 0); P('thighL', -2, 5, 3); P('thighR', -11, -6, -3); P('shinR', 19, 0, 0); P('footR', -7, 0, 0); P('head', 2, 10 * w, 0); },
   hanches(P, t, h) { const b = Math.sin(t * 1.4 + h.seed); P('uarmL', 14, 0, 40 + b); P('farmL', -74, 62, 0); P('uarmR', 4 + b, 0, -9); P('farmR', -18, 0, 0); P('hips', 0, 4, 4); P('spine', 0, 0, -4); P('thighL', -2, 6, 1); P('thighR', -10, -10, -7); P('shinR', 16, 0, 0); },
   epaule(P, t, h) { const r = h.recoil; P('chest', 3 - r * 7, -20, 0); P('uarmR', -62 + h.aimPitch * .8, 0, -20); P('farmR', -92 + r * 8, -10, 0); P('uarmL', -72 + h.aimPitch, 0, -8); P('farmL', -48, 0, 0); grip(P, 'R', .8); grip(P, 'L', .6); P('head', 4, 10, 4); },
   lancer(P, t) { const a = ss(0, .22, t) * (1 - ss(.24, .36, t)), k = ss(.22, .36, t) * (1 - ss(.5, .75, t)); P('chest', 4 - 12 * a + 14 * k, -34 * a + 30 * k, 0); P('spine', -6 * a + 8 * k, 0, 0); P('uarmR', -40 - 120 * a - 70 * k, 0, -26 * a); P('farmR', -40 - 60 * a + 26 * k, 0, 0); P('uarmL', -30 - 40 * a, 0, 14); P('farmL', -40, 0, 0); grip(P, 'R', a); },
@@ -230,7 +246,7 @@ export class Human {
   setLod(k) { if (k === this.lod) return; this.lod = k; this.mesh.geometry = geometry(this.L, k); this.mesh.castShadow = k < 2 || this.lod0 === 2; }
   setLook(L, lod, size, mat) {
     if (enAttente(L)) { const v = L; L = proche(v); attente.push(() => { if (this.L === L && this.root.parent) { this.setLook(v, this.lod0, size, mat); } }); }
-    this.L = L; this.lod = this.lod0 = lod; this.ample = { robe_soir: 5, robe_ete: 8, robe_boheme: 6, robe_droite: 1, robe_noire: 2 }[L.outfit] || (overOf(L) === 'manteau' ? 6 : overOf(L) ? 3 : 0); if (L.body === 'F3') this.ample += 7; if (L.body === 'M3') this.ample += 2; if (this.mesh) { this.mesh.removeFromParent(); if (!this.sharedMat) { this.mat.map.dispose(); this.mat.dispose(); } }
+    this.L = L; this.lod = this.lod0 = lod; this.ample = { robe_soir: 5, robe_ete: 8, robe_boheme: 6, robe_droite: 1, robe_noire: 2 }[L.outfit] || (overOf(L) === 'manteau' ? 6 : overOf(L) ? 3 : 0); if (FILLE(L.body)) this.ample += L.body === 'F4' ? 5 : 3; if (L.body === 'M3') this.ample += 2; if (this.mesh) { this.mesh.removeFromParent(); if (!this.sharedMat) { this.mat.map.dispose(); this.mat.dispose(); } }
     this.rig = rig(L.body); this.b = this.rig.bones; this.mat = mat || material(L, size); this.sharedMat = !!mat;
     const m = new T.SkinnedMesh(geometry(L, lod), this.mat); m.add(this.rig.arr[0]); m.bind(new T.Skeleton(this.rig.arr, this.rig.inv), new T.Matrix4()); m.castShadow = true; m.frustumCulled = true; m.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.9); m.receiveShadow = !lod;
     this.mesh = m; this.root.add(m); const J = H.bodies[L.body].joints, id = n => J[H.bones.indexOf(n)], d = (a, b) => Math.hypot(...id(a).map((v, i) => v - id(b)[i]));
