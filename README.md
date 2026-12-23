@@ -84,7 +84,7 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/espace.js` : Terre, système solaire, satellite
 - `js/mer.js` : récif, poissons, équipement de plongée
 - `js/arsenal.js` : réglages des armes
-- `js/son.js` : bruitages et radio, synthétisés
+- `js/son.js` : bruitages et radio, synthétisés, sauf les coups de feu (`sons/`, découpés par `tools/tirs.py`)
 - `tools/` : scripts Blender (`bpy`) qui fabriquent `assets/`
 
 Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`, puis `build_afi.py` (corps et tresses d'Afi, `assets/afi.*`), `textures_web.py` (textures des tenues en WebP), `serre.py` et `poids.mjs`.
