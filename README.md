@@ -87,13 +87,19 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/son.js` : bruitages et radio, synthétisés
 - `tools/` : scripts Blender (`bpy`) qui fabriquent `assets/`
 
-Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`, puis `build_afi.py` (corps et tresses d'Afi, `assets/afi.*`) et `bin_texte.mjs`.
+Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`, puis `build_afi.py` (corps et tresses d'Afi, `assets/afi.*`), `textures_web.py` (textures des tenues en WebP), `serre.py` et `poids.mjs`.
 
 Le grand sapin de Noël de la place de l'Amazone vient de `tools/build_sapin.py` (`assets/sapin.*`).
 
 `build_engins.py`, `build_armes.py`, `build_lieux.py`, `build_saut.py`, `build_faune.py` et `build_rail.py` fabriquent les véhicules spéciaux, les armes, les lieux, le parachute, les animaux, le TGV et les dirigeables.
 
-Après `build_vehicles.py`, `build_ville.py`, `build_engins.py`, `build_lieux.py`, `build_faune.py` ou `build_rail.py`, relance `build_lod_pack.mjs`. Termine toujours par `node tools/bin_texte.mjs` : le jeu lit les `.txt`. Pour retrouver les `.bin`, lance `node tools/bin_texte.mjs retour`.
+Après `build_vehicles.py`, `build_ville.py`, `build_engins.py`, `build_lieux.py`, `build_faune.py` ou `build_rail.py`, relance `build_lod_pack.mjs`. Termine toujours par `python3 tools/serre.py` puis `node tools/poids.mjs` : le jeu lit les `.txt` et la liste `js/poids.js`. Pour retrouver les `.bin`, lance `python3 tools/serre.py retour`.
+
+### Chargement
+
+`js/charge.js` télécharge d'abord ce qui sert à l'accueil (7 Mo). Les tenues de la liste `TARD` (`js/humains.js`) et les animaux arrivent pendant que le joueur est au menu ; s'il lance une partie avant la fin, l'écran de chargement revient le temps de finir. Une copie reste sur l'appareil : les visites suivantes ne retéléchargent que les fichiers changés (empreintes de `js/poids.js`).
+
+L'écran de chargement montre l'affiche du jeu (`assets/images/affiche.webp`) et un coup de pistolet dont la balle avance jusqu'à 100 %. Le pistolet et la balle sont rendus dans Blender par `python3 tools/build_chargement.py DOSSIER`.
 
 Voir `CREDITS.md` pour les composants tiers.
 

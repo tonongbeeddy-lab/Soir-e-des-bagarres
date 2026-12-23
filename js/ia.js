@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { GEO, META, Lot, packMat, U } from './pack.js';
 import { RX, RZ, STAR, WATER, floorY, groundH, isWater, collide, ray, roadW, blocks, mat4, addPole, World } from './monde.js';
-import { Human, randomLook, baked, SKINS } from './humains.js';
+import { Human, randomLook, baked, SKINS, quandPrete } from './humains.js';
 import { PARC, EXPO } from './lieux.js';
 import { heli, avion, sousmarin } from './engins.js';
 
@@ -61,7 +61,7 @@ export class Garage {
     for (const k of Object.keys(SPEC)) { const N = SPEC[k].prix ? (SPEC[k].v < 30 || k === 'heli' || SPEC[k].dec ? 6 : 9) : 26, l = this.lots[k] = { b: new Lot(GEO[k], paint, N, scene), f: new Lot(GEO[k], paint, N, scene, true, true, true) }; for (const s of ['vitre', 'roue', 'porte', 'porte_vitre', 'fourche', 'rotor', 'fan', 'tourelle', 'canon', 'helice']) if (GEO[k + '_' + s]) { l[s] = new Lot(GEO[k + '_' + s], /vitre/.test(s) ? glass : paint, s === 'roue' ? N * 4 : N, scene, /^(porte|fourche|rotor|tourelle|canon)$/.test(s)); if (/vitre/.test(s)) l[s].m.renderOrder = 2; } }
     // conducteurs et passagers figés au volant
     const civ = () => { const L = randomLook(); L.hat = L.hat === 'casquette' ? null : L.hat; return L; }; this.riders = [];
-    const add = (L, p, n) => { const b = baked(L, p); const m = new T.InstancedMesh(b.geo, b.mat, n); m.frustumCulled = false; m.castShadow = true; m.count = 0; scene.add(m); this.riders.push({ m, k: 0 }); return this.riders.length - 1; };
+    const add = (L, p, n) => { const b = baked(L, p); const m = new T.InstancedMesh(b.geo, b.mat, n); m.frustumCulled = false; m.castShadow = true; m.count = 0; scene.add(m); quandPrete(L, () => { const n = baked(L, p); m.geometry = n.geo; m.material = n.mat; }); this.riders.push({ m, k: 0 }); return this.riders.length - 1; };
     this.R = { car: [add(civ(), 'volant', 10), add(civ(), 'volant', 10), add(civ(), 'volant', 10)], pol: [add(randomLook('police'), 'volant', 8)], zem: [add(randomLook('zem'), 'moto', 14), add(randomLook('zem'), 'moto', 14)], pas: [add(civ(), 'passager', 14), add(civ(), 'passager', 14)] };
   }
   add(k, x, z, yaw, col) { const v = new Veh(k, x, z, yaw, col); this.list.push(v); return v; }

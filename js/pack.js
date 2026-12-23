@@ -1,15 +1,23 @@
 // Chargement des modèles fabriqués dans Blender + matière unique : couleur, rugosité, métal, teinte par instance, lumières.
 import * as T from 'three';
+import { lis } from './charge.js';
 const TY = { uint16: Uint16Array, uint32: Uint32Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array };
-// données binaires livrées en base64
-export async function binaire(name) {
-  const t = await (await fetch(`assets/${name}.txt`)).text();
-  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t).buffer;
-  const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer;
+// Tableaux serrés par tools/serre.py : base64, zlib, puis octets rangés par poids et écarts. Rend le contenu exact du .bin d'origine.
+export async function binaire(name, suite) {
+  const t = await (await lis(name + '.txt')).text(); let z; if (Uint8Array.fromBase64) z = Uint8Array.fromBase64(t); else { const s = atob(t); z = new Uint8Array(s.length); for (let i = 0; i < z.length; i++) z[i] = s.charCodeAt(i); }
+  const B = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), [k, taille] = new Uint32Array(B.buffer, 0, 2), D = new Uint32Array(B.buffer, 8, k * 6), out = suite || new ArrayBuffer(taille); let p = 8 + k * 24;
+  for (let e = 0; e < k * 6; e += 6) {
+    const [o, n, w, c, m, ref] = D.subarray(e, e + 6), V = w === 1 ? Uint8Array : w === 2 ? Uint16Array : Uint32Array, a = new V(out, o, n), q = n / c | 0, reste = q * c;
+    for (let j = 0; j < c; j++) for (let b = 0; b < w; b++) { const h = b * 8; if (b) for (let i = j; i < reste; i += c) a[i] |= B[p++] << h; else for (let i = j; i < reste; i += c) a[i] = B[p++]; }
+    for (let i = reste; i < n; i++) for (let b = 0; b < w; b++) a[i] |= B[p++] << b * 8;
+    if (m === 2) { let h = 0; for (let i = 0; i < n; i++) { a[i] = h - a[i]; const x = a[i]; if (x >= h) h = x + 1; } continue; }
+    if (m) { for (let i = 0; i < reste; i++) { const v = a[i]; a[i] = (v >>> 1 ^ -(v & 1)) + (i < c ? 0 : a[i - c]); } if (m === 3) { const r = new V(out, ref, n); for (let i = 0; i < n; i++) a[i] += r[i]; } }
+  }
+  return out;
 }
 export const GEO = {}, META = {};
 export async function loadPack(name) {
-  const [h, b] = await Promise.all([fetch(`assets/${name}.json`).then(r => r.json()), binaire(name)]);
+  const [h, b] = await Promise.all([lis(name + '.json').then(async b => JSON.parse(await b.text())), binaire(name)]);
   for (const [k, e] of Object.entries(h)) { if (k[0] === '_') continue;
     const get = ([o, n, t]) => new TY[t](b, o, n), q = get(e.pos), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = q[i] * e.s + e.o[i % 3];
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(get(e.nrm), 3, true));
@@ -21,9 +29,9 @@ export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 
 // kind : 'laque' (véhicules), 'mat' (bâtiments, monuments)
 export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false } = {}) {
   const m = new T.MeshStandardMaterial({ side, transparent: glass, opacity: glass ? .62 : 1, depthWrite: !glass, envMapIntensity: glass ? 1.5 : 1 });
-  if (!facade) m.shadowSide = T.DoubleSide; m.defines = { ...m.defines, GRAIN: grain.toFixed(3) }; if (facade) m.defines.FACADE = 1; if (flood) m.defines.FLOOD = 1;
+  if (!facade) m.shadowSide = T.DoubleSide; m.defines = { ...m.defines, GRAIN: grain > 0 ? 'uGr' : '0.' }; if (facade) m.defines.FACADE = 1; if (flood) m.defines.FLOOD = 1;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U);
+    Object.assign(s.uniforms, U); s.uniforms.uGr = { value: grain };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec3 col; attribute vec4 prp;
       #ifdef USE_INSTANCING
@@ -40,7 +48,7 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       float isT=step(127.,prp.z); vC=pow(col,vec3(2.2)); vC=mix(vC,vC*tt.rgb,isT); vP=vec4(prp.x/255.,prp.y/255.,isT,prp.w); vAux=tt.a; vW=(iM*vec4(position,1.)).xyz; vWN=normalize(mat3(iM)*normal); vSeed=iM[3].xyz;`);
     s.uniforms.tintU = m.userData.tint ||= { value: new T.Vector4(1, 1, 1, 0) };
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; uniform float uTime,uNight,uDet;
+      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; uniform float uTime,uNight,uDet,uGr;
       float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
       .replace('#include <color_fragment>', `diffuseColor.rgb=vC;
@@ -63,14 +71,14 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       #endif
       totalEmissiveRadiance+=em;`);
   };
-  m.customProgramCacheKey = () => 'pack' + grain + glass + facade + flood; return m;
+  m.customProgramCacheKey = () => 'pack' + (grain > 0) + glass + facade + flood; return m;
 }
 const M4 = new T.Matrix4(), C = new T.Color();
 /** Lot d'instances mobiles : place(i, matrice), teinte(i, couleur, aux). */
 export class Lot {
   constructor(geo, mat, n, scene, cast = true, dyn = true, far = false) {
     const g = new T.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(far && geo.userData.lod || geo.index); g.boundingSphere = geo.boundingSphere; this.m = new T.InstancedMesh(g, mat, n); this.tint = new T.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4); g.setAttribute('tint', this.tint);
-    if (dyn) { this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.tint.setUsage(T.DynamicDrawUsage); } this.m.castShadow = cast; this.m.receiveShadow = true; this.m.frustumCulled = !dyn; this.m.count = 0; this.n = n; this.k = 0; scene?.add(this.m);
+    if (dyn) { this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.tint.setUsage(T.DynamicDrawUsage); } this.m.castShadow = cast; this.m.receiveShadow = true; this.m.frustumCulled = !dyn; this.m.count = 0; this.m.visible = false; this.n = n; this.k = 0; scene?.add(this.m);
   }
   begin() { this.k = 0; }
   push(mat, r = 1, g = 1, b = 1, a = 0) { if (this.k >= this.n) return; this.m.setMatrixAt(this.k, mat); this.tint.setXYZW(this.k, r, g, b, a); this.k++; }

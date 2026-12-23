@@ -7,8 +7,46 @@
 <meta name="description" content="Jeu en monde ouvert à Cotonou : histoire, missions, balade et courses, banques, marché Dantokpa, sous-marin, TGV, stade, et voyage jusqu’aux planètes et au trou noir.">
 <meta name="claude:search" content="Jeu d’action 3D en monde ouvert situé à Cotonou, au Bénin. On crée son personnage, on marche, on conduit voitures de luxe, zémidjans, jet-skis, char, hélicoptère et jets, on plonge sur un récif, on saute en parachute, on part dans l’espace, on suit six missions et on visite la place de l’Amazone, l’Étoile Rouge, le marché Tokpa et la plage de l’avion. Rendu réaliste, clavier et souris ou commandes tactiles. Genre : jeu de gangsters à monde ouvert.">
 <meta name="theme-color" content="#1b110b">
+<link rel="icon" href="assets/images/icone.png">
 <link rel="stylesheet" href="css/jeu.css">
+<link rel="preload" as="image" href="assets/images/affiche.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/images/pistolet.webp" fetchpriority="high">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="js/charge.js"></script>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="modulepreload" href="js/action.js">
+<link rel="modulepreload" href="js/arsenal.js">
+<link rel="modulepreload" href="js/banque.js">
+<link rel="modulepreload" href="js/choix.js">
+<link rel="modulepreload" href="js/ciel.js">
+<link rel="modulepreload" href="js/club.js">
+<link rel="modulepreload" href="js/compte-config.js">
+<link rel="modulepreload" href="js/compte.js">
+<link rel="modulepreload" href="js/cosmos.js">
+<link rel="modulepreload" href="js/course.js">
+<link rel="modulepreload" href="js/engins.js">
+<link rel="modulepreload" href="js/espace.js">
+<link rel="modulepreload" href="js/faune.js">
+<link rel="modulepreload" href="js/histoire.js">
+<link rel="modulepreload" href="js/humains.js">
+<link rel="modulepreload" href="js/ia.js">
+<link rel="modulepreload" href="js/intro.js">
+<link rel="modulepreload" href="js/jeu.js">
+<link rel="modulepreload" href="js/lieux.js">
+<link rel="modulepreload" href="js/loisirs.js">
+<link rel="modulepreload" href="js/match.js">
+<link rel="modulepreload" href="js/mer.js">
+<link rel="modulepreload" href="js/missions.js">
+<link rel="modulepreload" href="js/monde.js">
+<link rel="modulepreload" href="js/pack.js">
+<link rel="modulepreload" href="js/poids.js">
+<link rel="modulepreload" href="js/poursuite.js">
+<link rel="modulepreload" href="js/prison.js">
+<link rel="modulepreload" href="js/rail.js">
+<link rel="modulepreload" href="js/saut.js">
+<link rel="modulepreload" href="js/son.js">
+<link rel="modulepreload" href="js/voix.js">
 </head>
 <body class="charge">
 <canvas id="jeu" aria-label="Vue du jeu"></canvas>
@@ -17,8 +55,9 @@
 <div id="bulles"></div>
 
 <main id="titre">
-  <h1>Gangster<br>in Benin</h1>
-  <div id="attente"><div id="barre"><i></i></div><p id="etat">Chargement de Cotonou</p></div>
+  <div id="affiche" aria-hidden="true" style="background-image:url(data:image/webp;base64,UklGRtIBAABXRUJQVlA4IMYBAACQCQCdASoYABoAPq1Im0mmJKIhMAwAwBWJbACdMoR5mK4sK9TgJ7YDno7JU8oB40ZoPADis75Iv7nXVBA41lFkDUtnE9df8o/4ftle/wmRIxqQeSAgAP7zKzipqjIHk7ljfgq4jcS3X8zeAmsHi/bFE7ElLrA4K2yME3eUdzqcU1qRebfzGWA1IUcb8iIu/3ygERt9a2Vme1Cl8YaPjx60WWC04H93wQq5YAt/WHP4RfyvKGv66iOXxsnuOp/bfkaXuJBPB3YeUzrwkZeKeI9cGpdD3SRuZdrMga5cNaNfeXk5vG+KF4Q01f35fD39a8ldXUyiPKre3RWBHifB+vhzuOcgnC4Eroh3zOqxGNlfemjTDglakqkpSrydbKdq6Z9XBqnmtOgj2fdJMytzQsxLRdH4ejS4oArsum/1AIA0jQ+r7uexLIhvHNWZHN1ljz+yYW0cJohQMbk4k3QN4eyTNO4UnJgIiIVX1exlMROqdbpDtmP3kYwgDeirf/4MK82ndIg8HfVj5Tts0GbDjoXKh3v4A1wvXCa9DuJrcsd+mxZMBhsQj510fNj/tOP/90FerzBglhv5zROk0MNQFVefMVir4AAA)"><img src="assets/images/affiche.webp" width="880" height="940" alt=""></div>
+  <h1><img src="assets/images/titre.webp" width="900" height="398" alt="Gangster in Benin"></h1>
+  <div id="attente"><div id="tir" role="progressbar" aria-label="Chargement du jeu" aria-valuemin="0" aria-valuemax="100"><img id="pist" src="assets/images/pistolet.webp" width="452" height="320" alt=""><s id="feu"></s><div id="vol"><div id="traj"><i></i><img src="assets/images/balle.webp" width="112" height="56" alt=""></div></div><u id="cible"></u><b id="pct">0 %</b><p id="etat">Chargement de Cotonou</p></div></div>
   <div id="modes"><button data-mode="histoire"><b>Histoire</b><span>Afi, Naya, le Baron : sept chapitres</span></button><button data-mode="missions"><b>Missions</b><span>Six coups pour reprendre le port</span></button><button data-mode="balade"><b>Balade</b><span>La ville, la mer et l’espace, sans contrainte</span></button><button data-mode="course"><b>Course</b><span>Trois circuits, six pilotes</span></button></div>
   <div id="connexion" hidden><button id="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg><span>Continuer avec Google</span></button><p id="cnx-msg" role="alert"></p><p>Ton nom, ton e-mail, tes visites et ton temps de jeu sont enregistrés. Seul le créateur du jeu peut les voir.</p></div>
   <nav><button id="continuer" hidden>Continuer</button><button id="nouveau">Nouvelle partie</button></nav>
