@@ -43,7 +43,7 @@ def zones(n, a):
         z[(gf((a[..., 0] - a[..., 1]).clip(0), 6) > .03) & (z == 1)] = 3
     if n == 'F_tee': z[(y > 218) & (x < 385)] = 2
     if n == 'F_tailleur': z[(y < 283) & (x < 396)] = 2
-    if n == 'F_short': z[(y > 204) & (x < 372)] = 2
+    if n == 'F_short': z[(y > 204) & (x < 372)] = 2; z[(x > 384) & (x < 422) & (y > 204) & (y < 236)] = 3
     if n == 'M_pull': z[(y > 208) & (x < 378)] = 2
     return z
 SRC = {'M_pull': 'male_casualsuit02', 'M_tee': 'male_casualsuit04', 'M_chemise': 'male_casualsuit01', 'M_raye': 'male_casualsuit03', 'M_salopette': 'male_worksuit01',

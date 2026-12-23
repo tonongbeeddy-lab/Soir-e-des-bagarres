@@ -151,6 +151,14 @@ for b in BODY: BODY[b] = BODY[b] + CALME
 def quads_to_tris(q):
     return np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
 
+def buste_simple(V, haut=.24):
+    """Buste arrondi et sans détail sous les vêtements : le devant du torse suit un galbe calculé, large et doux."""
+    D = np.abs(T('breast/nipple-size-max')).sum(1) > 0; u = np.unique(quads_to_tris(FA[FA[:, 5] == 0][:, 1:5])); P = V.copy(); c = V[D & (V[:, 0] > 0)].mean(0); s = c[0] / 1.046; st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    m = u[(np.abs(V[u, 0]) < .14) & (V[u, 2] > .3) & (np.abs(V[u, 1] - c[1]) < 2)]; k = np.polyfit(V[m, 1] - c[1], V[m, 2], 3); X, Y = np.abs(V[u, 0]) / s, V[u, 1] - c[1]
+    z = np.polyval(k, np.clip(Y, -2, 2)) * np.clip(1 - (X / 1.65) ** 2.2, 0, 1) ** .75 + haut * np.clip(1 - ((X - .78) / .98) ** 2 - ((Y + .02) / 1.1) ** 2, 0, 1) ** 1.6
+    w = st(-1.7, -1.1, Y) * st(1.35, .75, Y) * st(1.62, 1.2, X) * st(.2, .5, V[u, 2]); P[u, 2] = V[u, 2] * (1 - w) + z * w; return P
+for b in ('F1', 'F2'): BODY[b] = buste_simple(BODY[b])
+
 def vnormals(P, tris):
     n = np.zeros_like(P)
     a, b, c = P[tris[:, 0]], P[tris[:, 1]], P[tris[:, 2]]
@@ -233,7 +241,7 @@ def obj_from(P, F, name='o'):
     me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in P], [], [tuple(int(i) for i in f) for f in F]); me.update()
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/tenues.py').read(), 'tenues.py', 'exec'))
-ROBES = [n[2:] for n in PARTS if n.startswith('F_robe')]
+ROBES = [n[2:] for n in PARTS if n.startswith('F_robe') or n == 'F_jean']
 for n in ROBES: PARTS['F_' + n].delv = body_hidden('F_' + n); OUTFIT['F'][n] = n
 for sx in 'MF':
     PARTS[sx + '_plongee'].delv = limite_plongee(BODY[sx + '1'], WB, sx + '1') > .30; OUTFIT[sx]['plongee'] = 'plongee'
@@ -252,8 +260,8 @@ for sx in 'MF':
             masks[f'{sx}_{k}_{sh}'] = ~d[btr].any(1)
 torso = WB[:, [BI['hips'], BI['spine'], BI['thighL'], BI['thighR']]].sum(1) > .5
 for k, m in masks.items():
-    keep_leg = k.startswith('F')
-    hid = torso & (V0[:, 1] > (-1.2 if keep_leg else -9))
+    bas = .3 if k.startswith('F_short') else .1 if k.startswith('F_jean') else -1.2 if k.startswith('F') else -9   # sous un short, la cuisse reste
+    hid = torso & (V0[:, 1] > bas)
     masks[k] = m & ~hid[btr].any(1)
 
 # ---------------------------------------------------------------- modelage Blender : coiffures et couvre-chefs
@@ -351,7 +359,7 @@ def wrap(V):
     P = np.concatenate([P1, P2]); F = np.concatenate([F1, F2 + len(P1)])
     return P, F, np.stack([P[:, 0] * .45 + .5, (P[:, 1] - c[1]) * .35 + P[:, 2] * .2 + .3], 1)
 
-def braids(V, n=46, L=(1.6, 2.3)):
+def braids(V, n=46, L=(1.6, 2.3), jeu=.11):
     """Tresses : tubes torsadés qui tombent du crâne en suivant la tête et les épaules."""
     hd, c, top = scalp(V); rng = np.random.default_rng(4)
     ts = btr
@@ -370,7 +378,7 @@ def braids(V, n=46, L=(1.6, 2.3)):
             h = bvh.find_nearest(Vector(q))
             if h[0] is not None:
                 nrm = np.array(h[1]); dd = (q - np.array(h[0])) @ nrm
-                if dd < .11: q = q + nrm * (.11 - dd)
+                if dd < jeu: q = q + nrm * (jeu - dd)
             p = q
         for s, q in enumerate(path):
             t = path[min(s + 1, seg)] - path[max(s - 1, 0)]; t /= np.linalg.norm(t)

@@ -77,6 +77,7 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/faune.js` : animaux
 - `js/ciel.js` : montagnes, nuages, vue d'altitude
 - `js/intro.js` : scène d'ouverture et plans qui montrent le but
+- `js/poursuite.js` : les bandits du début de l'histoire, la course jusqu'à la cachette d'Afi
 - `js/histoire.js`, `js/choix.js`, `js/voix.js` : chapitres, dialogues à choix, voix
 - `js/prison.js`, `js/banque.js`, `js/loisirs.js`, `js/course.js` : prison, braquages, gym et jeux, courses
 - `js/cosmos.js` : trou noir, galaxies, combinaison, sol des planètes
@@ -86,7 +87,9 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/son.js` : bruitages et radio, synthétisés
 - `tools/` : scripts Blender (`bpy`) qui fabriquent `assets/`
 
-Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`.
+Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`, puis `build_afi.py` (corps et tresses d'Afi, `assets/afi.*`) et `bin_texte.mjs`.
+
+Le grand sapin de Noël de la place de l'Amazone vient de `tools/build_sapin.py` (`assets/sapin.*`).
 
 `build_engins.py`, `build_armes.py`, `build_lieux.py`, `build_saut.py`, `build_faune.py` et `build_rail.py` fabriquent les véhicules spéciaux, les armes, les lieux, le parachute, les animaux, le TGV et les dirigeables.
 

@@ -4,11 +4,13 @@ import { binaire } from './pack.js';
 
 const TY = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array };
 const D = Math.PI / 180;
-let H, BIN; const IMG = {};
-const get = ([o, n, t]) => new TY[t](BIN, o, n);
+let H, BIN, AH, ABIN; const IMG = {};
+const get = ([o, n, t]) => new TY[t](BIN, o, n), getA = ([o, n, t]) => new TY[t](ABIN, o, n);
+// corps d'Afi (F3) : mêmes sommets que le lot commun, positions propres dans assets/afi.*
+const de = (e, pn, c, b) => { const a = b === 'F3' && AH.parts[pn]; return a ? (a[c] ? getA(a[c]) : get(e[c])) : c === 'pos' || c === 'nrm' ? get(e[c][b]) : get(e[c]); };
 
 const img = (n, ext) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(IMG[n] = i); i.onerror = () => no(new Error('image ' + n)); i.src = `assets/${n}.${ext}`; });
-export const OUTFITS = { M: ['tee', 'chemise', 'raye', 'pull', 'veste', 'costume', 'salopette', 'plongee'], F: ['tee', 'tailleur', 'short', 'robe_soir', 'robe_ete', 'robe_droite', 'robe_boheme', 'plongee'] };
+export const OUTFITS = { M: ['tee', 'chemise', 'raye', 'pull', 'veste', 'costume', 'salopette', 'plongee'], F: ['tee', 'tailleur', 'short', 'robe_soir', 'robe_ete', 'robe_droite', 'robe_boheme', 'robe_noire', 'jean', 'plongee'] };
 // gilets et manteaux : portés par-dessus ces tenues
 export const DESSUS = { gilet: ['tee', 'chemise', 'raye', 'pull', 'tailleur'], doudoune: ['tee', 'chemise', 'raye', 'pull', 'tailleur', 'short'], blazer: ['tee', 'chemise', 'raye', 'pull', 'tailleur', 'short', 'robe_droite'], manteau: ['tee', 'chemise', 'raye', 'pull', 'costume', 'tailleur', 'robe_droite'] };
 export const overOf = L => DESSUS[L.over]?.includes(L.outfit) ? L.over : null;
@@ -16,9 +18,10 @@ export async function loadHumans(tick) {
   const outs = []; for (const s of 'MF') for (const o of OUTFITS[s]) outs.push(`${s}_${o}`);
   for (const s of 'MF') for (const o in DESSUS) outs.push(`${s}_x_${o}`);
   const jobs = [fetch('assets/humains.json').then(r => r.json()).then(j => H = j), binaire('humains').then(b => BIN = b),
+    fetch('assets/afi.json').then(r => r.json()).then(j => AH = j), binaire('afi').then(b => ABIN = b),
     ...['peau_M', 'peau_F', 'peau_M_n', 'peau_F_n', 'yeux', 'sourcils', 'cils', 'dents'].map(n => img(n, 'webp')),
     ...outs.map(n => img(n, 'png')), ...outs.map(n => img(n + '_n', 'webp')), img('S_baskets', 'png'), img('S_cuir', 'png'), img('S_sandales', 'png')];
-  let k = 0; await Promise.all(jobs.map(j => j.then(() => tick?.(++k / jobs.length))));
+  let k = 0; await Promise.all(jobs.map(j => j.then(() => tick?.(++k / jobs.length)))); Object.assign(H.bodies, AH.bodies);
 }
 
 // ------------------------------------------------------------------ tissus : pagnes originaux dessinés par le code
@@ -97,13 +100,15 @@ function geometry(L, lod) {
   if (HAT[L.hat]) list.push([HAT[L.hat], 'hat']);
   const P = [], N = [], U = [], SI = [], SW = [], IX = [], R = [], EV = [], FL = []; let nv = 0;
   for (const [pn, cell, mask] of list) {
-    const e = H.parts[pn], idx = mask || get((lod === 2 && e.lod2) || (lod && e.lod) || e.idx), cv = bit && (e.cv || e['cv' + L.sex]) ? get(e.cv || e['cv' + L.sex]) : null, pos = get(e.pos[L.body]), nr = get(e.nrm[L.body]), uv = get(e.uv), si = get(e.si), sw = get(e.sw);
+    const e = H.parts[pn], idx = mask || get((lod === 2 && e.lod2) || (lod && e.lod) || e.idx), cv = bit && (e.cv || e['cv' + L.sex]) ? get(e.cv || e['cv' + L.sex]) : null, pos = de(e, pn, 'pos', L.body), nr = de(e, pn, 'nrm', L.body), uv = get(e.uv), si = de(e, pn, 'si', L.body), sw = de(e, pn, 'sw', L.body);
     const map = new Int32Array(e.n).fill(-1), [cx, cy, cs] = CELL[cell], v0 = nv, ro = cell === 'corps' ? .56 : cell === 'yeux' ? .08 : cell === 'shoe' ? .5 : cell === 'dents' ? .3 : cell === 'sur' ? (over === 'doudoune' ? .5 : .84) : L.outfit === 'plongee' ? .42 : L.outfit === 'robe_soir' ? .46 : .86, y0 = robe && cell === 'tenue' ? 1.0 : over === 'manteau' && cell === 'sur' ? .95 : 0;
     let fm = null; if (fk && e.fv) { const fv = get(e.fv), fd = get(e.fd), fn = get(e.fn), n = fv.length; fm = new Map(); for (let q = 0; q < n; q++) { const o = ((fk - 1) * n + q) * 3; fm.set(fv[q], [fd[o] / 1e5, fd[o + 1] / 1e5, fd[o + 2] / 1e5, fn[o] / 127, fn[o + 1] / 127, fn[o + 2] / 127]); } }
-    let c3 = 0, skip = false;
+    let c3 = 0, skip = false; const sous = cell === 'shoe' && L.shoes !== 'sandales' && (L.sex === 'M' || L.outfit === 'tee') && L.outfit !== 'plongee', cheville = H.bodies[L.body].joints[H.bones.indexOf('footL')];
     for (const i of idx) {
       if (cv && c3 % 3 === 0) skip = cv[idx[c3]] & cv[idx[c3 + 1]] & cv[idx[c3 + 2]] & bit; c3++; if (skip) continue;
-      if (map[i] < 0) { map[i] = nv++; const m = fm?.get(i) || Z6, py = pos[i * 3 + 1] / 1e4; P.push(pos[i * 3] / 1e4 + m[0], py + m[1], pos[i * 3 + 2] / 1e4 + m[2]); N.push(nr[i * 3] / 127 + m[3], nr[i * 3 + 1] / 127 + m[4], nr[i * 3 + 2] / 127 + m[5]); FL.push(y0 ? Math.min(1, Math.max(0, (y0 - py) / .9)) : 0);
+      if (map[i] < 0) { map[i] = nv++; const m = fm?.get(i) || Z6, py = pos[i * 3 + 1] / 1e4; let qx = pos[i * 3] / 1e4, qz = pos[i * 3 + 2] / 1e4;
+        if (sous && py > .11) { const a = Math.min(1, (py - .11) / .035) * .34, s = Math.sign(qx); qx += (s * cheville[0] - qx) * a; qz += (cheville[2] - .01 - qz) * a; } // tige de la chaussure sous le pantalon
+        P.push(qx + m[0], py + m[1], qz + m[2]); N.push(nr[i * 3] / 127 + m[3], nr[i * 3 + 1] / 127 + m[4], nr[i * 3 + 2] / 127 + m[5]); FL.push(y0 ? Math.min(1, Math.max(0, (y0 - py) / .9)) : 0);
         let u = uv[i * 2] / 4096, w = uv[i * 2 + 1] / 4096; if (cell === 'H_tresses') w /= 6; u = Math.min(.996, Math.max(.004, u)); w = Math.min(.996, Math.max(.004, w));
         U.push(cx + u * cs, cy + (1 - w) * cs); for (let k = 0; k < 4; k++) { SI.push(si[i * 4 + k]); SW.push(sw[i * 4 + k] / 255); } R.push(ro); }
       IX.push(map[i]);
@@ -207,9 +212,9 @@ export class Human {
   /** Change le niveau de détail sans toucher au squelette ni aux couleurs. */
   setLod(k) { if (k === this.lod) return; this.lod = k; this.mesh.geometry = geometry(this.L, k); this.mesh.castShadow = k < 2 || this.lod0 === 2; }
   setLook(L, lod, size, mat) {
-    this.L = L; this.lod = this.lod0 = lod; this.ample = { robe_soir: 5, robe_ete: 8, robe_boheme: 6, robe_droite: 1 }[L.outfit] || (overOf(L) === 'manteau' ? 6 : overOf(L) ? 3 : 0); if (this.mesh) { this.mesh.removeFromParent(); if (!this.sharedMat) { this.mat.map.dispose(); this.mat.dispose(); } }
+    this.L = L; this.lod = this.lod0 = lod; this.ample = { robe_soir: 5, robe_ete: 8, robe_boheme: 6, robe_droite: 1, robe_noire: 2 }[L.outfit] || (overOf(L) === 'manteau' ? 6 : overOf(L) ? 3 : 0); if (L.body === 'F3') this.ample += 7; if (this.mesh) { this.mesh.removeFromParent(); if (!this.sharedMat) { this.mat.map.dispose(); this.mat.dispose(); } }
     this.rig = rig(L.body); this.b = this.rig.bones; this.mat = mat || material(L, size); this.sharedMat = !!mat;
-    const m = new T.SkinnedMesh(geometry(L, lod), this.mat); m.add(this.rig.arr[0]); m.bind(new T.Skeleton(this.rig.arr, this.rig.inv), new T.Matrix4()); m.castShadow = true; m.frustumCulled = true; m.receiveShadow = !lod;
+    const m = new T.SkinnedMesh(geometry(L, lod), this.mat); m.add(this.rig.arr[0]); m.bind(new T.Skeleton(this.rig.arr, this.rig.inv), new T.Matrix4()); m.castShadow = true; m.frustumCulled = true; m.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.9); m.receiveShadow = !lod;
     this.mesh = m; this.root.add(m); const J = H.bodies[L.body].joints, id = n => J[H.bones.indexOf(n)], d = (a, b) => Math.hypot(...id(a).map((v, i) => v - id(b)[i]));
     this.Lt = d('thighL', 'shinL'); this.Ls = d('shinL', 'footL'); this.ah = id('footL')[1]; this.hip0 = id('hips')[1] - id('thighL')[1]; this.rootBone = this.rig.arr[0]; this.hipZ = id('hips')[2];
     this.idx = Object.fromEntries(H.bones.map((b, i) => [b, i])); this.root.scale.setScalar(this.scale);

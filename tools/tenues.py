@@ -83,14 +83,11 @@ def bdist(P, F):
     s = np.concatenate([P[b[:, 0]] * (1 - t) + P[b[:, 1]] * t for t in (0, .25, .5, .75)]); return cKDTree(s).query(P)[0]
 
 def lisse(b, it=14):
-    """Corps lissé : le tissu tendu ne moule pas les détails de la peau."""
-    nb = adj(BODYTRI, NV); P = BODY[b].copy(); u = np.unique(BODYTRI)
+    """Corps lissé : le tissu tendu ne moule pas les détails de la peau. Le devant du buste, déjà simple, est gardé tel quel."""
+    nb = adj(BODYTRI, NV); V = BODY[b]; P = V.copy(); u = np.unique(BODYTRI)
     for _ in range(it): P[u] = (nb @ P)[u] * .7 + P[u] * .3
-    V = BODY[b]; N = vnormals(P, BODYTRI); m = np.zeros(NV)
-    if b[0] == 'F':   # poitrine : volume simple, sans pointe
-        m = ss(3.0, 3.5, P[:, 1]) * ss(4.7, 4.3, P[:, 1]) * ss(.5, .9, P[:, 2]) * ss(1.45, 1.25, abs(P[:, 0])); m[_AR > .2] = 0
-        for _ in range(12): P[u] = P[u] + ((nb @ P)[u] - P[u]) * m[u][:, None] * .7
-    d = ((P - V) * N).sum(1); return P + N * (np.maximum(-d, 0) * (1 - m) + .03 + .05 * m)[:, None]
+    if b[0] == 'F': m = (ss(2.2, 2.8, V[:, 1]) * ss(5.3, 4.7, V[:, 1]) * ss(.0, .4, V[:, 2]) * ss(.5, .2, _AR))[:, None]; P = P * (1 - m) + V * m
+    N = vnormals(P, BODYTRI); d = ((P - V) * N).sum(1); return P + N * (np.maximum(-d, 0) + .03)[:, None]
 
 def tree(P, F): return BVHTree.FromPolygons([tuple(p) for p in P], [tuple(int(i) for i in f) for f in F])
 
@@ -166,14 +163,19 @@ def raster(uv, tuv, vals, S):
         if m.any(): img[yy[m], xx[m]] = vals[t, 0] * (1 - u - v)[m][:, None] + vals[t, 1] * u[m][:, None] + vals[t, 2] * v[m][:, None]; hit[yy[m], xx[m]] = True
     i = distance_transform_edt(~hit, return_distances=False, return_indices=True); return img[i[0], i[1]]
 
-def texture(name, uv, tuv, F, ao, zone, bd, S, weave=.05, stitch=True, relief=None):
+def texture(name, uv, tuv, F, ao, zone, bd, S, weave=.05, stitch=True, relief=None, motif=None):
     """R = ombrage, V = zone de couleur ; + carte de relief (trame, ourlets, surpiqûres)."""
     z = zone if len(zone) == len(F) else None
     v = np.stack([ao[F], bd[F], (np.repeat(zone[:, None], 3, 1) if z is not None else zone[F]), (relief if relief is not None else np.zeros(len(ao)))[F]], -1)
     m = raster(uv, tuv, v, S); rng = np.random.default_rng(5); n = rng.normal(size=(S, S)); mot = gaussian_filter(rng.normal(size=(S, S)), 7) * 7
     sh = (.40 + .60 * np.clip(m[..., 0] / np.percentile(ao, 85), 0, 1.08)) * (1 + n * weave * .5 + mot * weave * .6); h = m[..., 3] + n * .05
     if stitch: g = np.exp(-((m[..., 1] - .13) / .022) ** 2); sh *= 1 - .22 * g; h = h - g * .5 + ss(.13, .10, m[..., 1]) * .35
-    zz = np.clip(np.round(m[..., 2]), 1, 3)
+    zz = np.clip(np.round(m[..., 2]), 1, 3); yy, xx = np.mgrid[0:S, 0:S].astype(float)
+    if motif == 'maille':   # maille ajourée sur doublure opaque : losanges en relief
+        a_, b_ = (xx + yy * .62) / 27, (xx - yy * .62) / 27; k = np.minimum(abs(a_ % 1 - .5), abs(b_ % 1 - .5)); fil = ss(.13, .19, .5 - k + (-.5 + .32)); trou = (k > .13) & (m[..., 1] > .16) & (zz < 3)
+        fil = 1 - ss(.09, .17, k); torsade = np.sin((xx * 1.0 + yy * 2.4) * .8) * .5 + .5; h = h * .3 + fil * 2.6 + fil * torsade * .5; sh *= .82 + .18 * fil; zz = np.where(trou, 3, zz)
+    if motif == 'jean':     # denim : sergé, délavage au centre des cuisses, plis usés
+        d = zz == 2; sg = np.sin((xx + yy) * 2.1) * .05 + n * .055; us = gaussian_filter(rng.normal(size=(S, S)), (5, 26)) * 60; sh = np.where(d, sh * (.93 + sg + np.clip(us, -1, 1.6) * .10 + .16 * ss(.25, 1.1, m[..., 1])), sh)
     q = (np.stack([sh * .75, zz / 3, sh * 0], -1).clip(0, 1) * 255).astype(np.uint8); q[..., 0] = q[..., 0] // 4 * 4 + 2; Image.fromarray(q).save(f'{OUT}/{name}.png', optimize=True)
     h = gaussian_filter(h, .7); gy, gx = np.gradient(h); nm = np.stack([-gx * 1.6, gy * 1.6, np.ones_like(h)], -1); nm /= np.linalg.norm(nm, axis=-1, keepdims=True)
     Image.fromarray(((nm * .5 + .5) * 255).astype(np.uint8)).save(f'{OUT}/{name}_n.webp', quality=84, method=6)
@@ -183,12 +185,12 @@ class Garment:
     def __init__(s, name, bodies): s.name, s.b, s.p = name, bodies, []
     def add(s, P, F, W, zone, chart, relief=None):
         n = len(P[s.b[0]]); zone = np.broadcast_to(zone, len(F)).astype(float); s.p.append((P, np.asarray(F), W, zone, np.asarray(np.broadcast_to(chart, len(F))) + 10 * len(s.p), np.zeros(n) if relief is None else relief)); return s
-    def done(s, S=512, weave=.05, extra=None, stitch=True):
+    def done(s, S=512, weave=.05, extra=None, stitch=True, motif=None):
         o = 0; F = []; off = []
         for x in s.p: F.append(x[1] + o); o += len(x[0][s.b[0]])
         F = np.concatenate(F); PP = {b: np.concatenate([x[0][b] for x in s.p]) for b in s.b}; W = np.concatenate([x[2] for x in s.p]); Z = np.concatenate([x[3] for x in s.p]); ch = np.concatenate([x[4] for x in s.p]); rl = np.concatenate([x[5] for x in s.p])
         P0 = PP[s.b[0]]; uv, tuv = unwrap(P0, F, ch); W = np.maximum(W, 0); W = W / W.sum(1, keepdims=True)
-        bd = np.concatenate([bdist(x[0][s.b[0]], x[1]) for x in s.p]); ao = occl(P0, F, [tree(BODY[s.b[0]], BODYTRI)]); texture(s.name, uv, tuv, F, ao, Z, bd, S, weave, stitch, rl)
+        bd = np.concatenate([bdist(x[0][s.b[0]], x[1]) for x in s.p]); ao = occl(P0, F, [tree(BODY[s.b[0]], BODYTRI)]); texture(s.name, uv, tuv, F, ao, Z, bd, S, weave, stitch, rl, motif)
         pt = Part(s.name, F, tuv, uv, None, W); pt.pos = lambda b: (PP[b][pt.src], vnormals(PP[b], F)[pt.src]); pt.posf = None; pt.raw = (PP, F); pt.bd = bd; pt.delv = np.zeros(NV, bool); add(pt)
         print('vêtement', s.name, len(P0), len(F), flush=True); return pt
 
@@ -214,7 +216,7 @@ def armt(P, b):
     return r
 def halo(W): return (W * 1.0)
 
-def bodice(b0, neckF, neckB, low, sleeve, n=1, off=.07, it=34, cols=None, arm_c=None, strap=None):
+def bodice(b0, neckF, neckB, low, sleeve, n=1, off=.07, it=34, cols=None, arm_c=None, strap=None, dep=None):
     """Haut coupé sur le corps. sleeve : None = sans manche (arm_c règle l'emmanchure) ou longueur le long du bras."""
     J = J0[b0]; ny = J[BI['neck']][1]
     def fn(P, W):
@@ -224,8 +226,8 @@ def bodice(b0, neckF, neckB, low, sleeve, n=1, off=.07, it=34, cols=None, arm_c=
         g = np.minimum(g, (.35 - W[:, [BI['head']]].sum(1)) * 3); f = np.minimum(f, g)
         if strap: f = np.maximum(f, np.minimum(strap[1] - abs(x - strap[0]), P[:, 1] - (J[BI['uarmL']][1] - strap[2])))
         return f
-    A, F = cut(BQ, fn, n, b0); P = {}; bs = [b0, b0[0] + '2']
-    for b in bs: P[b] = fit(A @ BODY[b], F, cols[b] if cols else [tree(BODY[b], BODYTRI)], off, it)
+    A, F = cut(BQ, fn, n, b0); P = {}; bs = [b for b in BODY if b[0] == b0[0]]
+    for b in bs: P[b] = fit(A @ (dep[b] if dep else BODY[b]), F, cols[b] if cols else [tree(BODY[b], BODYTRI)], off(A @ BODY[b0]) if callable(off) else off, it)
     W = A @ WB; nb = adj(F, len(W))
     for _ in range(3): W = nb @ W * .6 + W * .4
     return P, F, W
@@ -304,8 +306,8 @@ def surf(t, x, y, z=4, dz=-1):
     h = t.ray_cast(Vector((x, y, z)), Vector((0, 0, dz)), 6); return (np.array(h[0]), np.array(h[1])) if h[0] is not None else None
 
 # ============================================================ robes
-FB = ['F1', 'F2']; YW = 2.45
-def robe(name, neckF, neckB, arm_c=None, sleeve=None, skirt_a=None, belt=(.15, .10), strap=None, low=None, bodyoff=.07, S=512, ztop=1, zbot=2, btn=0, bsm=34):
+FB = [b for b in BODY if b[0] == 'F']; YW = 2.45
+def robe(name, neckF, neckB, arm_c=None, sleeve=None, skirt_a=None, belt=(.15, .10), strap=None, low=None, bodyoff=.07, S=512, ztop=1, zbot=2, btn=0, bsm=34, motif=None):
     g = Garment(name, FB); P, F, W = bodice('F1', neckF, neckB, low or (lambda x, z: YW - .25 + x * 0), sleeve, 1, bodyoff, bsm, {b: [tree(lisse(b), BODYTRI)] for b in FB}, arm_c=arm_c, strap=strap)
     g.add(P, F, W, ztop, sides(P['F1'], F, W, lambda c: np.full(len(c), .2)))
     if skirt_a: R, FS, na = skirt(FB, **skirt_a); g.add(R, FS, skirtW(R['F1'], 'F1', YW), zbot, half(R['F1'], FS))
@@ -314,7 +316,7 @@ def robe(name, neckF, neckB, arm_c=None, sleeve=None, skirt_a=None, belt=(.15, .
         pts = {}
         for b in FB: t = tree(P[b], F); l = [surf(t, 0, y) for y in np.linspace(YW + .55, btn, 5)]; pts[b] = [q for q in l if q]
         k = min(len(v) for v in pts.values()); pts = {b: v[-k:] for b, v in pts.items()}; B, Fb = boutons(FB, pts); g.add(B, Fb, bodyW(B['F1'], 'F1'), 3, 0)
-    return g.done(S)
+    return g.done(S, motif=motif)
 
 JOBS = {}
 # robe du soir : col en V, taille marquée, longue jupe fluide
@@ -325,6 +327,23 @@ JOBS['robe_ete'] = lambda: robe('F_robe_ete', lambda x: np.where(x < .72, 4.72, 
 JOBS['robe_droite'] = lambda: robe('F_robe_droite', lambda x: 5.02 + .62 * x, lambda x: 5.12 + .55 * x, arm_c=1.62, skirt_a=dict(yt=YW, yb=-3.35, na=80, nh=26, top=.09, flare=lambda t: .10 * ss(0, .3, np.array(t)) + .10 * t, sim=False, bodyoff=.09), belt=(.10, .10))
 # robe bohème : manches longues, grande jupe à mi-mollet
 JOBS['robe_boheme'] = lambda: robe('F_robe_boheme', lambda x: 4.75 + 1.3 * x, lambda x: 5.1 + .7 * x, sleeve=1.86, bodyoff=.13, bsm=26, skirt_a=dict(yt=YW, yb=-6.0, na=120, nh=42, top=.09, flare=lambda t: 2.3 * t, gather=.10, ng=18, frames=42, stiff=4), belt=(.20, .23))
+
+# robe noire courte : col montant, épaules dégagées, maille en losanges sur doublure opaque
+JOBS['robe_noire'] = lambda: robe('F_robe_noire', lambda x: 5.75 + x * 0, lambda x: 5.55 + x * 0, arm_c=.98, zbot=1, motif='maille', skirt_a=dict(yt=YW, yb=-2.35, na=96, nh=28, top=.08, flare=lambda t: .05 * ss(0, .3, np.array(t)) + .06 * t, sim=False, bodyoff=.085), belt=(.05, .085))
+# tee-shirt rentré et short en jean à ourlet effiloché
+def jean():
+    b0 = 'F1'; J = J0[b0]; hem = J[BI['thighL']][1] - 1.55; tw = J[BI['hips']][1] + 1.25; g = Garment('F_jean', FB); L0 = {b: lisse(b) for b in FB}; cols = {b: [tree(L0[b], BODYTRI)] for b in FB}   # le tissu part d'une surface tendue
+    P, F, W = bodice(b0, lambda x: 5.35 + .5 * x, lambda x: 5.6 + .2 * x, lambda x, z: tw - .35 + x * 0, .46, 1, lambda P: .05 + .14 * ss(tw + .1, tw + .9, P[:, 1]), 40, cols, dep=L0); g.add(P, F, W, 1, sides(P[b0], F, W, lambda c: np.full(len(c), .2)))
+    fn = lambda P, W: np.minimum(np.minimum(P[:, 1] - hem - .22 * np.clip(abs(P[:, 0]) - .5, 0, 1), tw - P[:, 1]), (.4 - arm(W)) * 6)
+    A, Fs = cut(BQ, fn, 1, b0); Q0 = A @ BODY[b0]; ent = np.exp(-(Q0[:, 0] / .55) ** 2) * ss(tw - .7, tw - 1.6, Q0[:, 1])   # coupe droite et ample à l'entrejambe
+    R = {b: fit(A @ BODY[b], Fs, [tree(lisse(b), BODYTRI)], .15 + .16 * ent, 26) for b in FB}; Ws = A @ WB; nb = adj(Fs, len(Ws))
+    for _ in range(3): Ws = nb @ Ws * .6 + Ws * .4
+    c = R[b0][Fs].mean(1); y = fn(A @ BODY[b0], A @ WB)[Fs].mean(1); z = np.where((y < .16) & (c[:, 1] < tw - 1), 3, 2); g.add(R, Fs, Ws, z, sides(R[b0], Fs, Ws, lambda c: np.full(len(c), .15)) + 2 * (c[:, 0] > 0))
+    C, Fc = band(FB, tw - .34, tw + .02, 64, .20, {b: tree(R[b], Fs) for b in FB} if False else None); g.add(C, Fc, bodyW(C[b0], b0), 2, half(C[b0], Fc))
+    pts = {b: [q for q in [surf(tree(np.concatenate([C[b]]), Fc), 0, tw - .16)] if q] for b in FB}
+    if all(pts.values()): B, Fb = boutons(FB, pts, .085); g.add(B, Fb, bodyW(B[b0], b0), 3, 0)
+    pt = g.done(512, motif='jean'); return pt
+JOBS['jean'] = jean
 
 # ============================================================ dessus : gilets, doudoune, blazer, trench
 OUTER = {'M': ['tee', 'chemise', 'raye', 'pull'], 'F': ['tee', 'short', 'tailleur']}

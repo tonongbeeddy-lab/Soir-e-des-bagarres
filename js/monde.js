@@ -5,6 +5,7 @@ import { sols, batir, lignes, lieuY, fondY, comptoirs, PARC, EXPO, AUTO, MER, HE
 export { comptoirs, PARC, EXPO };
 export const RX = [-300, -100, 100, 300], RZ = [150, 0, -150, -300], SEA = 224, LAG = 356, RIV = [-378, -346], WATER = -.35;
 export const STAR = { x: -100, z: -150, r0: 27, r1: 42 };
+export const SAPIN = [31, 191];
 export const LIEUX = { amazone: [0, 197], avion: [-205, 203], arche: [-480, 203], etoile: [-100, -150], palais: [0, 95], tokpa: [332, -110], port: [215, 200], riviere: [40, -340], ganvie: [420, -190] };
 const rng = (s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296))(77);
 const ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
@@ -162,7 +163,10 @@ export function buildWorld(scene, quality) {
   const mono = (n, x, z, r, grain, y = 0) => { const m = new T.Mesh(GEO[n], packMat({ grain, flood: !/avion|pelouse|heliport|nautique|hangar|concession|aeroport|portail|halle/.test(n) })); m.material.userData.tint = { value: new T.Vector4(1, 1, 1, 0) }; m.position.set(x, y, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; scene.add(m); if (GEO[n].userData.lod) chunks.push({ m, hi: GEO[n].index, lo: GEO[n].userData.lod, x, z, r: 20, d: 700 }); return m; };
   const mono0 = mono, monoL = (n, x, z, r, grain, y, ray, d) => { const m = mono0(n, x, z, r, grain, y), c = chunks[chunks.length - 1]; if (c?.m === m) { c.r = ray; c.d = d; c.gros = 1; } else chunks.push({ m, x, z, r: ray, d }); return m; };
   const vitre = (n, x, z, r, d) => { const m = new T.Mesh(GEO[n], packMat({ glass: true })); m.material.userData.tint = { value: new T.Vector4(1, 1, 1, 0) }; m.position.set(x, .12, z); m.rotation.y = r; m.renderOrder = 2; scene.add(m); chunks.push({ m, x, z, r: 20, d }); };
-  mono('amazone', 0, 197, Math.PI, .3, .13); addBox(0, 197, 7.5, 7.5, 0, 40); mono('avion', -205, 203, 1.95, .25); { const c = Math.cos(1.95), s = Math.sin(1.95); addBox(-205, 203, 2.2, 21, 1.95, 7).y0 = 1.3; addBox(-205 + 4.4 * c + 13.95 * s, 203 - 4.4 * s + 13.95 * c, 1.8, .9, 1.95, 3); for (const q of [-7.4, 7.4]) addBox(-205 + q * c + 3 * s, 203 - q * s + 3 * c, 1, 2.6, 1.95, 3); }
+  mono('amazone', 0, 197, Math.PI, .3, .13); addBox(0, 197, 7.5, 7.5, 0, 40);
+  // grand sapin de Noël : on passe dessous, d'est en ouest
+  { const [sx, sz] = SAPIN, b = (x, z, a, c, h) => addBox(sx - x, sz - z, a, c, 0, h); mono('sapin', sx, sz, Math.PI, 0, .1); for (const q of [1, -1]) { b(0, q * 3.05, 4.3, .85, 12); b(0, q * 4.4, 2.6, .6, 8); b(6, q * 2.55, 1.1, .3, 5); } b(0, 7.1, 3.8, .7, 3.2); b(-5.7, 2.9, .35, .95, 7); b(-5.7, -4.2, .35, 1.9, 4); }
+  mono('avion', -205, 203, 1.95, .25); { const c = Math.cos(1.95), s = Math.sin(1.95); addBox(-205, 203, 2.2, 21, 1.95, 7).y0 = 1.3; addBox(-205 + 4.4 * c + 13.95 * s, 203 - 4.4 * s + 13.95 * c, 1.8, .9, 1.95, 3); for (const q of [-7.4, 7.4]) addBox(-205 + q * c + 3 * s, 203 - q * s + 3 * c, 1, 2.6, 1.95, 3); }
   mono('arche', -480, 203, 0, .2, .02); for (const x of [-10.2, -5.7, 5.7, 10.2]) addBox(-480 + x, 203, 1, 1.5, 0, 14); mono('etoile', STAR.x, STAR.z, 0, .2, .02); addBox(STAR.x, STAR.z, 1.7, 1.7, 0, 40); for (let i = 0; i < 5; i++) { const a = i * Math.PI * .4; addPole(STAR.x + 11 * Math.sin(a), STAR.z + 11 * Math.cos(a), .6, 3); }
   mono('palais', 0, 108, Math.PI, .18, .1); addBox(0, 112, 13, 6.5, 0, 20); for (const s of [1, -1]) { addBox(s * 33.8, 106, 2, 3.2, 0, 20); addBox(s * 13.6, 111, 2, 3, 0, 20); addBox(s * 54.6, 103, 1.6, 4.6, 0, 20); for (const x of [18, 24, 29]) for (const z of [102, 111]) addPole(s * x, z, .6); for (const x of [38, 43, 49]) for (const z of [98, 107]) addPole(s * x, z, .6); }
   // --- végétation et mobilier

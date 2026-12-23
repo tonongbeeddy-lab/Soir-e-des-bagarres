@@ -14,6 +14,12 @@ Un fichier par phrase, nommé avec le numéro (exemple : `h01.mp3`). Les phrases
 - **i08** · Le zémidjan (joyeux) : « Voilà, chef. Place de l’Amazone ! Garde la moto, on m’a dit de te la laisser. »
 - **i09** · TOI (le héros) (joyeux) : « Afi. Elle m’a attendu tout ce temps. »
 
+## Histoire · La poursuite
+
+- **i10** · Un bandit (en colère) : « C’est lui ! Sa tête vaut cinquante millions. Attrapez-le ! »
+- **i11** · TOI (le héros) (effrayé, tendu) : « Les hommes du Baron ! Il faut que je rejoigne Afi, vite ! »
+- **i12** · Un bandit (en colère) : « Il a disparu ! Fouillez toutes les rues ! »
+
 ## Histoire · Le retour
 
 - **h01** · Afi (joyeux) : « Mon chéri ! Tu es enfin revenu. Cotonou n’était pas pareille sans toi. »

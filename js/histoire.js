@@ -1,6 +1,6 @@
 // Mode histoire : chapitres, scène du bar et répliques de prison. Le dernier champ d'une réplique est le numéro de sa voix (voix/<numéro>.mp3).
 export const PERSOS_H = {
-  afi: { nom: 'Afi', L: { sex: 'F', body: 'F1', skin: '#6f432c', outfit: 'tee', top: '#e8b03a', bottom: '#22304a', accent: '#fff', shoes: 'baskets', shoeColor: '#f0ece2', hair: 'tresses', hat: null, hatColor: '#222' } },
+  afi: { nom: 'Afi', L: { sex: 'F', body: 'F3', skin: '#6f432c', outfit: 'jean', top: '#e8b03a', bottom: '#6f93bd', accent: '#e9edf2', shoes: 'baskets', shoeColor: '#f0ece2', hair: 'tresses', hat: null, hatColor: '#222' } },
   naya: { nom: 'Naya', L: { sex: 'F', body: 'F2', skin: '#5a3423', outfit: 'robe_soir', top: '#8a1226', bottom: '#8a1226', accent: '#e8c46a', shoes: 'cuir', shoeColor: '#1a1214', hair: 'afro', hat: null, hatColor: '#222' } },
   commissaire: { nom: 'Commissaire Houéto', L: { sex: 'M', body: 'M2', skin: '#432619', outfit: 'costume', top: '#23303f', bottom: '#23303f', accent: '#c9a24a', shoes: 'cuir', shoeColor: '#15120f', hair: 'ras', hat: null, hatColor: '#222' } },
   detenu: { nom: 'Le Vieux', L: { sex: 'M', body: 'M1', skin: '#3a2116', outfit: 'tee', top: '#d9702a', bottom: '#d9702a', accent: '#fff', shoes: 'baskets', shoeColor: '#ddd', hair: 'ras', hat: null, hatColor: '#222' } },
@@ -17,10 +17,18 @@ export const INTRO = [
   ['zem', 'joie', 'Voilà, chef. Place de l’Amazone ! Garde la moto, on m’a dit de te la laisser.', 'i08', 'Le zémidjan'],
   ['moi', 'joie', 'Afi. Elle m’a attendu tout ce temps.', 'i09'],
 ];
+// La poursuite (js/poursuite.js) : ce qui se dit avant et après
+export const POURSUITE = {
+  bandit: ['bandit', 'colere', 'C’est lui ! Sa tête vaut cinquante millions. Attrapez-le !', 'i10', 'Un bandit'],
+  moi: ['moi', 'peur', 'Les hommes du Baron ! Il faut que je rejoigne Afi, vite !', 'i11'],
+  cache: ['bandit', 'colere', 'Il a disparu ! Fouillez toutes les rues !', 'i12', 'Un bandit'],
+};
+export const CACHETTE = [-160, 103, 0];
 export const HISTOIRE = [
-  { t: 'Le retour', qui: 'afi', at: [-9, 169, 2.6], prix: 10000, steps: [
+  { t: 'Le retour', qui: 'afi', at: CACHETTE, prix: 10000, steps: [
+    { poursuite: 1, but: 'Afi', txt: 'Cours ! Rejoins Afi.' },
     { say: [['afi', 'joie', 'Mon chéri ! Tu es enfin revenu. Cotonou n’était pas pareille sans toi.', 'h01'], ['moi', 'joie', 'Afi. Je t’avais promis de revenir. Et je suis revenu pour devenir quelqu’un.', 'h02'], ['afi', 'peur', 'Fais attention. Le commissaire Houéto a mis ta tête à prix. Il paie tout le monde pour te trouver.', 'h03'], ['moi', 'neutre', 'Il me faut un contact. On m’a parlé d’un bar, ce soir.', 'h04'], ['afi', 'colere', 'Alors vas-y, écoute, et ne fais confiance à personne. Surtout pas aux jolis sourires.', 'h05']] },
-    { attend: 'bar', lieu: 'club', heure: 21, but: 'Le bar', txt: 'Va au bar et entre.' }, { fuir: 1, txt: 'Sème la police.' },
+    { attend: 'bar', lieu: 'club', pres: [40, -12], heure: 21, but: 'Le bar', txt: 'Va au bar et entre.' }, { fuir: 1, txt: 'Sème la police.' },
     { say: [['moi', 'colere', 'Afi, c’était un piège. La fille du bar m’a vendu à la police.', 'h06'], ['afi', 'colere', 'Je t’avais prévenu ! Bon, tu es vivant, c’est tout ce qui compte. Va voir Kpakpa, il a un plan.', 'h07']] }] },
   { t: 'La banque du Golfe', qui: 'kpakpa', at: [-41, -139.6, 0], prix: 40000, steps: [
     { say: [['kpakpa', 'joie', 'Voilà l’homme que toute la police cherche ! J’ai un coup énorme. La banque du Golfe.', 'h08'], ['moi', 'surprise', 'Une banque ? En plein jour ?', 'h09'], ['kpakpa', 'neutre', 'Trois minutes, pas une de plus. Tu fais lever les mains, tu vides les caisses, et le coffre si tu as du courage.', 'h10'], ['moi', 'joie', 'Du courage, j’en ai. Prépare la voiture.', 'h11']] },
@@ -31,7 +39,7 @@ export const HISTOIRE = [
   { t: 'Vingt mètres sous la mer', qui: 'akouvi', at: [321.8, -60, -1.57], prix: 60000, steps: [
     { say: [['akouvi', 'peur', 'Le Baron a coulé un bateau avec toutes ses archives. Il croit que personne n’ira les chercher.', 'h17'], ['moi', 'surprise', 'Au fond de l’océan ? Avec les requins ?', 'h18'], ['akouvi', 'joie', 'J’ai un ami qui prête un sous-marin. Regarde bien les coraux, c’est magnifique là-dessous.', 'h19']] },
     { veh: 'sousmarin', txt: 'Monte dans le sous-marin, au ponton.' }, { attend: 'epave', epave: 1, txt: 'Descends jusqu’à l’épave et récupère les archives.' }, { say: [['moi', 'neutre', 'J’ai les archives. Tous les noms y sont, même celui du commissaire Houéto.', 'h20']] }] },
-  { t: 'La base', qui: 'afi', at: [-9, 169, 2.6], prix: 80000, steps: [
+  { t: 'La base', qui: 'afi', at: CACHETTE, prix: 80000, steps: [
     { say: [['afi', 'peur', 'Donne ces archives à la presse, ce soir, près du jardin de Mathieu. Mais je sens que ça va mal tourner.', 'h21'], ['moi', 'neutre', 'Si je ne reviens pas, tu sais où me chercher.', 'h22'], ['afi', 'tristesse', 'Je viendrai. Même s’il faut casser les murs.', 'h23']] },
     { go: [-60, 158, 6], txt: 'Va au rendez-vous.' }, { perso: 'commissaire', at: [-60, 163.5, 3.14] },
     { say: [['commissaire', 'joie', 'Bonsoir. La presse ne viendra pas. Moi, par contre, je t’attendais.', 'h24'], ['moi', 'colere', 'Houéto. Combien le Baron te paie pour trahir ton pays ?', 'h25'], ['commissaire', 'colere', 'Assez pour que tu finisses ta vie à la base militaire. Emmenez-le !', 'h26']] },
@@ -39,7 +47,7 @@ export const HISTOIRE = [
   { t: 'Le dernier Caïman', qui: 'sedjro', at: [-88, -112.5, 0], prix: 250000, steps: [
     { say: [['sedjro', 'peur', 'Le Baron est au port avec toute sa garde. C’est ce soir ou jamais.', 'h29'], ['moi', 'colere', 'Alors c’est ce soir. Il va payer pour tout ce qu’il a pris.', 'h30']] },
     { arme: 'ak47' }, { go: [214, 172, 14], txt: 'Va au port.' }, { ko: [[203, 192], [212, 193], [222, 193], [232, 192], [242, 206], [226, 200, 'boss']], txt: 'Mets le Baron et sa garde hors de combat.' }, { fuir: 1, alerte: 3, txt: 'Sème la police.' }, { say: [['moi', 'joie', 'C’est fini, Afi. Cotonou est à nous.', 'h31'], ['afi', 'joie', 'Cotonou ? Et pourquoi pas la Lune, pendant que tu y es ?', 'h32']] }] },
-  { t: 'Plus haut que tout le monde', qui: 'afi', at: [-9, 169, 2.6], prix: 500000, steps: [
+  { t: 'Plus haut que tout le monde', qui: 'afi', at: CACHETTE, prix: 500000, steps: [
     { say: [['moi', 'joie', 'Tu parlais de la Lune, l’autre soir. J’ai loué la fusée.', 'h33'], ['afi', 'surprise', 'Tu es complètement fou ! Alors plante notre drapeau là-haut, et reviens vite.', 'h34']] },
     { attend: 'lune', lieu: 'fusee', txt: 'Prends la fusée et marche sur la Lune.' }, { say: [['moi', 'joie', 'Un petit pas pour moi, un grand pas pour Cotonou.', 'h35'], ['afi', 'joie', 'Je te vois d’ici, mon gangster. Rentre à la maison.', 'h36']] }, { fin: 1 }] },
 ];

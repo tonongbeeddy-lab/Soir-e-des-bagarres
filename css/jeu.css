@@ -79,7 +79,7 @@ body:not(.touch) #action{bottom:9%}
 @media (max-height:430px) and (orientation:landscape){#panneau h2{font-size:27px}#titre h1{font-size:72px;margin-bottom:16px}#obj{font-size:17px}#tact button{width:56px;height:56px}#tact button.gros{width:76px;height:76px}#b-arme{bottom:calc(158px + var(--b))}#b-rech{bottom:calc(186px + var(--b))}.art canvas{max-height:86px;object-fit:contain}}
 @media (prefers-reduced-motion:reduce){#argent.bump,#coupvu.on{animation-duration:.01s}}
 body:has(#panneau.on) #toast{top:auto;bottom:calc(20px + var(--b));z-index:26;background:var(--piment)}
-.menu #action,.menu #bulles{display:none}
+.menu #action,.menu #bulles,.film #bulles{display:none}
 
 /* mer, ciel, espace */
 .gain{position:absolute;left:0;top:0;font-weight:800;font-size:26px;color:#8ff0b2;text-shadow:0 2px 5px rgba(8,30,14,.9);white-space:nowrap}

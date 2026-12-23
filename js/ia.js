@@ -193,6 +193,7 @@ export class Crowd {
   }
   /** Policiers et bandits : approche, couverture de distance, tirs, arrestation. */
   fighter(h, dt, G, dx, dz, d) {
+    if (h.fige) return [0, 0, 0, null]; if (h.chasse && G.chasse) return G.chasse(h, dt, dx, dz, d);
     const p = G.p, cop = h.kind === 'police'; if (p.ko || (cop && !p.alert)) { h.play('pistolet', false); h.play('garde', false); if (cop) { h.tm = min(h.tm, 6); if (h.tm < -8 || d > 70) { h.on = false; h.root.visible = false; } } h.look = null; return [0, 0, 0, null]; }
     if (!cop && h.st !== 'attaque') { if (d < (h.see || 16) && !p.inside) { h.st = 'attaque'; h.emote('colere'); this.say(h, pick(['C’est lui !', 'Dégage de notre port !', 'Tu vas le regretter !'])); for (const q of this.l) if (q.kind === h.kind && hypot(q.x - h.x, q.z - h.z) < 25) q.st = 'attaque'; } return [0, 0, 0, null]; }
     if (cop && d > 95) { h.on = false; h.root.visible = false; return [0, 0, 0, null]; }
