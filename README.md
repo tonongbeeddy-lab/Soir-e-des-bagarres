@@ -32,6 +32,8 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/son.js` : bruitages et radio, synthétisés
 - `tools/` : scripts Blender (`bpy`) qui fabriquent `assets/`
 
+Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`.
+
 Après `build_vehicles.py` ou `build_ville.py`, relance `build_lod_pack.mjs`. Termine toujours par `node tools/bin_texte.mjs` : le jeu lit les `.txt`. Pour retrouver les `.bin`, lance `node tools/bin_texte.mjs retour`.
 
 Voir `CREDITS.md` pour les composants tiers.

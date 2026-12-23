@@ -212,11 +212,13 @@ def proxy(kind, name, out, push=0.0, emo=False, only=None):
 PARTS = {}
 def add(p): PARTS[p.name] = p; return p
 
-OUTFIT = {'M': {'tee': 'male_casualsuit04', 'chemise': 'male_casualsuit01', 'raye': 'male_casualsuit03', 'salopette': 'male_worksuit01', 'veste': 'male_casualsuit05'},
+OUTFIT = {'M': {'tee': 'male_casualsuit04', 'chemise': 'male_casualsuit01', 'raye': 'male_casualsuit03', 'salopette': 'male_worksuit01', 'veste': 'male_casualsuit05', 'pull': 'male_casualsuit02', 'costume': 'male_elegantsuit01'},
           'F': {'tee': 'female_casualsuit01', 'tailleur': 'female_elegantsuit01', 'short': 'female_casualsuit02'}}
 SHOES = {'baskets': 'shoes06', 'cuir': 'shoes01'}
 for sx in 'MF':
     for k, n in OUTFIT[sx].items(): add(proxy('clothes', n, f'{sx}_{k}', push=.02))
+# le costume de base porte ses propres chaussures : on les retire
+_p = PARTS['M_costume']; _f = _p.W[:, [BI[x + q] for q in 'LR' for x in ('foot', 'toe')]].sum(1) > .5; _p.idx = _p.idx[~(_f[_p.idx].any(1) & (_p.posf(BODY['M1'])[_p.src][:, 1][_p.idx].max(1) < -6.9))]
 for k, n in SHOES.items(): add(proxy('clothes', n, f'S_{k}', push=.015))
 add(proxy('eyes', 'Low-Poly', 'yeux'))
 # regard : poids des yeux entièrement sur leur os
@@ -225,6 +227,15 @@ P.W[:] = 0; P.W[px > 0, BI['eyeL']] = 1; P.W[px <= 0, BI['eyeR']] = 1
 add(proxy('eyebrows', 'eyebrow001', 'sourcils', emo=True))
 add(proxy('eyelashes', 'Eyelashes01', 'cils', emo=True))
 add(proxy('teeth', 'Teeth_Base', 'dents', emo=True))
+
+# robes, gilets, manteaux et sandales : coupés et drapés ici
+def obj_from(P, F, name='o'):
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in P], [], [tuple(int(i) for i in f) for f in F]); me.update()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/tenues.py').read(), 'tenues.py', 'exec'))
+ROBES = [n[2:] for n in PARTS if n.startswith('F_robe')]
+for n in ROBES: PARTS['F_' + n].delv = body_hidden('F_' + n); OUTFIT['F'][n] = n
+SHOES['sandales'] = ''
 
 # corps : on ne garde que les faces visibles sous au moins une tenue (aucune nudité exportée)
 bf = FA[FA[:, 5] == 0]
@@ -394,8 +405,33 @@ used = np.unique(body.idx[anyv]); remap = -np.ones(len(body.src), int); remap[us
 bpos = body.pos
 body.keep = used
 
+# ---------------------------------------------------------------- visages : huit variantes (0 = visage de base)
+def Fv(**k):
+    D = np.zeros((NV, 3))
+    for n, w in k.items():
+        g, t = n.split('_', 1); t = t.replace('_', '-')
+        D += w * (T(f'cheek/l-cheek-{t}') + T(f'cheek/r-cheek-{t}') if g == 'cheek' else T(f'{g}/{g}-{t}'))
+    return D
+VISAGES = [
+    Fv(nose_scale_horiz_decr=.7, nose_point_width_less=.6, cheek_bones_out=.6, chin_width_min=.5, mouth_scale_horiz_decr=.3),
+    Fv(nose_scale_horiz_incr=.6, nose_volume_potato=.4, cheek_volume_inflate=.7, chin_width_max=.6, mouth_lowerlip_volume_inflate=.5),
+    Fv(nose_hump_morehump=.7, nose_scale_vert_incr=.5, chin_height_max=.6, cheek_volume_deflate=.7, forehead_scale_vert_more=.4),
+    Fv(nose_scale_vert_decr=.6, nose_point_up=.5, mouth_scale_horiz_incr=.5, mouth_upperlip_volume_inflate=.5, chin_triangle=.6, cheek_bones_in=.3),
+    Fv(chin_prominent_more=.6, chin_width_max=.8, forehead_temple_out=.5, nose_flaring_incr=.5, mouth_upperlip_volume_deflate=.4, eyebrows_trans_vert_less=.4),
+    Fv(chin_height_min=.6, cheek_inner_inflate=.6, nose_width3_max=.5, nose_scale_depth_decr=.4, mouth_scale_horiz_decr=.4, mouth_lowerlip_volume_inflate=.6, eyebrows_trans_vert_more=.4),
+    Fv(nose_greek_moregreek=.6, nose_scale_horiz_decr=.4, mouth_laugh_lines_in=.6, chin_cleft_in=.5, cheek_volume_deflate=.5, forehead_nubian_more=.4, eyebrows_angle_down=.5),
+]
+# ---------------------------------------------------------------- ce que chaque gilet ou manteau cache dessous
+COUV = {}
+for sx in 'MF':
+    ref = sx + '1'; items = [('corps', BODY[ref], BODYTRI, None)] + [(f'{sx}_{k}', PARTS[f'{sx}_{k}'].raw[0][ref] if hasattr(PARTS[f'{sx}_{k}'], 'raw') else PARTS[f'{sx}_{k}'].posf(BODY[ref]), PARTS[f'{sx}_{k}'].raw[1] if hasattr(PARTS[f'{sx}_{k}'], 'raw') else PARTS[f'{sx}_{k}'].tris0, 1) for k in OUTFIT[sx]]
+    for q, o in enumerate(OVERS):
+        t = cover(f'{sx}_x_{o}', sx)
+        for n, P_, F_, _ in items:
+            u = np.unique(F_); r = np.zeros(len(P_), bool); r[u] = t(P_[u], vnormals(P_, F_)[u]); COUV.setdefault((n, sx), np.zeros(len(P_), np.uint8)); COUV[(n, sx)] |= (r << q).astype(np.uint8)
+
 # ---------------------------------------------------------------- écriture
-blob = bytearray(); H = {'bones': BONES, 'parents': [BI[PAR[b]] if PAR[b] else -1 for b in BONES], 'emotions': EN, 'bodies': {}, 'parts': {}, 'masks': {}}
+blob = bytearray(); H = {'bones': BONES, 'parents': [BI[PAR[b]] if PAR[b] else -1 for b in BONES], 'emotions': EN, 'bodies': {}, 'parts': {}, 'masks': {}, 'visages': 7, 'dessus': OVERS}
 def put(a):
     while len(blob) % 4: blob.append(0)
     o = len(blob); blob.extend(a.tobytes()); return [o, int(a.size), str(a.dtype)]
@@ -421,13 +457,24 @@ for name, p in [('corps', body)] + list(PARTS.items()):
     for b in bs:
         P, N = p.pos(b); P = (P[sel] - [0, GY[b], 0]) * .1; N = N[sel]
         e['pos'][b] = put(np.round(P * 10000).astype(np.int16)); e['nrm'][b] = put(np.round(N * 127).astype(np.int8))
+    for sx in 'MF':
+        if (name, sx) in COUV: e['cv' + ('' if p is not body else sx)] = put(COUV[(name, sx)][p.src][sel])
+    if name in ('corps', 'sourcils', 'cils'):
+        b0 = 'M1'; f = (lambda V: V[p.src][sel]) if p is body else (lambda V: p.posf(V)[p.src]); base_ = f(BODY[b0]); D = np.stack([f(BODY[b0] + d) - base_ for d in VISAGES]) * .1
+        nr0 = p.pos(b0)[1][sel]; BODY['_'] = None; NR = []
+        for d in VISAGES: BODY['_'] = BODY[b0] + d; NR.append(p.pos('_')[1][sel] - nr0)
+        del BODY['_']; NR = np.stack(NR); hv = np.where(np.abs(D).max((0, 2)) > 4e-5)[0]
+        e['fv'] = put(hv.astype(np.uint16)); e['fd'] = put(np.round(D[:, hv] * 100000).clip(-32767, 32767).astype(np.int16)); e['fn'] = put(np.round(NR[:, hv] * 127).clip(-127, 127).astype(np.int8)); print('visages', name, len(hv))
     if p is not body: e['idx'] = put(p.idx.astype(np.uint16))
     if p.emo is not None:
         D = np.stack([d[p.src][sel] if p is body else d[p.src] for d in p.emo], 0) * .1
         hv = np.where(np.abs(D).max((0, 2)) > 2e-5)[0]
         e['ev'] = put(hv.astype(np.uint16)); e['ed'] = put(np.round(D[:, hv] * 100000).clip(-32767, 32767).astype(np.int16))
     H['parts'][name] = e; print(name, e['n'], len(p.idx))
-for k, m in masks.items(): H['masks'][k] = put(remap[body.idx[m]].astype(np.uint16)); print(k, m.sum())
+# masques du corps : une liste de triangles commune, un bit par triangle et par tenue
+H['parts']['corps']['tri'] = put(remap[body.idx[anyv]].astype(np.uint16))
+for k, m in masks.items():
+    if not (k[0] == 'M' and k.endswith('sandales')): H['masks'][k] = put(np.packbits(m[anyv], bitorder='little'))
 open(OUT + '/humains.bin', 'wb').write(bytes(blob)); json.dump(H, open(OUT + '/humains.json', 'w'), separators=(',', ':'))
 print('octets', len(blob))
 # corps de base pour la statue (build_ville.py)

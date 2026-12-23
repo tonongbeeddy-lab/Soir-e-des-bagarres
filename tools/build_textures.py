@@ -44,8 +44,9 @@ def zones(n, a):
     if n == 'F_tee': z[(y > 218) & (x < 385)] = 2
     if n == 'F_tailleur': z[(y < 283) & (x < 396)] = 2
     if n == 'F_short': z[(y > 204) & (x < 372)] = 2
+    if n == 'M_pull': z[(y > 208) & (x < 378)] = 2
     return z
-SRC = {'M_tee': 'male_casualsuit04', 'M_chemise': 'male_casualsuit01', 'M_raye': 'male_casualsuit03', 'M_salopette': 'male_worksuit01',
+SRC = {'M_pull': 'male_casualsuit02', 'M_tee': 'male_casualsuit04', 'M_chemise': 'male_casualsuit01', 'M_raye': 'male_casualsuit03', 'M_salopette': 'male_worksuit01',
        'M_veste': 'male_casualsuit05', 'F_tee': 'female_casualsuit01', 'F_tailleur': 'female_elegantsuit01', 'F_short': 'female_casualsuit02'}
 for n, f in SRC.items():
     a = load(f'proxies/clothes/{f}/textures/{f}_diffuse.png'); L = lum(a); z = zones(n, a)
@@ -66,6 +67,13 @@ for n, f in SRC.items():
     Image.fromarray((np.stack([sh * .75, z / 3, sh * 0], -1).clip(0, 1) * 255).astype(np.uint8)).save(f'{OUT}/{n}.png', optimize=True)
     import os; os.remove(f'{OUT}/{n}.webp')
     save(nm, n + '_n', 86)
+
+# --- costume : veste, pantalon, chemise ; la cravate prend la couleur du pantalon
+a = load('proxies/clothes/male_elegantsuit01/textures/male_elegantsuit01_diffuse.png'); L = lum(a); y, x = np.mgrid[0:512, 0:512]
+bl = gf((a[..., 2] - a[..., 0]).clip(0), 1); z = np.ones((512, 512), int); z[(y > 243) & (x < 376)] = 2; ch = L > .42; z[ch] = 3; cv = (x > 185) & (x < 232) & (y > 38) & (y < 96) & (gf(bl, 2) > .035); z[cv] = 2
+ref = np.where(z == 3, .95, .165); sh = np.clip(L / ref, .35, 1.2); sh[cv] = .75 + (L[cv] > .6) * .45; sh *= 1 + rng.normal(size=L.shape) * .03
+Image.fromarray((np.stack([sh * .75, z / 3, sh * 0], -1).clip(0, 1) * 255).astype(np.uint8)).save(f'{OUT}/M_costume.png', optimize=True)
+h = gf(np.clip(L / ref, 0, 1.3), .8); gy, gx = np.gradient(h); nm = np.stack([-gx * 1.6, gy * 1.6, np.ones_like(h)], -1); nm /= np.linalg.norm(nm, axis=-1, keepdims=True); save(nm * .5 + .5, 'M_costume_n', 84)
 
 # --- chaussures sans marque : volumes seulement
 for n, f in (('S_baskets', 'shoes06'), ('S_cuir', 'shoes01')):
