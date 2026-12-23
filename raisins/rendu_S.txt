@@ -1,0 +1,11 @@
+00:03.028  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:25.839  render           | Saved: '/home/user/Soir-e-des-bagarres/raisins/rendu/jeu/cocos/.04195.png'
+JEU cocos 4195 22.0 s (prépa 3 s)
+00:44.964  render           | Saved: '/home/user/Soir-e-des-bagarres/raisins/rendu/jeu/cocos/.04197.png'
+JEU cocos 4197 19.1 s 
+01:02.885  render           | Saved: '/home/user/Soir-e-des-bagarres/raisins/rendu/jeu/cocos/.04199.png'
+JEU cocos 4199 17.9 s 
+01:20.742  render           | Saved: '/home/user/Soir-e-des-bagarres/raisins/rendu/jeu/cocos/.04201.png'
+JEU cocos 4201 17.9 s 
+01:40.248  render           | Saved: '/home/user/Soir-e-des-bagarres/raisins/rendu/jeu/cocos/.04203.png'
+JEU cocos 4203 19.5 s 

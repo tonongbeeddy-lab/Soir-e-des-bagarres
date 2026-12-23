@@ -257,7 +257,7 @@ def raisin_mat():
     m = materiau('raisin', (.055, .008, .055), (.14, .025, .13), 40, .28, 0, spec=.6); b = m.node_tree.nodes['Principled BSDF']; b.inputs['Subsurface Weight'].default_value = .2; b.inputs['Subsurface Radius'].default_value = (.01, .003, .008); b.inputs['Coat Weight'].default_value = .4; return m
 def vigne(x=0, y=0):
     """gros arbre enlacé par une vigne chargée de grappes"""
-    poser(me_tronc(2), (x, y, 0), (0, 0, .4), 1.3); g = R(77); r = .62; pts = [[x + (r + .05) * math.cos(a) , y + (r + .05) * math.sin(a), .25 + .30 * a] for a in np.linspace(0, 13, 90)]; pts = [[p[0], p[1], p[2]] for p in pts]; V, F = tube(pts, .022, 8, .3, 3); poser(maille('cep', V, F, ecorce())); V, F = [], []
+    poser(me_tronc(2), (x, y, -.22), (0, 0, .4), 1.3); g = R(77); r = .62; pts = [[x + (r + .05) * math.cos(a) , y + (r + .05) * math.sin(a), .25 + .30 * a] for a in np.linspace(0, 13, 90)]; pts = [[p[0], p[1], p[2]] for p in pts]; V, F = tube(pts, .022, 8, .3, 3); poser(maille('cep', V, F, ecorce())); V, F = [], []
     for k in range(150): p = np.array(pts[int(g.integers(4, 88))]); o = np.array([p[0] - x, p[1] - y, 0]); o /= np.linalg.norm(o); p = p + o * .03; feuille(V, F, p, o + g.normal(0, .5, 3), o + [0, 0, .8], g.uniform(.14, .24), g.uniform(.13, .20), .9, 5, .15, .45)
     poser(maille('feuilles_vigne', V, F, feuillage(1)))
     for k in range(26):

@@ -60,6 +60,8 @@ for p in P:
     dos = os.path.join(R_, 'essai' if ESS else 'jeu', p.nom); os.makedirs(dos, exist_ok=True); i0, i1 = round(p.a * FPS), round(p.b * FPS); L = [i0 + int((i1 - i0) * float(ESS))] if ESS and ESS != '1' else [(i0 + i1) // 2] if ESS else list(range(i0, i1, p.pas)) if p.pas < 50 else [i0]
     if not ESS and p.pas < 50 and L[-1] != i1 - 1: L.append(i1 - 1)
     d0, d1 = int(os.environ.get('PART', '0/1').split('/')[0]), int(os.environ.get('PART', '0/1').split('/')[1]); L = [i for k, i in enumerate(L) if k % d1 == d0]; L = [i for i in L if ESS or not os.path.exists(f'{dos}/{i:05d}.png')]
+    if os.environ.get('MANQUE'):     # images intermédiaires réelles pour les gestes rapides (rapide.py)
+        import json; L = [i for v, i in json.load(open('rendu/rapide.json')).get(p.nom, []) if v > 5 and not os.path.exists(f'{dos}/{i:05d}.png')][d0::d1]
     if not L: continue
     t0 = time.time(); s = scene(p, True); e_ = ECH * {'cabine': 1.4, 'indemnes': 1.25, 'reaction': 1.2, 'conduits': 1.2, 'marche': 1.1}.get(p.nom, 1.); reglages(s, round(1080 * e_ / 2) * 2, round(1920 * e_ / 2) * 2, SPP); s.render.film_transparent = True; r = s.render; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 40
     for o in D.coll().objects: o.visible_camera = False

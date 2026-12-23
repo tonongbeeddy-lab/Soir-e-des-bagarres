@@ -1,5 +1,6 @@
 # Découpage : un plan = décor, caméra fixe (le travelling est ajouté au montage), acteurs et mise en scène en fonction du temps.
-from acteur import *; from levres import bouche
+from acteur import *
+from math import asin, atan2; from levres import bouche
 P = []
 class Plan:
     def __init__(s, nom, a, b, decor, cam, cible, foc, distrib, jeu, **k):
@@ -124,7 +125,9 @@ def j_baisse(A, G, t): u = t - 133.6; s = A['sen']; k = pr(u, .4, 1.1) * (1 - pr
 def j_repond(A, G, t):
     u = t - 136.5; s = A['sen']; h = .02 * sin(t * 16) * pr(u, 1.2, 1.8); p = debout(s, t, (-.05 + h, .06 * sin(u * 2.3), .06 * sin(u * 1.7)), ph=.1); q = pr(u, .3, .7); [bras(p, c, mele((.2, 0, -1), (.30, -.45, -.85), q), mele((.09, -.16, -1), (.42 + .08 * sin(u * 5), -.95, .38 + .08 * sin(u * 6.3)), q), .15) for c in 'lr']; s.pose(p, (0, 0, 0), .03, parle(t, .1, leve=.7, inquiet=.4, sourire=.35 + .4 * pr(u, 1.2, 1.8)), (0, 0))
 def j_cocos(A, G, t):
-    u = t - 139.5; f = A['fra']; v = .72; x = 1.35 - v * u; c, R_ = G['charrette']; c.location = (x - 1.45, 0, 0); c.rotation_euler = (0, .015 * sin(u * 5), 0); [setattr(w, 'rotation_euler', (0, -v * u / .37, 0)) for w in R_]; p = marche(f, u * 2 * pi * .55, 0, (-.05, .05 * sin(u * 4), .62), .34, .13); [bras(p, k, (.10, -.55, -.85), (.0, -1, -.28), 1.3) for k in 'lr']; f.pose(p, (x + .62, 0, 0), -pi / 2, M(t, .1, inquiet=1, sourire=.75, dents=.45, ouvre=.12, leve=.5), (.3, 0))
+    u = t - 139.5; f = A['fra']; v = .72; x = 1.35 - v * u; c, R_ = G['charrette']; [setattr(w, 'rotation_euler', (0, -v * u / .37, 0)) for w in R_]; p = marche(f, u * 2 * pi * .55, 0, (-.05, .05 * sin(u * 4), .62), .34, .13); [bras(p, k, (.10, -.55, -.85), (.0, -1, -.28), 1.3) for k in 'lr']; f.pose(p, (x + .62, 0, 0), -pi / 2, M(t, .1, inquiet=1, sourire=.75, dents=.45, ouvre=.12, leve=.5), (.3, 0))
+    m = (f.main('r') + f.main('l')) / 2; hz = min(1.12, m.z - .02); r0 = (1.56 ** 2 + .745 ** 2) ** .5; th = asin(hz / r0) - atan2(.745, 1.56); c.location = (m.x - r0 * cos(th + atan2(.745, 1.56)), 0, 0); c.rotation_euler = (0, -th, 0)      # les mains tiennent le brancard
+    if abs(u - 1.5) < .02: print('BRANCARD', tuple(round(q, 2) for q in m), round(th, 3), flush=True)
     for i, (n, xx, cc) in enumerate((('g1', -1.25, .10), ('g3', 1.0, -.1))): g = A[n]; p = debout(g, t, (.05, .06 * i, (.4 - .3 * u * .4) * (1 if i else -1) * .5), ph=.3 * i, ec=.1); bras(p, 'r', (.35, -.2, -.95), (.1, -1, .3), 1.2); g.pose(p, (xx, 1.75, 0), cc, M(t, .4 * i, leve=1, grands=.8, ouvre=.25)); tenir(G['lances'][i], g.main('r') + Vector((0, 0, .1)), (0, -.03, 1))
 def rien(A, G, t): pass
 T3 = ('ame', 'fra', 'sen')
@@ -150,7 +153,7 @@ plan('fourche', 48.5, 54.05, 'fourche', (0, -4.6, 2.55), (0, 1.4, .85), 32, ('se
 plan('cherche', 54.05, 56.1, 'sentier', (.12, -2.2, 1.62), (.0, 0, 1.52), 46, ('sen',), j_cherche, net='sen', fond='cherche')
 plan('decouvre', 56.1, 58.0, 'vigne', (-.35, -1.75, 1.55), (.22, .8, 1.42), 34, ('sen',), j_decouvre, net=1.0, zoom=(1.0, 1.14))
 plan('panier', 58.0, 61.3, 'sentier', (.75, -2.35, .85), (.0, -.15, .60), 36, ('sen',), j_panier, sol=True, props='panier', net='sen', fond='panier')
-plan('cueille', 61.3, 63.55, 'vigne', (.35, -2.0, 1.42), (.20, .6, 1.36), 36, ('sen',), j_cueille, props='panier', net='sen')
+plan('cueille', 61.3, 63.55, 'vigne', (.35, -2.0, 1.42), (.20, .6, 1.36), 36, ('sen',), j_cueille, props='panier', net='sen', pas=1)
 plan('retour', 63.55, 65.1, 'sentier', (.1, -2.45, 1.35), (0, 0, 1.28), 42, ('sen',), j_retour, props='panier', net='sen', fond='retour')
 plan('devant', 65.1, 66.9, 'village', (.28, .1, 1.88), (.0, 4.4, 1.40), 32, ('chef', 'sen'), j_devant, props='baton panier', net='chef')
 plan('sourire', 66.9, 68.1, 'village', (.25, 3.0, 1.58), (0, 4.6, 1.64), 62, ('chef',), j_sourire, props='baton', net='chef')
@@ -178,4 +181,4 @@ plan('celeste', 125.0, 129.2, 'cieux', (-.75, -3.7, 1.0), (.30, 6, 3.25), 26, ('
 plan('question', 129.2, 133.6, 'cieux', (.10, -1.55, 1.92), (.0, 0, 1.56), 44, ('sen',), j_question, net='sen', expo=.3, zoom=(1.0, 1.14))
 plan('baisse', 133.6, 136.5, 'cieux', (.0, -2.1, 1.55), (.0, 0, 1.42), 44, ('sen',), j_baisse, net='sen', expo=.3)
 plan('repond', 136.5, 139.45, 'cieux', (-.12, -1.75, 1.58), (.0, 0, 1.50), 44, ('sen',), j_repond, net='sen', expo=.3, zoom=(1.0, 1.08))
-plan('cocos', 139.45, 143.25, 'village', (-.15, -5.0, 1.45), (.05, .4, 1.02), 40, ('fra', 'g1', 'g3'), j_cocos, sol=True, props='charrette lances', net='fra', zoom=(1.0, 1.05))
+plan('cocos', 139.45, 143.25, 'village', (-.15, -5.0, 1.45), (.05, .4, 1.02), 40, ('fra', 'g1', 'g3'), j_cocos, sol=True, props='charrette lances', net='fra', zoom=(1.0, 1.05), pas=1)
