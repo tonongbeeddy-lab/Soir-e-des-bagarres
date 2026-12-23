@@ -54,7 +54,7 @@ body:not(.touch) #action{bottom:9%}
 #panneau.on~#x,.cote~#tact{display:none}
 
 /* dialogue : bandes de cinéma */
-#cine{position:fixed;inset:auto 0 0 0;padding:16px 24px calc(20px + var(--b));background:#0c0705;text-align:center;display:none;min-height:16vh;z-index:12;cursor:pointer}body.cine #cine{display:block}body.cine::before{content:"";position:fixed;inset:0 0 auto 0;height:9vh;background:#0c0705;z-index:12}
+#cine{position:fixed;inset:auto 0 0 0;padding:16px 24px calc(20px + var(--b));background:rgba(12,7,5,.98);text-align:center;display:none;min-height:16vh;z-index:12;cursor:pointer}body.cine #cine{display:block}body.cine::before{content:"";position:fixed;inset:0 0 auto 0;height:9vh;background:#0c0705;z-index:12}
 #qui{font-weight:700;color:var(--mangue);font-size:19px}#dit{font-size:clamp(20px,2.9vmin,28px);max-width:34em;margin:2px auto 0;line-height:1.2}
 
 #toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(72px + var(--h));transform:translateY(-14px);background:var(--encre);border-radius:10px;padding:11px 20px 12px;font-weight:700;font-size:19px;opacity:0;transition:.22s;pointer-events:none;z-index:25;max-width:min(760px,60vw);text-align:center}body.cine #toast{display:none}#toast.on{opacity:1;transform:none}
@@ -90,3 +90,20 @@ body.nage.joue.touch #tact .pied,body.saute.joue.touch #tact .pied,body.fusee.jo
 
 .train #tact .pied,.train #tact #b-main{display:none!important}
 .espace #cadre,.espace #etatj p,.espace #lieu{display:none}
+
+/* modes de jeu */
+#modes{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(960px,100%);margin-bottom:14px}.accueil #modes{display:grid}
+#modes button{text-align:left;padding:15px 16px 16px;border-radius:10px;background:rgba(253,241,217,.13);display:flex;flex-direction:column;gap:5px}#modes button:first-child{background:var(--piment)}#modes button:hover{background:rgba(253,241,217,.24)}#modes button:first-child:hover{background:#f2553f}#modes b{font-weight:800;font-size:27px}#modes span{font-weight:500;font-size:16px;line-height:1.15;opacity:.86}
+body:not(.deja) #titre nav{display:none}.deja #titre nav button{padding:12px 20px 13px;font-size:19px}#titre #continuer{background:var(--mangue);color:var(--encre)}
+/* réponses et urgence */
+#choix{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:12px}#choix:empty{display:none}#choix button{background:rgba(253,241,217,.14);padding:13px 18px 14px;border-radius:9px;font-size:19px}#choix button:hover{background:var(--mangue);color:var(--encre)}#choix .partir{background:none;box-shadow:inset 0 0 0 2px rgba(253,241,217,.35)}#choix kbd{font:inherit;opacity:.55;margin-right:9px}.touch #choix kbd{display:none}
+#urgence{position:fixed;inset:0;z-index:23;display:none;place-content:center;justify-items:center;gap:10px;background:radial-gradient(circle,rgba(120,14,8,.05),rgba(90,8,4,.62))}#urgence.on{display:grid}#urgence button{min-width:min(330px,80vw);background:var(--encre);padding:17px 22px 18px;border-radius:10px;font-size:22px}#urgence button[data-u=otage]{background:var(--mangue);color:var(--encre)}#urgence i{display:block;width:min(330px,80vw);height:9px;border-radius:5px;background:var(--piment);transform-origin:left;animation:urge 3.6s linear forwards}@keyframes urge{to{transform:scaleX(0)}}
+#jauge{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:20px}#jauge.on{display:flex}#jauge b{display:block;width:230px;height:12px;border-radius:6px;overflow:hidden;background:rgba(27,17,11,.75)}#jauge b::after{content:"";display:block;height:100%;background:var(--mangue);transform:scaleX(var(--n,0));transform-origin:left}
+/* recherche sur la carte, gym, jeux */
+.cherche{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.cherche button{display:flex;align-items:center;gap:7px;background:rgba(253,241,217,.12);padding:9px 12px 10px 9px;border-radius:8px}.cherche i{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;color:#fff;box-shadow:0 0 0 1.5px #1c130c}.cherche [data-f=course] i{color:#1c130c}.cherche .sel{background:var(--mangue);color:var(--encre)}#trouve{min-height:2.6em}
+.niv{position:relative;padding-top:13px}.niv i{position:absolute;left:0;right:0;top:0;height:7px;border-radius:4px;background:rgba(253,241,217,.14);overflow:hidden}.niv i::after{content:"";display:block;height:100%;background:var(--feuille);transform:scaleX(var(--n));transform-origin:left}
+.arcade{display:flex;flex-direction:column;align-items:center;gap:8px}#arc{width:min(100%,calc((100vh - 150px)*1.6));aspect-ratio:1.6;border-radius:12px;touch-action:none;cursor:pointer}
+.sub #tact #b-haut,.sub #tact #b-bas{display:grid!important}.sub #tact #b-main,.sub #tact #b-klax{display:none!important}.sub #b-bas{right:calc(118px + var(--d));bottom:calc(108px + var(--b))}
+@media (orientation:portrait),(max-width:700px){#modes{grid-template-columns:1fr 1fr}#urgence button{font-size:20px}}
+@media (max-height:430px) and (orientation:landscape){#modes button{padding:10px 13px 11px}#modes b{font-size:23px}#modes span{font-size:14px}.accueil #titre h1{font-size:58px;margin-bottom:12px}#titre{padding-bottom:calc(16px + var(--b))}#jauge{bottom:32%}#choix{margin-top:8px}#choix button{padding:10px 14px 11px;font-size:17px}}
+.eva #tact #b-haut,.eva #tact #b-bas,body.marche.joue.touch #tact #b-saut,body.marche.joue.touch #tact #b-cours{display:grid!important}.eva #carte,.marche #carte{display:none}

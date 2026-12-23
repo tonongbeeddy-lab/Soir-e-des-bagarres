@@ -12,6 +12,8 @@ export function installe(ctx) {
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; cible = new T.Mesh(new T.CircleGeometry(12, 48).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); cible.position.set(STADE[0], W.floorY(STADE[0], STADE[1]) + .06, STADE[1]); cible.receiveShadow = true; cible.visible = false; X.scene.add(cible);
 }
 const os = (k, n, o) => { const h = p.h, m = sac[k] ||= new T.Mesh(GEO[k], X.mat); m.matrixAutoUpdate = false; m.castShadow = true; m.matrix.copy(h.rig.inv[h.idx[n]]).multiply(M.makeTranslation(o.x, o.y, o.z)); h.rig.bones[n].add(m); m.visible = true; }, J = n => new T.Vector3().setFromMatrixPosition(p.h.rig.inv[p.h.idx[n]].clone().invert());
+/** Casque et sac dorsal d'astronaute. */
+export function combi(on) { if (on) { const e = J('eyeL').add(J('eyeR')).multiplyScalar(.5); p.h.kit?.forEach(m => m.visible = false); os('d_sacdos', 'chest', J('chest')); os('d_casque', 'head', e); } else for (const k of ['d_sacdos', 'd_casque']) if (sac[k]) { sac[k].visible = false; sac[k].removeFromParent(); } }
 /** Met le joueur en chute libre. espace : saut depuis l'orbite, en combinaison. */
 export function sauter(x, y, z, o = {}) {
   const h = p.h; p.veh = null; p.act = null; p.espace = 0; p.inside = null; h.sitY = null; h.root.visible = true; for (const n of ['volant', 'moto', 'pagaie', 'passager', 'saut', 'nage', 'palme', 'flotte']) h.play(n, false, 20); Object.assign(p, { x, y, z, vx: o.vx || 0, vz: o.vz || 0, vy: o.vy || -3, ground: false, swim: false, under: false, tang: 0, roll: 0, aimT: 0 }); if (o.yaw != null) p.yaw = o.yaw;

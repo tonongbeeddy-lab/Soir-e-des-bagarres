@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Gangster in Benin</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="description" content="Jeu en monde ouvert à Cotonou : zémidjans, marché Tokpa, plage de l’avion, TGV, savane, match au Stade de l’Amitié et voyage dans le système solaire.">
+<meta name="description" content="Jeu en monde ouvert à Cotonou : histoire, missions, balade et courses, banques, marché Dantokpa, sous-marin, TGV, stade, et voyage jusqu’aux planètes et au trou noir.">
 <meta name="claude:search" content="Jeu d’action 3D en monde ouvert situé à Cotonou, au Bénin. On crée son personnage, on marche, on conduit voitures de luxe, zémidjans, jet-skis, char, hélicoptère et jets, on plonge sur un récif, on saute en parachute, on part dans l’espace, on suit six missions et on visite la place de l’Amazone, l’Étoile Rouge, le marché Tokpa et la plage de l’avion. Rendu réaliste, clavier et souris ou commandes tactiles. Genre : jeu de gangsters à monde ouvert.">
 <meta name="theme-color" content="#1b110b">
 <link rel="stylesheet" href="css/jeu.css">
@@ -19,6 +19,7 @@
 <main id="titre">
   <h1>Gangster<br>in Benin</h1>
   <div id="attente"><div id="barre"><i></i></div><p id="etat">Chargement de Cotonou</p></div>
+  <div id="modes"><button data-mode="histoire"><b>Histoire</b><span>Afi, Naya, le Baron : sept chapitres</span></button><button data-mode="missions"><b>Missions</b><span>Six coups pour reprendre le port</span></button><button data-mode="balade"><b>Balade</b><span>La ville, la mer et l’espace, sans contrainte</span></button><button data-mode="course"><b>Course</b><span>Trois circuits, six pilotes</span></button></div>
   <nav><button id="continuer" hidden>Continuer</button><button id="nouveau">Nouvelle partie</button></nav>
 </main>
 
@@ -29,7 +30,7 @@
   <div id="alerte" data-n="0"><i></i><i></i><i></i><i></i></div>
   <div id="reticule"><i></i><i></i><i></i><i></i></div>
   <div id="o2"><span>Air</span><b><i></i></b></div>
-  <div id="lun"></div><p id="compte"></p>
+  <div id="jauge"><span></span><b></b></div><div id="lun"></div><p id="compte"></p>
   <p id="vit"></p><p id="lieu"></p><button id="action"></button>
   <button id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg></button>
 </div>
@@ -45,7 +46,8 @@
   <button id="b-veh"><span>Monter</span></button>
 </div>
 
-<div id="cine"><p id="qui"></p><p id="dit"></p></div>
+<div id="cine"><p id="qui"></p><p id="dit"></p><div id="choix"></div></div>
+<div id="urgence"></div>
 <div id="toast" role="status"></div>
 <div id="mcard"><p id="mnum"></p><h2 id="mtitre"></h2></div>
 <div id="grand"><h2 id="titre2"></h2><p id="sstitre2"></p></div>

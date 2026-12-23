@@ -24,12 +24,31 @@ Sers le dossier avec un serveur web simple, puis ouvre `index.html` :
 | Avion | Z gaz, S frein, Espace nez en haut, Maj nez en bas | Gaz, manette |
 | Sauter en parachute, ouvrir la voile | F en vol, puis E | Bouton jaune, puis bouton vert |
 
+## Modes
+
+- Histoire : sept chapitres, avec dialogues à choix.
+- Missions : les six missions du port.
+- Balade : aucune contrainte.
+- Course : trois circuits contre cinq pilotes.
+
+Le mode se change à l'accueil ou dans Pause.
+
+## Voix
+
+Les 123 phrases sont dans `voix/TEXTES.md`. Une voix se dépose dans `voix/` sous son numéro (`h01.mp3`), puis se déclare dans `voix/liste.json` : `{ "h01": ["h01.mp3", 3.2] }` (fichier, durée en secondes). Sans fichier, le jeu affiche le texte seul.
+
 ## Lieux et activités
+
+- Banques (F sur la carte) : braquage des caisses et du coffre.
+- Base militaire (P) : prison. On paie, on se bat pour gagner l'argent, ou Afi vient en mode histoire.
+- Gym (S), salles de jeux (L), marché Dantokpa (K), départ des courses (C).
+- Sous-marin à la base nautique : Espace et C pour monter et descendre.
+- Espace : F ouvre Destinations. Sortie en combinaison, huit astres où se poser, galaxies, nébuleuses, trou noir.
 
 - Base nautique (N sur la carte) : jet-ski, tenue de plongée, sortie au récif.
 - Aéroport de Cotonou (J) : hélicoptère, jets, saut en parachute. Une cible attend au centre du Stade de l'Amitié.
 - Prestige Motors (V) : voitures de luxe.
-- Camp militaire : char d'assaut, à voler.
+- Base militaire : char d'assaut, à voler.
 - Space B (B) : fusée, vol spatial, retour en fusée ou en parachute.
 
 - TGV (G) : deux gares au nord. Le train roule seul, ou tu le conduis avec Gaz et Frein (Z et S).
@@ -57,6 +76,9 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/club.js` : bars, danse, musique du club
 - `js/faune.js` : animaux
 - `js/ciel.js` : montagnes, nuages, vue d'altitude
+- `js/histoire.js`, `js/choix.js`, `js/voix.js` : chapitres, dialogues à choix, voix
+- `js/prison.js`, `js/banque.js`, `js/loisirs.js`, `js/course.js` : prison, braquages, gym et jeux, courses
+- `js/cosmos.js` : trou noir, galaxies, combinaison, sol des planètes
 - `js/espace.js` : Terre, système solaire, satellite
 - `js/mer.js` : récif, poissons, équipement de plongée
 - `js/arsenal.js` : réglages des armes
