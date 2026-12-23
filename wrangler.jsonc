@@ -1,0 +1,8 @@
+// Mise en ligne sur Cloudflare depuis GitHub : prépare le dossier « enligne » puis l'envoie.
+{
+  "name": "gangster-in-benin",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "build": { "command": "node tools/site.mjs enligne" },
+  "assets": { "directory": "./enligne" }
+}

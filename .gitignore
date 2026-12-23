@@ -2,3 +2,6 @@ tools/.statue.npz
 tools/__pycache__
 assets/*.bin
 tools/.tenues/
+enligne/
+.wrangler/
+node_modules/
