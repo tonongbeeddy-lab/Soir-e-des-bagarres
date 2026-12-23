@@ -235,6 +235,8 @@ def obj_from(P, F, name='o'):
 exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/tenues.py').read(), 'tenues.py', 'exec'))
 ROBES = [n[2:] for n in PARTS if n.startswith('F_robe')]
 for n in ROBES: PARTS['F_' + n].delv = body_hidden('F_' + n); OUTFIT['F'][n] = n
+for sx in 'MF':
+    PARTS[sx + '_plongee'].delv = limite_plongee(BODY[sx + '1'], WB, sx + '1') > .30; OUTFIT[sx]['plongee'] = 'plongee'
 SHOES['sandales'] = ''
 
 # corps : on ne garde que les faces visibles sous au moins une tenue (aucune nudité exportée)

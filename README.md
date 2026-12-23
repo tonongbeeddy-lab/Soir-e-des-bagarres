@@ -18,6 +18,19 @@ Sers le dossier avec un serveur web simple, puis ouvre `index.html` :
 | Agir, parler, entrer | E | Bouton vert |
 | Monter, descendre | F | Bouton jaune |
 | Viser, tirer ou frapper | Clic droit, clic gauche | Boutons |
+| Changer d'arme | 1 à 7 par famille, G pour tout voir | Bouton Arme |
+| Plonger, remonter | C, Espace | Boutons |
+| Hélicoptère | Espace monter, Maj descendre, ZQSD | Monter, Descendre, manette |
+| Avion | Z gaz, S frein, Espace nez en haut, Maj nez en bas | Gaz, manette |
+| Sauter en parachute, ouvrir la voile | F en vol, puis E | Bouton jaune, puis bouton vert |
+
+## Lieux et activités
+
+- Base nautique (N sur la carte) : jet-ski, tenue de plongée, sortie au récif.
+- Aéroport de Cotonou (J) : hélicoptère, jets, saut en parachute. Une cible attend au centre du Stade de l'Amitié.
+- Prestige Motors (V) : voitures de luxe.
+- Camp militaire : char d'assaut, à voler.
+- Space B (B) : fusée, vol spatial, retour en fusée ou en parachute.
 
 ## Ajouter ta musique
 
@@ -29,11 +42,19 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/monde.js` : ville, ciel, lumière, eau
 - `js/ia.js` : circulation, passants, police
 - `js/humains.js` : corps, mouvements, expressions du visage
+- `js/lieux.js` : aéroport, stade, pas de tir, camp, showroom, base nautique, fond marin
+- `js/engins.js` : pilotage de l'hélicoptère, des avions et du char
+- `js/action.js` : explosions, projectiles, argent des dégâts, police volante, fusée
+- `js/saut.js` : chute libre et parachute
+- `js/mer.js` : récif, poissons, équipement de plongée
+- `js/arsenal.js` : réglages des armes
 - `js/son.js` : bruitages et radio, synthétisés
 - `tools/` : scripts Blender (`bpy`) qui fabriquent `assets/`
 
 Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`.
 
-Après `build_vehicles.py` ou `build_ville.py`, relance `build_lod_pack.mjs`. Termine toujours par `node tools/bin_texte.mjs` : le jeu lit les `.txt`. Pour retrouver les `.bin`, lance `node tools/bin_texte.mjs retour`.
+`build_engins.py`, `build_armes.py`, `build_lieux.py` et `build_saut.py` fabriquent les véhicules spéciaux, les armes, les lieux et le parachute.
+
+Après `build_vehicles.py`, `build_ville.py`, `build_engins.py` ou `build_lieux.py`, relance `build_lod_pack.mjs`. Termine toujours par `node tools/bin_texte.mjs` : le jeu lit les `.txt`. Pour retrouver les `.bin`, lance `node tools/bin_texte.mjs retour`.
 
 Voir `CREDITS.md` pour les composants tiers.

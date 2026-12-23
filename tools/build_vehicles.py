@@ -26,10 +26,12 @@ def wheel(r, w, style, moto=False):
         for i in range(18): a = i / 18 * 6.283; g.cyl((.03 * (-1) ** i, math.cos(a) * .03, math.sin(a) * .03), (0, math.cos(a + .25) * r * .66, math.sin(a + .25) * r * .66), .0035, n=4, caps=False, col=CHR, rough=.35, metal=1)
         g.cyl((-.05, 0, 0), (.05, 0, 0), .05, n=12, col='#555', rough=.5, metal=.8) if False else g.cyl((-.05, 0, 0), (.05, 0, 0), .05, n=12, col='#55585c', rough=.5, metal=.8)
         return g
-    RC = '#b9bcc1' if style != 'acier' else '#8e9094'
+    RC = '#8e9094' if style == 'acier' else '#26282c' if style == 'noir' else '#b9bcc1'
     g.lathe([(-hw * .7, r * .68), (-hw * .5, r * .62), (hw * .35, r * .60), (hw * .85, r * .66), (hw * .8, r * .70)], 28, 'x', col=RC, rough=.32, metal=.9)
     g.lathe([(hw * .1, r * .60), (hw * .1, .001)], 20, 'x', col='#26282b', rough=.6, metal=.5)
-    if style == 'acier':
+    if style == 'plein':
+        g.lathe([(hw * .84, r * .66), (hw * .98, r * .5), (hw * .9, r * .2), (hw * .96, .001)], 32, 'x', col='#d9dbde', rough=.16, metal=1); g.lathe([(hw * .97, r * .56), (hw * 1.02, r * .54), (hw * .97, r * .52)], 32, 'x', col='#1b1d20', rough=.4)
+    elif style == 'acier':
         g.lathe([(hw * .55, r * .60), (hw * .3, r * .48), (hw * .62, r * .3), (hw * .7, r * .2), (hw * .7, .001)], 24, 'x', col=RC, rough=.45, metal=.7)
         for i in range(8): a = i / 8 * 6.283; g.cyl((hw * .42, math.cos(a) * r * .46, math.sin(a) * r * .46), (hw * .47, math.cos(a) * r * .46, math.sin(a) * r * .46), r * .05, n=6, col=DARK)
     else:
@@ -110,6 +112,7 @@ def car(name, S):
             for u in (.90, .6, .3, 0): rowp.append((wtop * u, h + .035 * k * (1 - u * u)))
             Q.append([(sg * x, y, z) for x, y in rowp])
         for i in range(len(hz) - 1):
+            if S.get('open') and hz[i] < zft - .001: continue
             zm = (hz[i] + hz[i + 1]) / 2; pil = any(p - .001 < zm < p + .051 for p in S['pillars']); isd = sg > 0 and dz[0] < zm < dz[1]
             for j in range(8):
                 f = [Q[i][j], Q[i][j + 1], Q[i + 1][j + 1], Q[i + 1][j]]
@@ -127,7 +130,7 @@ def car(name, S):
         for a in wz:
             wa = Wz(a); path = [(sg * (wa * .957 + S.get('flare', .035) - .004), R + arch * math.cos(t) * .995, a + arch * math.sin(t) * .995) for t in np.linspace(-1.5, 1.5, 15)]
             g.tube(path, .016, 5, **(dict(col=RUB, rough=.85) if S.get('lips') else dict(col='#0a0a0b', rough=.8)))
-            c = [(sg * wa * .93, R + arch * 1.03 * math.cos(t), a + arch * 1.03 * math.sin(t)) for t in np.linspace(-1.9, 1.9, 13)]; c2 = [(sg * wa * .52, y, z) for _, y, z in c]
+            c = [(sg * wa * .93, R + arch * 1.03 * math.cos(t), a + arch * 1.03 * math.sin(t)) for t in np.linspace(-S.get('puits', 1.9), S.get('puits', 1.9), 13)]; c2 = [(sg * wa * .52, y, z) for _, y, z in c]
             g.add(c + c2, [((i, i + 1, i + 14, i + 13) if sg < 0 else (i, i + 13, i + 14, i + 1)) for i in range(12)] , col='#08080a', rough=.95)
         for hzd in S.get('handles', [dz[0] + .14]):
             y = Bz(hzd) - .13; (door if sg > 0 and dz[0] < hzd < dz[1] else g).box((sg * (Wz(hzd) * .975 + .012), y, hzd), (.03, .03, .15), .01, col=S.get('trim', CHR), rough=.3, metal=.8)
@@ -145,9 +148,10 @@ def car(name, S):
     wi = W * .84; fl = S['sill'] + .06
     g.box((0, fl, (zr + zf) / 2), (W * 1.0, .1, zf - zr - .3), 0, col='#0b0b0c', rough=.95)
     seatc = S.get('seat', '#3a332c')
+    ds = np.diag([1, S.get('sh', 1), 1])
     for zc in S['seats']:
         for x in ((.36, -.36) if W > .72 else (.3, -.3)):
-            g.box((x, fl + .24, zc), (.50, .16, .52), .05, 2, col=seatc, rough=.85); g.join(Geo().box((0, .30, 0), (.48, .62, .14), .05, 2, col=seatc, rough=.85).box((0, .70, -.01), (.26, .16, .10), .04, 2, col=seatc, rough=.85), rx(-.2), (x, fl + .26, zc - .26))
+            g.box((x, fl + .24, zc), (.50, .16, .52), .05, 2, col=seatc, rough=.85); g.join(Geo().box((0, .30, 0), (.48, .62, .14), .05, 2, col=seatc, rough=.85).box((0, .70, -.01), (.26, .16, .10), .04, 2, col=seatc, rough=.85), rx(-.2) @ ds, (x, fl + .26, zc - .26))
     zd = min(zfb - .12, S['seats'][0] + .92)
     g.box((0, Bz(zd) - .10, zd), (W * 1.72, .24, .34), .06, 2, col='#1d1e21', rough=.8)
     sw = (.36, Bz(zd) + .02, zd - .27); ring3 = [np.array([.17 * math.cos(t), .17 * math.sin(t), 0]) @ rx(-.5).T + sw for t in np.linspace(0, 6.283, 18)[:-1]]
@@ -157,15 +161,16 @@ def car(name, S):
     F = S['front']; yb = S['sill']; wf = Wz(zf); hy = F['ly']
     for sg in (1, -1):
         lx = wf * F.get('lx', .72); 
-        if F['lamp'] == 'rond':
+        if F['lamp'] == 'fin': pass
+        elif F['lamp'] == 'rond':
             g.cyl((sg * lx, hy, zf - .06), (sg * lx, hy, zf + .035), F['r'] * 1.15, n=20, col=CHR, rough=.2, metal=1); g.lathe([(zf + .036, F['r']), (zf + .055, F['r'] * .7), (zf + .062, .001)], 18, 'z', col='#fff6de', rough=.1, em=1) if False else g.join(Geo().lathe([(0, F['r']), (.022, F['r'] * .72), (.03, .001)], 18, 'z', col='#fff6de', rough=.12, em=1), None, (sg * lx, hy, zf + .036))
         else:
             lw, lh = F['size']; g.join(Geo().box((0, 0, 0), (lw + .03, lh + .03, .10), .02, col='#151618', rough=.35, metal=.3).box((0, 0, .028), (lw, lh, .07), .025, 2, col='#fff6de', rough=.12, em=1), ry(sg * F.get('ang', .22)), (sg * lx, hy, zf - .012 - F.get('in', 0)))
-        g.box((sg * lx * 1.0, yb + .20, zf + .045), (.13, .06, .05), .015, col='#ff9a2a', rough=.2, em=0)
+        if F['lamp'] != 'fin': g.box((sg * lx * 1.0, yb + .20, zf + .045), (.13, .06, .05), .015, col='#ff9a2a', rough=.2, em=0)
         r = S['rear']; wr = Wz(zr); rw_, rh = r['size']
         g.join(Geo().box((0, 0, 0), (rw_, rh, .08), .018, col='#a90f12', rough=.18, em=2).box((0, -rh * .33, -.012), (rw_ * .8, rh * .2, .07), .01, col='#f0c9a0', rough=.2), ry(-sg * .12), (sg * wr * r.get('x', .78), r['y'], zr - .005))
         g.cyl((sg * W * .5, yb + .02, zr - .06), (sg * W * .5, yb + .02, zr + .3), .032, n=10, col='#6b6e72', rough=.35, metal=1) if sg > 0 else None
-    gw, ghh = F['grille']; g.box((0, hy + F.get('gy', 0), zf - .01), (gw, ghh, .07), .02, col='#0b0c0d', rough=.5)
+    gw, ghh = F['grille']; g.box((0, hy + F.get('gy', 0), zf - .01), (gw, ghh, .07), min(.02, ghh * .3), col='#0b0c0d', rough=.5)
     nb = F.get('bars', 4)
     for i in range(nb): g.box((0, hy + F.get('gy', 0) - ghh / 2 + (i + .5) * ghh / nb, zf + .03), (gw * .96, ghh / nb * .28, .02), 0, col=F.get('bc', CHR), rough=.3, metal=.9)
     for z, d in ((zf, 1), (zr, -1)):
@@ -190,13 +195,15 @@ def car(name, S):
     if 'extra' in S: S['extra'](g, S, Bz, Wz)
     hinge = (Wz(dz[1]) * .95, 0, dz[1]); occ = Geo().join(g)
     if door.n: occ.join(door)
+    if __name__ != '__main__':  # fond des passages de roue (voitures de luxe)
+        q = W - S['ww'] - .06; [g.cyl((-q, R + .02, z), (q, R + .02, z), R + .035, n=20, col='#0b0b0c', rough=1) for z in wz]
     pk.mesh(name, g, ao=26, dist=1.1, occ=door if door.n else None)
     if door.n:
         # panneau intérieur de portière
         inn = Geo(); inn.box((Wz(dz[0] + .3) * .90, (Bz(dz[0] + .3) + S['sill']) / 2, (dz[0] + dz[1]) / 2), (.03, (Bz(dz[0]) - S['sill']) * .85, (dz[1] - dz[0]) * .94), .01, col='#26231f', rough=.85); door.join(inn)
         d2 = Geo().join(door, None, [-h for h in hinge]); pk.mesh(name + '_porte', d2); d3 = Geo().join(dglass, None, [-h for h in hinge]); pk.mesh(name + '_porte_vitre', d3)
     pk.mesh(name + '_vitre', glass); pk.mesh(name + '_roue', wheel(R, S['ww'], S['rim']))
-    pk.h[name]['meta'] = {'axles': wz, 'track': S.get('track', W - S['ww'] / 2 - .01), 'r': R, 'hinge': hinge if door.n else None, 'len': [zr, zf], 'w': W, 'h': gh['h'], 'seat': [.36, fl + .30, S['seats'][0] - .02], 'sw': [float(v) for v in sw]}
+    pk.h[name]['meta'] = {'axles': wz, 'track': S.get('track', W - S['ww'] / 2 - .01), 'r': R, 'hinge': hinge if door.n else None, 'len': [zr, zf], 'w': W, 'h': gh['h'], 'seat': [.36, min(fl + .30, gh['h'] - .97), S['seats'][0] - .02 - (.10 if gh['h'] < 1.25 else 0)], 'sw': [float(v) for v in sw]}
 
 only = sys.argv[2:] 
 SPEC = {}
@@ -302,9 +309,8 @@ def armes():
     c.add([(sx * .002, y, z) for sx in (-1, 1) for z, y in pr], [tuple(range(7)), tuple(range(7, 14))[::-1]] + [(i, i + 7, (i + 1) % 7 + 7, (i + 1) % 7) for i in range(7)], col='#aeb4ba', rough=.25, metal=1); pk.mesh('a_coupe', c)
     s = Geo(); s.box((0, .16, 0), (.42, .30, .26), .05, 2, col='#3b3a2a', rough=.95); s.tube([(-.12, .30, 0), (-.08, .40, 0), (.08, .40, 0), (.12, .30, 0)], .014, 6, col='#1c1b14'); pk.mesh('colis', s, ao=16, dist=.4)
 
-import time
-for n, S in SPEC.items():
-    if only and n not in only: continue
-    t = time.time(); car(n, S); print('  ', round(time.time() - t, 1), 's')
-if not only: moto(); pirogue(); armes()
-pk.save(OUT + '/vehicules')
+if __name__ == '__main__':
+    for n, S in SPEC.items():
+        if not only or n in only: car(n, S)
+    if not only: moto(); pirogue(); armes()
+    pk.save(OUT + '/vehicules')

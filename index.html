@@ -5,7 +5,7 @@
 <title>Gangster in Benin</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="description" content="Jeu en monde ouvert à Cotonou : zémidjans, marché Tokpa, plage de l’avion, place de l’Amazone.">
-<meta name="claude:search" content="Jeu d’action 3D en monde ouvert situé à Cotonou, au Bénin. On crée son personnage, on marche, on conduit voitures, zémidjans et pirogues, on suit six missions et on visite la place de l’Amazone, l’Étoile Rouge, le marché Tokpa et la plage de l’avion. Rendu réaliste, clavier et souris ou commandes tactiles. Genre : jeu de gangsters à monde ouvert.">
+<meta name="claude:search" content="Jeu d’action 3D en monde ouvert situé à Cotonou, au Bénin. On crée son personnage, on marche, on conduit voitures de luxe, zémidjans, jet-skis, char, hélicoptère et jets, on plonge sur un récif, on saute en parachute, on part dans l’espace, on suit six missions et on visite la place de l’Amazone, l’Étoile Rouge, le marché Tokpa et la plage de l’avion. Rendu réaliste, clavier et souris ou commandes tactiles. Genre : jeu de gangsters à monde ouvert.">
 <meta name="theme-color" content="#1b110b">
 <link rel="stylesheet" href="css/jeu.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -28,6 +28,8 @@
   <div id="etatj"><b id="argent"></b><div id="vie"><i></i><u></u></div><p><span id="arme"></span><b id="balles"></b></p></div>
   <div id="alerte" data-n="0"><i></i><i></i><i></i><i></i></div>
   <div id="reticule"><i></i><i></i><i></i><i></i></div>
+  <div id="o2"><span>Air</span><b><i></i></b></div>
+  <div id="lun"></div><p id="compte"></p>
   <p id="vit"></p><p id="lieu"></p><button id="action"></button>
   <button id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg></button>
 </div>
@@ -39,6 +41,7 @@
   <button id="b-cours" class="pied" aria-label="Courir"><svg viewBox="0 0 24 24"><path d="M4 5l7 7-7 7V5zM12 5l7 7-7 7V5z"/></svg></button>
   <button id="b-arme" class="pied txt">Arme</button><button id="b-rech" class="pied txt feu">Charger</button>
   <button id="b-gaz" class="volant gros txt">Gaz</button><button id="b-frein" class="volant txt">Frein</button><button id="b-main" class="volant txt">Glisse</button><button id="b-klax" class="volant" aria-label="Klaxon"><svg viewBox="0 0 24 24"><path d="M4 9h4l7-5v16l-7-5H4z"/><path d="M18 8c1.500 2.500 1.500 5.500 0 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <button id="b-canon" class="gros txt">Canon</button><button id="b-haut" class="txt">Remonter</button><button id="b-bas" class="txt">Plonger</button>
   <button id="b-veh"><span>Monter</span></button>
 </div>
 

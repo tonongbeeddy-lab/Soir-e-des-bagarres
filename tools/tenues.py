@@ -466,6 +466,20 @@ def sandales():
     r = np.tile(np.repeat([1, 1, 2, 2, 2], n * 2), 2); g.add(R, F, W, r, np.tile(np.repeat([0, 1, 1, 1, 2], n * 2), 2) + np.repeat([0, 3], n * 10)); g.done(256)
 JOBS['S_sandales'] = sandales
 
+# combinaison de plongée : néoprène près du corps, du cou aux poignets et aux chevilles
+def limite_plongee(P, W, b):
+    J = J0[b]; f = np.minimum(J[BI['neck']][1] + .42 - P[:, 1], (.30 - W[:, BI['head']]) * 3); f = np.where(arm(W) > .5, 9, f)
+    f = np.minimum(f, np.where(arm(W) > .02, (1.92 - armt(P, b)) * 1.5, 9)); return np.minimum(f, P[:, 1] - J[BI['footL']][1] - .75)
+def plongee(sx):
+    b0 = sx + '1'; bs = [b0, sx + '2']; A, F = cut(BQ, lambda P, W: limite_plongee(P, W, b0), 0, b0); P = {}
+    for b in bs:
+        L = lisse(b, 18); P[b] = A @ (L + vnormals(L, BODYTRI) * .055); nb = adj(F, len(P[b])); e = np.unique(border(F, len(P[b])))
+        for _ in range(3): Q = nb @ P[b]; Q[e] = P[b][e]; P[b] = P[b] * .5 + Q * .5
+    W = A @ WB; c = P[b0][F].mean(1); wa = arm(W)[F].mean(1) > .5; wl = leg(W)[F].mean(1) > .6; J = J0[b0]; z = np.ones(len(F)); x = abs(c[:, 0]); ys = J[BI['uarmL']][1]
+    z[~wa & (c[:, 1] > ys - .95) & (c[:, 1] < ys + 3)] = 2; z[wa & (armt(c, b0) < .42)] = 2; k = J[BI['thighL']][0]; z[wl & (x > k + .38) & (c[:, 1] > J[BI['shinL']][1] - .2)] = 2; z[~wa & (x < .07) & (c[:, 2] > .2) & (c[:, 1] > J[BI['hips']][1] + 1.2)] = 3
+    bd = bdist(P[b0], F); g = Garment(sx + '_plongee', bs); g.add(P, F, W, z, sides(P[b0], F, W, lambda c: np.full(len(c), .15)), ss(.35, .0, bd) * .6); g.done(512, .02)
+JOBS['M_plongee'] = lambda: plongee('M'); JOBS['F_plongee'] = lambda: plongee('F')
+
 def body_hidden(name):
     """Peau cachée par une robe : supprimée (rien ne perce, rien n'est montré)."""
     PP, F = PARTS[name].raw; t = tree(PP['F1'], F); V = BODY['F1']; N = vnormals(V, BODYTRI); d = PARTS[name].bd; r = np.zeros(NV, bool)

@@ -8,7 +8,7 @@ let H, BIN; const IMG = {};
 const get = ([o, n, t]) => new TY[t](BIN, o, n);
 
 const img = (n, ext) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(IMG[n] = i); i.onerror = () => no(new Error('image ' + n)); i.src = `assets/${n}.${ext}`; });
-export const OUTFITS = { M: ['tee', 'chemise', 'raye', 'pull', 'veste', 'costume', 'salopette'], F: ['tee', 'tailleur', 'short', 'robe_soir', 'robe_ete', 'robe_droite', 'robe_boheme'] };
+export const OUTFITS = { M: ['tee', 'chemise', 'raye', 'pull', 'veste', 'costume', 'salopette', 'plongee'], F: ['tee', 'tailleur', 'short', 'robe_soir', 'robe_ete', 'robe_droite', 'robe_boheme', 'plongee'] };
 // gilets et manteaux : portés par-dessus ces tenues
 export const DESSUS = { gilet: ['tee', 'chemise', 'raye', 'pull', 'tailleur'], doudoune: ['tee', 'chemise', 'raye', 'pull', 'tailleur', 'short'], blazer: ['tee', 'chemise', 'raye', 'pull', 'tailleur', 'short', 'robe_droite'], manteau: ['tee', 'chemise', 'raye', 'pull', 'costume', 'tailleur', 'robe_droite'] };
 export const overOf = L => DESSUS[L.over]?.includes(L.outfit) ? L.over : null;
@@ -98,7 +98,7 @@ function geometry(L, lod) {
   const P = [], N = [], U = [], SI = [], SW = [], IX = [], R = [], EV = [], FL = []; let nv = 0;
   for (const [pn, cell, mask] of list) {
     const e = H.parts[pn], idx = mask || get((lod === 2 && e.lod2) || (lod && e.lod) || e.idx), cv = bit && (e.cv || e['cv' + L.sex]) ? get(e.cv || e['cv' + L.sex]) : null, pos = get(e.pos[L.body]), nr = get(e.nrm[L.body]), uv = get(e.uv), si = get(e.si), sw = get(e.sw);
-    const map = new Int32Array(e.n).fill(-1), [cx, cy, cs] = CELL[cell], v0 = nv, ro = cell === 'corps' ? .56 : cell === 'yeux' ? .08 : cell === 'shoe' ? .5 : cell === 'dents' ? .3 : cell === 'sur' ? (over === 'doudoune' ? .5 : .84) : L.outfit === 'robe_soir' ? .46 : .86, y0 = robe && cell === 'tenue' ? 1.0 : over === 'manteau' && cell === 'sur' ? .95 : 0;
+    const map = new Int32Array(e.n).fill(-1), [cx, cy, cs] = CELL[cell], v0 = nv, ro = cell === 'corps' ? .56 : cell === 'yeux' ? .08 : cell === 'shoe' ? .5 : cell === 'dents' ? .3 : cell === 'sur' ? (over === 'doudoune' ? .5 : .84) : L.outfit === 'plongee' ? .42 : L.outfit === 'robe_soir' ? .46 : .86, y0 = robe && cell === 'tenue' ? 1.0 : over === 'manteau' && cell === 'sur' ? .95 : 0;
     let fm = null; if (fk && e.fv) { const fv = get(e.fv), fd = get(e.fd), fn = get(e.fn), n = fv.length; fm = new Map(); for (let q = 0; q < n; q++) { const o = ((fk - 1) * n + q) * 3; fm.set(fv[q], [fd[o] / 1e5, fd[o + 1] / 1e5, fd[o + 2] / 1e5, fn[o] / 127, fn[o + 1] / 127, fn[o + 2] / 127]); } }
     let c3 = 0, skip = false;
     for (const i of idx) {
@@ -159,7 +159,7 @@ export const POSES = {
   repos(P, t, h) { const b = Math.sin(t * 1.7 + h.seed), w = Math.sin(t * .37 + h.seed * 3); P('spine', 1 + b * .6, w * 1.5, w * 1.2); P('chest', 1 + b * 1.1, w * 1, -w * 1.4); LR(P, 'clav', 0, 0, b * .8);
     P('uarmL', 3 + b, 0, 7); P('uarmR', 3 + b * .8, 0, -7); P('farmL', -14 - b, 0, 0); P('farmR', -13, 0, 0); LR(P, 'fing1', 0, 0, -14); LR(P, 'fing2', 0, 0, -20); P('thighL', -3 - w * 2, 7, 2.5 + w); P('thighR', -1 + w * 2, -7, -2.5 + w); P('shinL', 5 + w * 4, 0, 0); P('shinR', 4 - w * 4, 0, 0); P('footL', -2 - w * 2, 0, -3); P('footR', -3 + w * 2, 0, 3); P('head', 0, w * 5, 0); },
   pistolet(P, t, h) { const r = h.recoil; P('chest', 2 - r * 5, 14, 0); P('uarmR', -86 - r * 9 + h.aimPitch, -6, 4); P('farmR', -7 - r * 14, 0, 0); P('handR', -r * 16, 0, 0); P('uarmL', -78 - r * 7 + h.aimPitch, 0, -26); P('farmL', -34 - r * 8, 0, 0); grip(P, 'R', .8); grip(P, 'L', .7); P('head', 3, -12, 3); },
-  fusil(P, t, h) { const r = h.recoil; P('chest', 4 - r * 6, -26, 0); P('uarmR', -48 + h.aimPitch * .8, 0, -34); P('farmR', -98 + r * 8, -30, 0); P('uarmL', -80 + h.aimPitch, 0, 2); P('farmL', -30 - r * 5, 0, 0); grip(P, 'R', .8); grip(P, 'L', .6); P('head', 8, 22, 8); },
+  fusil(P, t, h) { const r = h.recoil; P('chest', 4 - r * 6, -26, 0); P('uarmR', -48 + h.aimPitch * .8, 0, -34); P('farmR', -98 + r * 8, -30, 0); P('uarmL', -80 + h.aimPitch, 0, 2); P('farmL', -30 - r * 5, 0, 0); grip(P, 'R', .8); grip(P, 'L', .95); P('head', 8, 22, 8); },
   garde(P, t) { const b = Math.sin(t * 5) * 2; P('spine', 8, 0, 0); P('chest', 6, -18, 0); P('uarmL', -62 + b, 0, 10); P('farmL', -100, 0, 0); P('uarmR', -48 - b, 0, -14); P('farmR', -118, 0, 0); grip(P, 'L'); grip(P, 'R'); P('thighL', -24, 8, 6); P('thighR', 8, -14, -9); P('shinL', 26, 0, 0); P('shinR', 22, 0, 0); P('footL', -4, 0, 0); P('footR', -22, 0, 0); P('head', 4, 16, 0); },
   direct(P, t) { const k = ss(.02, .12, t) * (1 - ss(.2, .42, t)); POSES.garde(P, t); P('chest', 8, -18 + 42 * k, 0); P('spine', 9, 14 * k, 0); P('uarmR', mix(-48, -92, k), 0, mix(-14, 8, k)); P('farmR', mix(-118, -6, k), 0, 0); P('clavR', 0, 14 * k, 0); },
   crochet(P, t) { const a = ss(0, .1, t) * (1 - ss(.12, .2, t)), k = ss(.1, .22, t) * (1 - ss(.28, .5, t)); POSES.garde(P, t); P('chest', 6, -18 + 22 * a - 48 * k, 0); P('spine', 8, -20 * k, 0); P('uarmL', -68, 0, 10 + 55 * a + 40 * k); P('farmL', -100 + 25 * k, 0, 0); },
@@ -177,14 +177,23 @@ export const POSES = {
   charge(P) { LR(P, 'uarm', -10, 0, 9); P('uarmR', -168, 0, -8); P('farmR', -38, 0, 0); P('chest', -2, 0, 0); },
   danse(P, t, h) { const a = Math.sin(t * 6.2 + h.seed), b = Math.sin(t * 3.1 + h.seed); P('hips', 6, 14 * b, 7 * a); P('spine', 6, -12 * b, -6 * a); P('chest', 4, -10 * b, 5 * a); P('uarmL', -55 - 24 * a, 0, 30); P('farmL', -86 + 16 * b, 0, 0); P('uarmR', -55 + 24 * a, 0, -30); P('farmR', -86 - 16 * b, 0, 0); P('thighL', -26 - 14 * a, 6, 10); P('shinL', 38 + 16 * a, 0, 0); P('thighR', -26 + 14 * a, -6, -10); P('shinR', 38 - 16 * a, 0, 0); P('footL', -12, 0, 0); P('footR', -12, 0, 0); P('head', 6 * a, 0, 5 * b); },
   chute(P, t) { const k = ss(0, .55, t), r = ss(.35, .8, t); P('hips', -86 * k, 8 * k, 5 * k); P('spine', -6 + 10 * r, 6, 4); P('chest', -4, 0, 6); P('head', 10 - 18 * r, 24 * r, 0); P('uarmL', -50 * (1 - r), 0, 62 * k); P('farmL', -34 * k, 0, 0); P('uarmR', -70 * (1 - r) + 10, 0, -44 * k); P('farmR', -62 * k, 0, 0); P('thighL', -36 * k * (1 - r) - 12 * r, 0, 9); P('shinL', 46 * k * (1 - .5 * r), 0, 0); P('thighR', -14 * k, 0, -13); P('shinR', 20 * k, 0, 0); LR(P, 'foot', 24 * k, 0, 0); },
+  palme(P, t, h) { const v = .35 + .65 * cl(h.effort ?? 1), a = t * (2.6 + 3.2 * v), k = Math.sin(a), q = Math.sin(a - 1.1), z = Math.sin(t * 1.1); P('hips', 78, 0, 0); P('spine', -4 + z * 2, 0, 0); P('chest', -8, 0, 0); P('head', -34, 0, 0); LR(P, 'uarm', 16 + z * 5, 0, 14); LR(P, 'farm', -26 - z * 5, 0, 0); P('thighL', -4 + 22 * v * k, 0, 3); P('thighR', -4 - 22 * v * k, 0, -3); P('shinL', 12 + 16 * v * Math.max(0, -q), 0, 0); P('shinR', 12 + 16 * v * Math.max(0, q), 0, 0); LR(P, 'foot', 52, 0, 0); },
+  flotte(P, t) { const a = t * 2.4, k = Math.sin(a), c = Math.cos(a); P('hips', 12, 0, 0); P('spine', 4, 0, 0); P('chest', 2, k * 5, 0); P('head', -10, 0, 0); P('uarmL', -46 + 8 * c, 0, 34 + 16 * k); P('farmL', -38, 0, 0); P('uarmR', -46 - 8 * c, 0, -34 - 16 * k); P('farmR', -38, 0, 0); P('thighL', -28 + 16 * k, 0, 8); P('shinL', 44 - 18 * k, 0, 0); P('thighR', -28 - 16 * k, 0, -8); P('shinR', 44 + 18 * k, 0, 0); LR(P, 'foot', 36, 0, 0); },
+  libre(P, t, h) { const v = Math.sin(t * 9) * 1.6, w = Math.sin(t * 1.3) * 4; P('hips', 80, 0, 0); P('spine', -10, 0, 0); P('chest', -14, 0, w * .4); P('head', -38, w, 0); P('uarmL', -34 + v, 0, 74); P('farmL', -72 + v, 0, 0); P('uarmR', -34 - v, 0, -74); P('farmR', -72 - v, 0, 0); P('thighL', 16 + v * .5, 0, 17); P('thighR', 16 - v * .5, 0, -17); P('shinL', 52 + w, 0, 0); P('shinR', 52 - w, 0, 0); LR(P, 'foot', 30, 0, 0); },
+  voile(P, t, h) { const b = h.brk || 0, m = h.vir || 0, w = Math.sin(t * 1.2) * 3, l = b * 50 + Math.max(0, -m) * 40, r = b * 50 + Math.max(0, m) * 40; P('spine', -3, 0, 0); P('head', -4, m * -18, 0); P('uarmL', -158 + l, 0, 14); P('farmL', -34 - l * .9, 0, 0); P('uarmR', -158 + r, 0, -14); P('farmR', -34 - r * .9, 0, 0); grip(P, 'L', 1); grip(P, 'R', 1); P('thighL', -20 + w - b * 14, 0, 5); P('thighR', -14 - w - b * 14, 0, -5); P('shinL', 26 + w, 0, 0); P('shinR', 20 - w, 0, 0); LR(P, 'foot', 26, 0, 0); },
+  bras(P, t, h) { const b = Math.sin(t * 1.5 + h.seed); P('uarmL', -26 + b, 0, 3); P('farmL', -92, 58, 0); P('uarmR', -31 + b, 0, -3); P('farmR', -84, -60, 0); LR(P, 'fing1', 0, 0, -24); P('chest', -3 + b * .6, 0, 0); P('thighL', -2, 5, 3); P('thighR', -9, -14, -5); P('shinR', 13, 0, 0); },
+  porte(P, t) { const b = Math.sin(t * 1.4) * 1.5; P('uarmL', -138 + b, 0, 34); P('farmL', -62 - b, 0, 0); P('head', -3, 0, 0); P('chest', -4, 0, 0); },
+  hanches(P, t, h) { const b = Math.sin(t * 1.4 + h.seed); P('uarmL', 14, 0, 40 + b); P('farmL', -74, 62, 0); P('uarmR', 4 + b, 0, -9); P('farmR', -18, 0, 0); P('hips', 0, 4, 4); P('spine', 0, 0, -4); P('thighL', -2, 6, 1); P('thighR', -10, -10, -7); P('shinR', 16, 0, 0); },
+  epaule(P, t, h) { const r = h.recoil; P('chest', 3 - r * 7, -20, 0); P('uarmR', -62 + h.aimPitch * .8, 0, -20); P('farmR', -92 + r * 8, -10, 0); P('uarmL', -72 + h.aimPitch, 0, -8); P('farmL', -48, 0, 0); grip(P, 'R', .8); grip(P, 'L', .6); P('head', 4, 10, 4); },
+  lancer(P, t) { const a = ss(0, .22, t) * (1 - ss(.24, .36, t)), k = ss(.22, .36, t) * (1 - ss(.5, .75, t)); P('chest', 4 - 12 * a + 14 * k, -34 * a + 30 * k, 0); P('spine', -6 * a + 8 * k, 0, 0); P('uarmR', -40 - 120 * a - 70 * k, 0, -26 * a); P('farmR', -40 - 60 * a + 26 * k, 0, 0); P('uarmL', -30 - 40 * a, 0, 14); P('farmL', -40, 0, 0); grip(P, 'R', a); },
   assis(P) { P('hips', -6, 0, 0); P('spine', 8, 0, 0); LR(P, 'thigh', -84, 0, 10); LR(P, 'shin', 86, 0, 0); LR(P, 'uarm', -30, 0, 8); LR(P, 'farm', -50, 0, 0); },
 };
-const BASEONLY = { volant: 1, passager: 1, moto: 1, pagaie: 1, nage: 1, chute: 1, saut: 1, assis: 1, danse: 1 }; // remplacent la marche
+const BASEONLY = { volant: 1, passager: 1, moto: 1, pagaie: 1, nage: 1, palme: 1, flotte: 1, libre: 1, voile: 1, chute: 1, saut: 1, assis: 1, danse: 1 }; // remplacent la marche
 const E3 = new T.Euler(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3();
 
 export class Human {
   constructor(look, { lod = 1, size = 512, mat } = {}) {
-    this.root = new T.Group(); this.seed = Math.random() * 20; this.scale = 1; this.n = H.bones.length;
+    this.root = new T.Group(); this.seed = Math.random() * 20; const al = (a, b) => a + (b - a) * Math.random(); this.gait = { pas: al(.92, 1.10), bras: al(.65, 1.35), bassin: al(.7, 1.5), tor: al(.75, 1.25), dos: al(-2.5, 4), pied: al(0, 7), coude: al(-12, 8) }; this.scale = 1; this.n = H.bones.length;
     this.pose = new Float32Array(this.n * 3); this.tmp = new Float32Array(this.n * 3); this.tw = new Float32Array(this.n);
     this.layers = {}; this.phase = Math.random(); this.speed = 0; this.t = this.seed; this.recoil = 0; this.aimPitch = 0; this.steer = 0; this.oar = 0; this.lean = 0; this.turn = 0; this.hipY = null;
     this.emo = new Float32Array(H.emotions.length); this.mood = 'neutre'; this.moodK = 1; this.flash = null; this.blinkT = 2; this.talk = 0; this.look = null; this.lookYaw = 0; this.lookPitch = 0; this.sac = [0, 0, 0];
@@ -206,19 +215,19 @@ export class Human {
   update(dt, speed = 0) {
     this.t += dt; const P = this.pose, n = this.n, I = this.idx; P.fill(0);
     this.speed += (speed - this.speed) * (1 - Math.exp(-dt * 9)); const v = this.speed, mv = ss(.05, .9, v), rn = ss(2.2, 4.6, v);
-    const amp = mix(mix(.55, 1.08, cl(v / 1.7)), mix(.86, 1.12, cl((v - 3) / 4)), rn), stride = mix(mix(.95, 1.62, cl(v / 1.8)), mix(2.4, 4.1, cl((v - 3) / 4.5)), rn); this.phase = (this.phase + dt * v / stride) % 1;
+    const amp = mix(mix(.55, 1.08, cl(v / 1.7)), mix(.86, 1.12, cl((v - 3) / 4)), rn), stride = mix(mix(.95, 1.62, cl(v / 1.8)), mix(2.4, 4.1, cl((v - 3) / 4.5)), rn); const gt = this.gait; this.phase = (this.phase + dt * v / (stride * mix(gt.pas, 1, rn))) % 1;
     const set = (b, x, y, z) => { const i = I[b] * 3; P[i] = x; P[i + 1] = y; P[i + 2] = z; }, add = (b, x, y, z, k) => { const i = I[b] * 3; P[i] = mix(P[i], x, k); P[i + 1] = mix(P[i + 1], y, k); P[i + 2] = mix(P[i + 2], z, k); };
     POSES.repos(set, this.t, this);
     if (mv > .001) {
       const g = (c, p) => mix(cyc(G.walk[c], p), cyc(G.run[c], p), rn), p = this.phase, TAU = Math.PI * 2, fem = this.L.sex === 'F' ? 1.5 : 1;
       for (const [s, q, sg] of [['L', p, 1], ['R', p + .5, -1]]) {
-        add('thigh' + s, -g('hip', q) * amp - rn * 4, sg * 4, sg * mix(.5, 0, rn), mv); add('shin' + s, g('knee', q) * mix(1, amp, rn), 0, 0, mv); add('foot' + s, -g('ank', q), sg * 3, 0, mv); add('toe' + s, -g('toe', q), 0, 0, mv);
+        add('thigh' + s, -g('hip', q) * amp - rn * 4, sg * 4, sg * mix(.5, 0, rn), mv); add('shin' + s, g('knee', q) * mix(1, amp, rn), 0, 0, mv); add('foot' + s, -g('ank', q), sg * (2 + gt.pied * (1 - rn)), 0, mv); add('toe' + s, -g('toe', q), 0, 0, mv);
         const o = Math.sin(TAU * (q + .27)); // bras opposé à la jambe, léger retard du coude
-        add('uarm' + s, mix(6 + o * 19 * amp, 14 + o * 40, rn), 0, sg * mix(8, 13, rn), mv); add('farm' + s, mix(-17 + Math.sin(TAU * (q + .21)) * 9, -88 + Math.sin(TAU * (q + .2)) * 16, rn), 0, 0, mv); add('hand' + s, 0, 0, 0, mv); add('clav' + s, 0, sg * o * -4, 0, mv);
+        add('uarm' + s, mix(6 + o * 19 * amp * gt.bras, 14 + o * 40, rn), 0, sg * mix(8, 13, rn), mv); add('farm' + s, mix(-17 + gt.coude * .5 + Math.sin(TAU * (q + .21)) * 9 * gt.bras, -88 + Math.sin(TAU * (q + .2)) * 16, rn), 0, 0, mv); add('hand' + s, 0, 0, 0, mv); add('clav' + s, 0, sg * o * -4, 0, mv);
         add('fing1' + s, 0, 0, -sg * mix(20, 62, rn), mv); add('fing2' + s, 0, 0, -sg * mix(28, 78, rn), mv);
       }
       const c = Math.cos(TAU * p), s1 = Math.sin(TAU * p), s2 = Math.sin(TAU * 2 * p);
-      add('hips', mix(2, 8, rn) + this.lean * 9, -c * 6 * amp, (s1 * 3.4 * fem * (1 - rn * .5)) + this.turn * 8, mv); add('spine', mix(2, 7, rn) + s2 * 1, c * 6 * amp, -s1 * 3 * fem, mv); add('chest', mix(1, 4, rn), c * 7 * amp, -s1 * 1.2 - this.turn * 3, mv); add('head', mix(-3, -12, rn) - s2 * 1.2, -c * 6 * amp, -this.turn * 4, mv);
+      add('hips', mix(2, 8, rn) + this.lean * 9, -c * 6 * amp * gt.tor, (s1 * 3.4 * fem * gt.bassin * (1 - rn * .5)) + this.turn * 8, mv); add('spine', mix(2 + gt.dos, 7, rn) + s2 * 1, c * 6 * amp * gt.tor, -s1 * 3 * fem, mv); add('chest', mix(1, 4, rn), c * 7 * amp, -s1 * 1.2 - this.turn * 3, mv); add('head', mix(-3 - gt.dos * .7, -12, rn) - s2 * 1.2, -c * 6 * amp, -this.turn * 4, mv);
     }
     if (this.ample) { P[I.uarmL * 3 + 2] += this.ample * (1 - rn * .6); P[I.uarmR * 3 + 2] -= this.ample * (1 - rn * .6); }
     const uJ = this.mat.userData.uJ; if (uJ) uJ.value.set(this.phase, Math.min(1.3, v * .55), 0, this.t);

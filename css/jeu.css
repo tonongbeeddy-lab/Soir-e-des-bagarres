@@ -75,3 +75,15 @@ body:not(.touch) #action{bottom:9%}
 @media (prefers-reduced-motion:reduce){#argent.bump,#coupvu.on{animation-duration:.01s}}
 body:has(#panneau.on) #toast{top:auto;bottom:calc(20px + var(--b));z-index:26;background:var(--piment)}
 .menu #action,.menu #bulles{display:none}
+
+/* mer, ciel, espace */
+.gain{position:absolute;left:0;top:0;font-weight:800;font-size:26px;color:#8ff0b2;text-shadow:0 2px 5px rgba(8,30,14,.9);white-space:nowrap}
+#o2{position:absolute;left:50%;top:calc(46px + var(--h));transform:translateX(-50%);display:none;align-items:center;gap:9px;font-weight:700}#o2.on{display:flex}#o2 b{display:block;width:150px;height:9px;border-radius:5px;background:rgba(8,30,40,.65);overflow:hidden}#o2 i{display:block;height:100%;background:#8fe3f2;transform-origin:left}
+#compte{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-weight:800;font-size:clamp(90px,24vmin,220px);line-height:1;color:var(--mangue);font-variant-numeric:tabular-nums}
+#lun{position:fixed;inset:0;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 37vmin,#050403 37.6vmin)}#lun::before,#lun::after{content:"";position:absolute;background:#0a0806}#lun::before{left:50%;top:calc(50% - 37vmin);width:1.5px;height:74vmin}#lun::after{top:50%;left:calc(50% - 37vmin);height:1.5px;width:74vmin}.lunette #lun{display:block}.lunette #reticule{display:none}
+.ong{display:flex;flex-wrap:wrap;gap:7px}.ong button{background:rgba(253,241,217,.12);padding:12px 15px 13px;border-radius:8px}.ong button.sel{background:var(--mangue);color:var(--encre)}.art.prend{cursor:pointer}
+#tact #b-canon,#tact #b-haut,#tact #b-bas,.vole #tact #b-main,.vole #tact #b-klax,.char #tact #b-main,.char #tact #b-klax,.espace #tact #b-main,.espace #tact #b-klax,.fusee #tact .pied,.nage #tact .pied,.saute #tact .pied{display:none}.char #tact #b-canon,.nage #tact #b-haut,.nage #tact #b-bas,.saute.libre #tact #b-saut{display:grid}
+#b-canon{right:calc(28px + var(--d));bottom:calc(130px + var(--b))}#b-haut{right:calc(24px + var(--d));bottom:calc(122px + var(--b))}#b-bas{right:calc(24px + var(--d));bottom:calc(30px + var(--b))}#tact #b-haut,#tact #b-bas{width:80px;height:80px}
+body.nage.joue.touch #tact .pied,body.saute.joue.touch #tact .pied,body.fusee.joue.touch #tact .pied{display:none!important}body.saute.libre.joue.touch #tact #b-saut{display:grid!important}
+@media (orientation:portrait){#o2{top:calc(150px + var(--h))}#alerte{top:calc(136px + var(--h))!important}}
+@media (max-height:430px) and (orientation:landscape){#toast{max-width:42vw;font-size:17px}}
