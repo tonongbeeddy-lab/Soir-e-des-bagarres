@@ -3,6 +3,7 @@
 - **Three.js** (r180), licence MIT : `vendor/THREE-LICENSE`.
 - **Barlow Condensed**, SIL Open Font License : `vendor/fonts/OFL.txt`.
 - **MakeHuman** : maillage de base, vêtements, textures de peau et unités d'expression, pris dans le paquet npm `makehuman-data` puis transformés dans Blender. Les métadonnées du paquet citent MakeHuman, sous AGPL. À notre connaissance, l'équipe MakeHuman a ensuite placé ses ressources de base sous CC0. À vérifier avant toute diffusion commerciale.
+- **Images de la Terre** (jour, nuit, relief, nuages) : images de la NASA, prises dans les exemples du paquet npm `three-globe` (licence MIT), réduites pour le jeu.
 - **Blender** (`bpy`) et **meshoptimizer** ont servi à fabriquer les modèles. Ils ne sont pas livrés avec le jeu.
 
 Les robes, gilets, blazers, trenchs et sandales, la ville, les véhicules, les bâtiments, la statue, les missions, les sons et la radio sont faits pour ce jeu. Les lieux s'inspirent de Cotonou et de Ouidah, sans en être des copies exactes. Personnages et marques sont fictifs. Les voitures de luxe portent des noms inventés. Certaines armes gardent leur désignation usuelle, sans logo ni lien avec un fabricant.

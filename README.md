@@ -32,6 +32,12 @@ Sers le dossier avec un serveur web simple, puis ouvre `index.html` :
 - Camp militaire : char d'assaut, à voler.
 - Space B (B) : fusée, vol spatial, retour en fusée ou en parachute.
 
+- TGV (G) : deux gares au nord. Le train roule seul, ou tu le conduis avec Gaz et Frein (Z et S).
+- Bars et danse (D) : Egidio Club, Bar Le TGV, Bar des Écureuils. On danse, on commande, on offre une tournée.
+- Stade de l'Amitié : match Bénin - Argentine en continu, tribunes ouvertes.
+- Savane, rivière et mer : girafes, éléphants, lions, hippopotames, crocodiles, baleine, requin-baleine. Chiens, chats, chèvres et poules en ville.
+- Système solaire : après l'orbite, continue d'accélérer. Chaque astre atteint rapporte 20 000 F.
+
 ## Ajouter ta musique
 
 Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans le menu Pause. « Choisir ma musique » lit aussi un fichier de l'appareil, sans l'envoyer nulle part.
@@ -46,6 +52,12 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/engins.js` : pilotage de l'hélicoptère, des avions et du char
 - `js/action.js` : explosions, projectiles, argent des dégâts, police volante, fusée
 - `js/saut.js` : chute libre et parachute
+- `js/rail.js` : voie, gares, TGV, dirigeables
+- `js/match.js` : match de football et public
+- `js/club.js` : bars, danse, musique du club
+- `js/faune.js` : animaux
+- `js/ciel.js` : montagnes, nuages, vue d'altitude
+- `js/espace.js` : Terre, système solaire, satellite
 - `js/mer.js` : récif, poissons, équipement de plongée
 - `js/arsenal.js` : réglages des armes
 - `js/son.js` : bruitages et radio, synthétisés
@@ -53,8 +65,8 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 
 Les vêtements (robes, gilets, blazers, trenchs, sandales) sont coupés et drapés sur le corps dans Blender par `tools/tenues.py`, appelé par `build_humans.py`. Après `build_humans.py`, lance `build_lod.mjs`.
 
-`build_engins.py`, `build_armes.py`, `build_lieux.py` et `build_saut.py` fabriquent les véhicules spéciaux, les armes, les lieux et le parachute.
+`build_engins.py`, `build_armes.py`, `build_lieux.py`, `build_saut.py`, `build_faune.py` et `build_rail.py` fabriquent les véhicules spéciaux, les armes, les lieux, le parachute, les animaux, le TGV et les dirigeables.
 
-Après `build_vehicles.py`, `build_ville.py`, `build_engins.py` ou `build_lieux.py`, relance `build_lod_pack.mjs`. Termine toujours par `node tools/bin_texte.mjs` : le jeu lit les `.txt`. Pour retrouver les `.bin`, lance `node tools/bin_texte.mjs retour`.
+Après `build_vehicles.py`, `build_ville.py`, `build_engins.py`, `build_lieux.py`, `build_faune.py` ou `build_rail.py`, relance `build_lod_pack.mjs`. Termine toujours par `node tools/bin_texte.mjs` : le jeu lit les `.txt`. Pour retrouver les `.bin`, lance `node tools/bin_texte.mjs retour`.
 
 Voir `CREDITS.md` pour les composants tiers.

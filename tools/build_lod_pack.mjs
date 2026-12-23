@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const [, , dir, mo] = process.argv; const { MeshoptSimplifier: S } = await import(pathToFileURL(path.resolve(mo, 'meshopt_simplifier.js'))); await S.ready;
 const TY = { uint16: Uint16Array, uint32: Uint32Array, int16: Int16Array };
-for (const f of ['vehicules', 'ville', 'engins', 'lieux']) {
+for (const f of ['vehicules', 'ville', 'engins', 'lieux', 'faune', 'rail'].filter(f => fs.existsSync(`${dir}/${f}.bin`))) {
   const h = JSON.parse(fs.readFileSync(`${dir}/${f}.json`)), raw = fs.readFileSync(`${dir}/${f}.bin`), parts = [raw.subarray(0, h._base?.[0] ?? raw.length)]; const base = parts[0].length; let off = base; delete h._base;
   for (const [k, e] of Object.entries(h)) {
     delete e.lod; if (/^(int_|a_|d_|p_|pelouse|heliport|obus|coffre|algue|herbe|colis|pagaie|poteau|panneau|lampadaire|banc|zem_roue|amazone|avion|etoile)/.test(k) || /_(roue|porte|vitre|porte_vitre|v|rotor|fan|canon|tourelle)$/.test(k)) continue;

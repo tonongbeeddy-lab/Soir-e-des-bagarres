@@ -17,7 +17,7 @@ export async function loadPack(name) {
     g.computeBoundingSphere(); g.computeBoundingBox(); if (e.lod) g.userData.lod = new T.BufferAttribute(get(e.lod), 1); GEO[k] = g; if (e.meta) META[k] = e.meta;
   }
 }
-export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 } };
+export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 }, uDet: { value: 1 } };
 // kind : 'laque' (véhicules), 'mat' (bâtiments, monuments)
 export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false } = {}) {
   const m = new T.MeshStandardMaterial({ side, transparent: glass, opacity: glass ? .62 : 1, depthWrite: !glass, envMapIntensity: glass ? 1.5 : 1 });
@@ -40,7 +40,7 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       float isT=step(127.,prp.z); vC=pow(col,vec3(2.2)); vC=mix(vC,vC*tt.rgb,isT); vP=vec4(prp.x/255.,prp.y/255.,isT,prp.w); vAux=tt.a; vW=(iM*vec4(position,1.)).xyz; vWN=normalize(mat3(iM)*normal); vSeed=iM[3].xyz;`);
     s.uniforms.tintU = m.userData.tint ||= { value: new T.Vector4(1, 1, 1, 0) };
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; uniform float uTime,uNight;
+      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; uniform float uTime,uNight,uDet;
       float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
       .replace('#include <color_fragment>', `diffuseColor.rgb=vC;
@@ -50,11 +50,14 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
         #endif
       }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vP.x; if(GRAIN>0.) roughnessFactor=clamp(roughnessFactor+(vn(vW*5.)-.5)*GRAIN*.6,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vP.y;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if(GRAIN>0.&&uDet>.5&&vP.y<.4){ float dv=length(vViewPosition), pr=smoothstep(22.,3.,dv); if(pr>.01){ vec3 q=vW*46.; float n0=vn(q), k=.5; vec3 gr=vec3(vn(q+vec3(k,0.,0.))-n0,vn(q+vec3(0.,k,0.))-n0,vn(q+vec3(0.,0.,k))-n0); gr-=vWN*dot(gr,vWN); normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*pr*(.12+GRAIN*.5)*smoothstep(.30,.75,vP.x)*.5); diffuseColor.rgb*=1.+(n0-.5)*.14*pr; } }`)
       .replace('#include <emissivemap_fragment>', `float e=vP.w; vec3 em=vec3(0.);
       if(e>.5&&e<1.5) em=vec3(1.,.86,.62)*(.05+uNight*7.); else if(e>1.5&&e<2.5) em=vec3(1.,.03,.02)*(.03+uNight*1.6+max(0.,vAux-1.)*3.);
       else if(e>2.5&&e<3.5) em=vec3(.05,.2,1.)*step(.5,vAux)*step(0.,sin(uTime*16.))*9.; else if(e>3.5&&e<4.5) em=vec3(1.,.04,.03)*step(.5,vAux)*step(0.,-sin(uTime*16.))*9.;
       else if(e>4.5&&e<5.5){ float r=h1(vec3(floor(dot(vW.xz,vec2(-vWN.z,vWN.x))*.45+.13),floor(vW.y*.33+.1),floor(vSeed.x*.713+vSeed.z*.337+.21))+floor(vWN.x*2.+.5)*7.); em=mix(vec3(1.,.52,.17),vec3(.55,.75,1.),step(.86,r))*step(.55,r)*uNight*.75; }
       else if(e>5.5&&e<6.5) em=vec3(1.,.80,.50)*uNight*7.;
+      else if(e>7.5&&e<8.5) em=vec3(1.,.80,.52)*(.03+uNight*.95); else if(e>8.5&&e<9.5) em=vC*3.2; else if(e>9.5&&e<10.5) em=vC*vec3(2.4,2.2,1.6)*uNight*3.;
       #ifdef FLOOD
       em+=diffuseColor.rgb*vec3(1.,.70,.36)*uNight*(.35+.65*max(0.,-vWN.y*.5+.55))*(1.6*exp(-vW.y*.045)+.25);
       #endif
