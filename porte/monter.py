@@ -11,6 +11,8 @@ def lire_fond(k, h):
     im = cv2.imread(f'{FOND}/{k}.png').astype(np.float32) / 255; f = f'{FOND}/{k}.npy'
     if os.path.exists(f): z = np.load(f).astype(np.float32); z = cv2.resize(z, (im.shape[1], im.shape[0])); c, a = BR[h]; q = a * (1 - np.exp(-np.clip(z, 0, 1) * 1.7)) * np.clip((.995 - z) * 40, 0, 1); q = cv2.GaussianBlur(q, (0, 0), 3); im = im * (1 - q[..., None]) + np.array(c[::-1], np.float32) * q[..., None]
     im = cv2.resize(im, (W, round(im.shape[0] * W / im.shape[1])), interpolation=cv2.INTER_CUBIC); b = cv2.GaussianBlur(im, (0, 0), 1.4); im = np.clip(im + .35 * (im - b), 0, 1)
+    if h == 'nuit' and k in ('pourquoi', 'ramener', 'serrure', 'rai', 'camp2', 'nuit10'):       # étoiles floues granuleuses
+        q = (np.clip(im, 0, 1) * 255).astype(np.uint8); q = cv2.GaussianBlur(cv2.medianBlur(q, 25).astype(np.float32) / 255, (0, 0), 3); s = cv2.GaussianBlur(((q[..., 0] > 1.7 * q[..., 2]) & (q[..., 0] > .08)).astype(np.float32), (0, 0), 4)[..., None]; im = im * (1 - s) + q * s
     if len(_f) > 3: _f.pop(next(iter(_f)))
     _f[k] = im; return im
 def lire_jeu(p, i):
@@ -56,6 +58,7 @@ def feu(im, t, x, y, m, k):
         r = np.random.default_rng(j); z = (t * r.uniform(.3, .6) + r.random()) % 1; px, py = x + m * (r.normal(0, .12) + .12 * math.sin(t * 3 + j) * z), y - m * (.35 + 1.5 * z); cv2.circle(im, (int(px), int(py)), max(1, int(m * .006)), (.15, .55 * (1 - z), 1. * (1 - z)), -1, cv2.LINE_AA) if 0 < px < W and py > 0 else None
     return halo(im, x, y - m * .25, m * .38, (1., .42, .10), (.42 + .05 * math.sin(t * 11)) * k)
 ZO = dict(sept=(1.02, 1.12), volee=(1.12, 1.02), grande=(1.02, 1.14), brigitte=(1.02, 1.10), numero=(1.0, 1.08), champ1=(1.10, 1.02), large=(1.14, 1.03), petite=(1.02, 1.12), chapeau=(1.02, 1.12), pont=(1.10, 1.02), camp1=(1.0, 1.10), rai=(1.0, 1.14), judas=(1.0, 1.28), eteint=(1.0, 1.05), pourquoi=(1.02, 1.12), ramener=(1.02, 1.12), silhouette=(1.0, 1.08), temps=(1.0, 1.16), quai1=(1.12, 1.0), grimpe=(1.0, 1.12), ville=(1.14, 1.0), lui=(1.0, 1.22), deuxfois=(1.35, 1.02), grave=(1.02, 1.16), ferme=(1.0, 1.16), pense=(1.0, 1.16), ensemble=(1.30, 1.0), bas2=(1.16, 1.0), monte=(1., 1.05), fl1=(1.04, 1.10), fl2=(1.04, 1.12), fl3=(1.0, 1.06), stupeur=(1.0, 1.16), sommation=(1.0, 1.14), leve2=(1.0, 1.12), main2=(1.0, 1.12), mainor=(1.0, 1.14)); ALT = [(1.02, 1.07), (1.08, 1.02)]
+LEVE = dict(eteint=1., pourquoi=.95, ramener=1., serrure=.35, nuit10=.4, noire1=.35)
 TREM = dict(glisse=5, tombe=9, secousse=16, epee=4, choc=14, avance=4, murs=6, saut=5, chute=14, peur=3, descente=4, leve=4)
 def panoramique(p, t, u):
     """position verticale (0 = haut, 1 = bas) dans un décor plus haut que l'écran"""
@@ -75,7 +78,8 @@ def image(i):
         o = ombre(p, min(i, round(p['b'] * FPS) - 1)); im = im * (1 - o) if o is not None else im
         q = cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC); b = cv2.GaussianBlur(q, (0, 0), 1.6); c = np.clip(q[..., :3] + .38 * (q[..., :3] - b[..., :3]) * q[..., 3:], 0, 1); a = np.clip(q[..., 3:], 0, 1)
         if n == 'temps': k = pr(t, 84.5, 86.4); m = pr(t, 86.0, 88.0); c = c * ((1 - k) * np.array([.42, .26, .20], np.float32) + k * ((1 - m) * np.array([.70, .68, .95], np.float32) + m))
-        if n == 'eteint': k = pr(t, 68.95, 69.5); c = c * (1 + k * np.array([2.2, 1.5, 1.1], np.float32)) + a * k * np.array([.035, .02, .012], np.float32)
+        if n in LEVE:       # débouche les visages dans la nuit
+            k = LEVE[n] * (pr(t, 68.95, 69.5) if n == 'eteint' else 1); u_ = c / np.maximum(a, .02); l = u_.max(2, keepdims=True); v = np.maximum(l, .004) ** (1 - .42 * k) * (1 + .12 * k); u_ = u_ * v / np.maximum(l, .004); g = u_.mean(2, keepdims=True); c = np.clip(g + (u_ - g) * (1 - .42 * k), 0, 1) * a
         im = im * (1 - a) + c
     if p['feu']: x, y, m = p['feu']; im = feu(im, t, x, y, m, 1 - pr(t, 68.95, 69.45) if n == 'eteint' else 1.)
     if n == 'eteint' and t > 69.1:      # filet de fumée
