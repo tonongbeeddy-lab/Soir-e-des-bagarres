@@ -62,6 +62,14 @@ Le taxi-brousse jaune, sur la place de l'Amazone (à gauche, au bord de la route
 
 `js/savalou.js` construit la ville à l'arrivée seulement ; ses modèles (`assets/savalou.*`, `tools/build_savalou.py`) ne sont téléchargés qu'au premier voyage (valeur 2 dans `js/poids.js`). Une autre ville se fait sur le même modèle. Le marché de Gbégamey (`assets/gbegamey.*`) est posé à Cotonou, entre l'aéroport et la ville.
 
+### Porto-Novo
+Le même taxi-brousse (choix de la ville au moment de monter) emmène à Porto-Novo : place et statue du roi Toffa, Grande Mosquée, musée international du vodun, festival des masques (Zangbéto, Egungun, Guèlèdè, tambours, tribunes), pontons de bois et jardins maraîchers, deux ponts sur la lagune, grand marché, maisons afro-brésiliennes. Les zémidjans y roulent en chemise bleue. On peut aussi aller directement d'une ville à l'autre.
+
+`js/voyage.js` gère les trajets pour toutes les villes ; `js/portonovo.js` et `js/savalou.js` décrivent chacune la leur. Modèles : `assets/portonovo.*`, fabriqués par `tools/build_portonovo.py`.
+
+### Matières photographiées
+Sols, murs, bois, tuiles, écorces et nuages viennent de photos libres de droits (Poly Haven, licence CC0), réunies par `tools/build_photo.py` dans `assets/ph_*.webp` et chargées après l'accueil (`photos()` dans `js/pack.js`). Avant leur arrivée, le jeu affiche ses matières calculées.
+
 ### Godomey, le ghetto
 Au bord de la mer, au sud-est du marché Dantokpa (« Ghetto » dans la carte) : immeubles de briques à escaliers de secours, graffitis, piste de breakdance avec gros poste, fumeurs, skatepark, panier de basket, échoppes de tôle.
 - Sur la piste en damier : **Faire du breakdance** (le cercle applaudit et jette des pièces) ; bouger pour arrêter.

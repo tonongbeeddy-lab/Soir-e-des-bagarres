@@ -364,6 +364,11 @@ function civil(sex, body, skin, ville) {
 }
 
 /** Silhouette figée dans une pose (conducteurs, passagers) : géométrie simple à répéter en grand nombre. */
+/** Version très légère d'une silhouette figée : sommets regroupés par petits cubes, même tampon, autre liste de triangles. */
+export function reduit(g, pas = .055) {
+  const p = g.attributes.position.array, u = g.attributes.uv, x = g.index.array, n = p.length / 3, M = new Map(), rep = new Uint32Array(n), D = []; for (let i = 0; i < n; i++) { const k = [0, 1, 2].map(j => Math.floor(p[i * 3 + j] / pas)), c = k.join() + '|' + Math.floor(u.getX(i) * 12) + ',' + Math.floor(u.getY(i) * 12), d = k.reduce((s, q, j) => s + (p[i * 3 + j] - (q + .5) * pas) ** 2, 0); let e = M.get(c); if (e === undefined) { M.set(c, e = D.length); D.push([d, i]); } else if (d < D[e][0]) D[e] = [d, i]; rep[i] = e; }
+  const o = [], vu = new Set(); for (let i = 0; i < x.length; i += 3) { const a = D[rep[x[i]]][1], b = D[rep[x[i + 1]]][1], c = D[rep[x[i + 2]]][1]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((q, r) => q - r).join(); if (vu.has(k)) continue; vu.add(k); o.push(a, b, c); } return new T.BufferAttribute(n > 65535 ? new Uint32Array(o) : new Uint16Array(o), 1);
+}
 export function baked(look, pose, opt = {}) {
   const h = new Human(look, { lod: opt.lod ?? 2, size: opt.size || 256 }); h.sitY = 0; h.play(pose, true, 99); if (opt.steer) h.steer = opt.steer; for (let i = 0; i < 30; i++) { h.seed = 0; h.update(.05, 0); } h.root.updateMatrixWorld(true); h.mesh.skeleton.update();
   const g0 = h.mesh.geometry, g = new T.BufferGeometry(), p = g0.attributes.position, P = new Float32Array(p.count * 3), v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); h.mesh.applyBoneTransform(i, v); v.toArray(P, i * 3); }

@@ -62,7 +62,7 @@ export class Garage {
     // conducteurs et passagers figés au volant
     const civ = () => { const L = randomLook(); L.hat = L.hat === 'casquette' ? null : L.hat; return L; }; this.riders = [];
     const add = (L, p, n) => { const b = baked(L, p); const m = new T.InstancedMesh(b.geo, b.mat, n); m.frustumCulled = false; m.castShadow = true; m.count = 0; scene.add(m); quandPrete(L, () => { const n = baked(L, p); m.geometry = n.geo; m.material = n.mat; }); this.riders.push({ m, k: 0 }); return this.riders.length - 1; };
-    this.R = { car: [add(civ(), 'volant', 10), add(civ(), 'volant', 10), add(civ(), 'volant', 10)], pol: [add(randomLook('police'), 'volant', 8)], benne: [add(randomLook('police'), 'passager', 12)], zem: [add(randomLook('zem'), 'moto', 14), add(randomLook('zem'), 'moto', 14)], pas: [add(civ(), 'passager', 14), add(civ(), 'passager', 14)] };
+    this.cavalier = add; this.R = { car: [add(civ(), 'volant', 10), add(civ(), 'volant', 10), add(civ(), 'volant', 10)], pol: [add(randomLook('police'), 'volant', 8)], benne: [add(randomLook('police'), 'passager', 12)], zem: [add(randomLook('zem'), 'moto', 14), add(randomLook('zem'), 'moto', 14)], pas: [add(civ(), 'passager', 14), add(civ(), 'passager', 14)] };
   }
   add(k, x, z, yaw, col) { const v = new Veh(k, x, z, yaw, col); this.list.push(v); return v; }
   remove(v) { const i = this.list.indexOf(v); if (i >= 0) this.list.splice(i, 1); }

@@ -22,14 +22,24 @@ export async function loadPack(name) {
     const get = ([o, n, t]) => new TY[t](b, o, n), q = get(e.pos), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = q[i] * e.s + e.o[i % 3];
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(get(e.nrm), 3, true));
     g.setAttribute('col', new T.BufferAttribute(get(e.col), 3, true)); g.setAttribute('prp', new T.BufferAttribute(get(e.prp), 4)); g.setIndex(new T.BufferAttribute(get(e.idx), 1));
-    g.computeBoundingSphere(); g.computeBoundingBox(); for (const l of ['lod', 'lod2']) if (e[l]) g.userData[l] = new T.BufferAttribute(get(e[l]), 1); GEO[k] = g; if (e.meta) META[k] = e.meta;
+    g.computeBoundingSphere(); g.computeBoundingBox(); for (const l of ['lod', 'lod2']) if (e[l]) g.userData[l] = new T.BufferAttribute(get(e[l]), 1); if (/^(palmier|cocotier|raphia|arbre|manguier|sv_feuillu\d|pn_bananier)$/.test(k)) { const a = g.attributes.prp, w = /pal|coco|raph/.test(k) ? 29 : 30; for (let i = 0; i < a.count; i++) if (!a.getW(i)) a.setW(i, w); } /* troncs : écorce photographiée */ GEO[k] = g; if (e.meta) META[k] = e.meta;
   }
 }
 // Bruit prêt à lire : une seule lecture par la carte graphique au lieu de huit calculs par pixel.
 const oct = n => { const a = new Uint8Array(n); let s = 1337; for (let i = 0; i < n; i++) { s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; a[i] = (s ^ s >>> 13) >>> 8 & 255; } return a; };
 const bruit = (t, ...d) => { t.format = T.RedFormat; t.type = T.UnsignedByteType; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = T.RepeatWrapping; if (d.length) t.wrapR = T.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
 export const B3 = { value: bruit(new T.Data3DTexture(oct(32768), 32, 32, 32), 3) }, B2 = { value: bruit(new T.DataTexture(oct(65536), 256, 256)) };
-export const U = { uB3: B3, uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 }, uDet: { value: 1 } };
+export const U = { uB3: B3, uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 }, uDet: { value: 1 }, uPA: { value: new T.DataArrayTexture(new Uint8Array(4), 1, 1, 1) }, uPh: { value: 0 } }; U.uPA.value.needsUpdate = true;
+export const CIEL = { uCi: { value: null }, uCiK: { value: 0 } };
+const image = async u => { const l = URL.createObjectURL(await lis(u + '.webp')), i = new Image(); try { await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = l; }); return i; } finally { URL.revokeObjectURL(l); } }, repos = () => new Promise(r => setTimeout(r, 8));
+/** Matières photographiées : murs, bois, tuiles, pierre (tableau de textures), sols et nuages. Avant leur arrivée, le jeu garde ses matières calculées. */
+export async function photos(q, sols) {
+  const n = q === 'bas' ? 256 : 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }), [m, h, s, r, ci] = await Promise.all(['ph_murs', 'ph_murs_h', 'ph_sols', 'ph_sols_n', 'ph_ciel'].map(image)), d = new Uint8Array(n * n * 4 * 12);
+  for (let k = 0; k < 12; k++) { const f = i => { g.drawImage(i, k % 4 * 512, (k >> 2) * 512, 512, 512, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; }, o = k * n * n * 4; d.set(f(m), o); const a = f(h); for (let i = 0; i < a.length; i += 4) d[o + i + 3] = a[i]; await repos(); }
+  const t = new T.DataArrayTexture(d, n, n, 12); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = q === 'bas' ? 2 : 8; t.needsUpdate = true; U.uPA.value = t; U.uPh.value = 1;
+  for (let k = 0; k < 6; k++) { sols(k, [s, r].map((i, j) => { const e = document.createElement('canvas'), w = q === 'bas' || j ? 512 : 1024, S = j ? 512 : 1024; e.width = e.height = w; e.getContext('2d').drawImage(i, k % 3 * S, (k / 3 | 0) * S, S, S, 0, 0, w, w); return e; })); await repos(); }
+  let im = ci; if (q === 'bas') { im = document.createElement('canvas'); im.width = 2048; im.height = 1024; im.getContext('2d').drawImage(ci, 0, 0, 2048, 1024); } const y = new T.Texture(im); y.format = T.RedFormat; y.wrapS = T.RepeatWrapping; y.minFilter = y.magFilter = T.LinearFilter; y.generateMipmaps = false; y.needsUpdate = true; CIEL.uCi.value = y; CIEL.uCiK.value = 1;
+}
 // kind : 'laque' (véhicules), 'mat' (bâtiments, monuments)
 export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false, camo = false, brique = false } = {}) {
   const m = new T.MeshStandardMaterial({ side, transparent: glass, opacity: glass ? .62 : 1, depthWrite: !glass, envMapIntensity: glass ? 1.5 : 1 });
@@ -54,21 +64,36 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; varying vec3 vL; uniform float uTime,uNight,uDet,uGr;
       float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-      uniform sampler3D uB3; float vn(vec3 x){vec3 i=floor(x),f=x-i;f=f*f*(3.-2.*f);return texture(uB3,(i+f+.5)/32.).r;}`)
+      uniform mediump sampler2DArray uPA; uniform float uPh; const float TL[12]=float[12](2.6,2.4,3.,1.05,2.3,1.6,1.4,2.3,3.4,1.1,1.1,3.2), TB[12]=float[12](.006,.02,.008,.012,.05,.018,.014,.05,.05,.014,.03,.01); float phH=.5; vec3 phG=vec3(0.); uniform sampler3D uB3; float vn(vec3 x){vec3 i=floor(x),f=x-i;f=f*f*(3.-2.*f);return texture(uB3,(i+f+.5)/32.).r;}`)
       .replace('#include <color_fragment>', `diffuseColor.rgb=vC;
       #ifdef CAMO
       { vec3 q=vL.zyx*vec3(3.1,5.2,2.4)+7.3; float w=vn(q*.8+3.)*1.4, a=vn(q+w), b=vn(q*vec3(1.25,1.1,1.)+vec3(19.,5.,w*1.6)), c=vn(q*1.5+vec3(w*2.,31.,11.)); vec3 k=vec3(.035,.085,.33); k=mix(k,vec3(.13,.22,.56),smoothstep(.55,.58,c)); k=mix(k,vec3(.66,.72,.84),smoothstep(.62,.645,a)); k=mix(k,vec3(.008,.012,.05),smoothstep(.64,.665,b)); diffuseColor.rgb=mix(diffuseColor.rgb,vC*k,vP.z); }
       #endif
       #ifdef BRIQUE
-      if(vP.w>10.5&&vP.w<11.5&&abs(vWN.y)<.5){ vec2 b=vec2(dot(vW.xz,vec2(vWN.z,-vWN.x))/.44,vW.y/.15); b.x+=.5*mod(floor(b.y),2.); vec2 f=fract(b), i=floor(b), w=fwidth(b); float k=smoothstep(.9,.25,max(w.x,w.y)); vec2 j=smoothstep(vec2(.0),vec2(.05,.13)+w,min(f,1.-f)*vec2(1.,1.)); float m=j.x*j.y, r=h1(vec3(i,3.)); diffuseColor.rgb*=mix(1.,mix(1.,.72+.55*r,m),k); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.32,.28)*dot(vC,vec3(1.6)),(1.-m)*k*.75); }
+      if(uPh<.5&&vP.w>10.5&&vP.w<11.5&&abs(vWN.y)<.5){ vec2 b=vec2(dot(vW.xz,vec2(vWN.z,-vWN.x))/.44,vW.y/.15); b.x+=.5*mod(floor(b.y),2.); vec2 f=fract(b), i=floor(b), w=fwidth(b); float k=smoothstep(.9,.25,max(w.x,w.y)); vec2 j=smoothstep(vec2(.0),vec2(.05,.13)+w,min(f,1.-f)*vec2(1.,1.)); float m=j.x*j.y, r=h1(vec3(i,3.)); diffuseColor.rgb*=mix(1.,mix(1.,.72+.55*r,m),k); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.32,.28)*dot(vC,vec3(1.6)),(1.-m)*k*.75); }
       #endif
+      if(uPh>.5){ float ly=-1., kf=1.; bool lo=false, sw=false; if(vP.w>19.5){ ly=vP.w-20.; lo=true; if(ly>19.5){ ly-=20.; sw=true; } }
+        #ifdef BRIQUE
+        else if(vP.w>10.5&&vP.w<11.5) ly=6.;
+        #endif
+        else if(GRAIN>0.&&vP.w<.5&&vP.y<.3&&vP.x>.45){
+          #ifdef FACADE
+          ly=vP.z>.5?0.:2.;
+          #else
+          { float mx=max(vC.r,max(vC.g,vC.b)), mn=min(vC.r,min(vC.g,vC.b)); if(vP.z>.5||mx-mn<.45*mx){ ly=2.; kf=.7; } } /* meubles peints : lisses */
+          #endif
+        }
+        if(ly>-.5){ vec3 P=lo?vL:vW, px=dFdx(P), py=dFdy(P), n=abs(cross(px,py)); vec2 u,a,b; if(n.y>max(n.x,n.z)){ u=P.xz; a=px.xz; b=py.xz; } else if(n.x>n.z){ u=P.zy; a=px.zy; b=py.zy; } else { u=P.xy; a=px.xy; b=py.xy; } if(sw){ u=u.yx; a=a.yx; b=b.yx; }
+          int li=int(ly+.5); float s=1./TL[li]; vec4 t=textureGrad(uPA,vec3(u*s,ly),a*s,b*s); diffuseColor.rgb*=mix(vec3(1.),4.*t.rgb*t.rgb,kf); phH=t.a; float am=TB[li]*kf; if(uDet>.5){ phG=vec3(textureGrad(uPA,vec3((u+a)*s,ly),a*s,b*s).a-t.a,textureGrad(uPA,vec3((u+b)*s,ly),a*s,b*s).a-t.a,1.)*vec3(am,am,1.); } else phG=vec3(dFdx(t.a)*am,dFdy(t.a)*am,1.); } }
       if(GRAIN>0.){ float g=vn(vW*3.)*.5+vn(vW*11.)*.3+vn(vW*31.)*.2; float run=vn(vec3(vW.x*2.3+vW.z*2.3,vW.y*.22,vW.z*.4)); diffuseColor.rgb*=1.+GRAIN*(g-.5)*1.5; 
         #ifdef FACADE
         float grime=smoothstep(.55,.95,run)*.34+smoothstep(1.4,0.,vW.y-vn(vW*1.7)*.9)*.34; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.12,.08),grime*vP.z*GRAIN*2.); 
         #endif
       }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vP.x; if(GRAIN>0.) roughnessFactor=clamp(roughnessFactor+(vn(vW*5.)-.5)*GRAIN*.6,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vP.y;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vP.x; if(GRAIN>0.) roughnessFactor=clamp(roughnessFactor+(vn(vW*5.)-.5)*GRAIN*.6,.04,1.); if(phG.z>.5) roughnessFactor=clamp(roughnessFactor+(.5-phH)*.22,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vP.y;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if(phG.z>.5){ vec3 sX=dFdx(-vViewPosition), sY=dFdy(-vViewPosition), r1=cross(sY,normal), r2=cross(normal,sX); float dt=dot(sX,r1); normal=normalize(abs(dt)*normal-sign(dt)*(phG.x*r1+phG.y*r2)*(gl_FrontFacing?1.:-1.)); }
+      if(vP.w>6.5&&vP.w<7.5) normal=normalize(normal*.55+(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
       if(GRAIN>0.&&uDet>.5&&vP.y<.4){ float dv=length(vViewPosition), pr=smoothstep(22.,3.,dv); if(pr>.01){ vec3 q=vW*46.; float n0=vn(q), k=.5; vec3 gr=vec3(vn(q+vec3(k,0.,0.))-n0,vn(q+vec3(0.,k,0.))-n0,vn(q+vec3(0.,0.,k))-n0); gr-=vWN*dot(gr,vWN); normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*pr*(.12+GRAIN*.5)*smoothstep(.30,.75,vP.x)*.5); diffuseColor.rgb*=1.+(n0-.5)*.14*pr; } }`)
       .replace('#include <emissivemap_fragment>', `float e=vP.w; vec3 em=vec3(0.);
       if(e>.5&&e<1.5) em=vec3(1.,.86,.62)*(.05+uNight*7.); else if(e>1.5&&e<2.5) em=vec3(1.,.03,.02)*(.03+uNight*1.6+max(0.,vAux-1.)*3.);

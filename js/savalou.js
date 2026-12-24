@@ -3,18 +3,18 @@
 import * as T from 'three';
 import { GEO, Lot, ombreLegere, packMat, loadPack, U, B2 } from './pack.js';
 import * as W from './monde.js';
-import { baked, completes } from './humains.js';
-import { reseau, SAY, ZONES } from './ia.js';
+import { baked } from './humains.js';
+import { ZONES } from './ia.js';
 import * as Intro from './intro.js';
 const { sin, cos, hypot, atan2, PI, min, max, abs, floor } = Math, H2 = PI / 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k, sm = k => ss(0, 1, k);
-export const Z0 = -4200, V = { on: 0, pret: 0, g: null }; let X, G, p, autos = [], garde = null, nappes = [], brume = 0, clair, eclat, monde0;
+export const Z0 = -4200, V = { on: 0, pret: 0, g: null }; let X, G, p, nappes = [], brume = 0, clair, eclat;
 const rng = (s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296))(1557), pick = l => l[rng() * l.length | 0];
 const hh = (x, y) => { const s = sin(x * 127.1 + y * 311.7) * 43758.5453; return s - floor(s); }, nz = (x, y) => { const i = floor(x), j = floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const a = hh(i, j), b = hh(i + 1, j), c = hh(i, j + 1), d = hh(i + 1, j + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 
 // ------------------------------------------------------------------ lieux
-export const GARE = [-88, 163.4, H2], TAXI = [13.6, 165 + Z0, PI], ARRIVEE = [10, 171];
+const TAXI = [13.6, 165 + Z0, PI], ARRIVEE = [10, 171];
 const PORTAIL = [-36, 15], ARBRE = [-64, 36], ROND = [0, 110], PANTHEON = [95, -101], SOCLE = [-95, 135], GUEULE = [-222, 15], HACHE = [-112, -99], STADE = [112, 15], CASC = [330, 20], DOME = [-118, -215, 92, 58];
-export const NOMS = [['Rond-point de Savalou', ...ROND], ['Palais royal', -36, 15], ['Musée du palais', -100, 15], ['Panthéon panafricain', 95, -96], ['Roi au buffle', -95, 129], ['Gueule de la panthère', -212, 15], ['Statue à la hache', -112, -93], ['Stade omnisports', ...STADE], ['Colline aux vasques', DOME[0], DOME[1]], ['La cascade', 310, 20], ['Taxi-brousse', 13.6, 165]].map(([n, x, z]) => [n, x, z + Z0]);
+const NOMS = [['Rond-point de Savalou', ...ROND], ['Palais royal', -36, 15], ['Musée du palais', -100, 15], ['Panthéon panafricain', 95, -96], ['Roi au buffle', -95, 129], ['Gueule de la panthère', -212, 15], ['Statue à la hache', -112, -93], ['Stade omnisports', ...STADE], ['Colline aux vasques', DOME[0], DOME[1]], ['La cascade', 310, 20], ['Taxi-brousse', 13.6, 165]].map(([n, x, z]) => [n, x, z + Z0]);
 const COLLINES = [DOME, [127, -228, 104, 72], [-372, -70, 118, 60], [-365, 212, 115, 45], [415, 262, 100, 50], [-132, -425, 112, 78], [172, -430, 140, 92], [-480, -260, 160, 98], [480, -270, 170, 104], [8, -572, 165, 118], [-520, 80, 105, 62], [-440, 450, 150, 74], [215, 500, 125, 56], [520, 470, 130, 80]];
 const RIVE = [[312, 22], [290, 42], [264, 98], [276, 168], [252, 258], [270, 400], [256, 640]], VASQUES = [[-124, -219, 4.6], [-113, -208, 3.4], [-108, -222, 2.8]];
 const dRive = (x, z) => { let m = 1e9; for (let i = 1; i < RIVE.length; i++) { const [a, b] = RIVE[i - 1], [c, d] = RIVE[i], u = cl(((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)); m = min(m, hypot(a + (c - a) * u - x, b + (d - b) * u - z)); } return m; };
@@ -141,7 +141,7 @@ function rues() {
   const lamp = (x, z, r) => { put('lampadaire', x, z, r, null, 1, .02); pole(x, z, .14); lampes.push([x + sin(r) * 1.9, z + cos(r) * 1.9]); }, lampes = [], fil = []; for (let z = -60; z < 325; z += 34) if (abs(z - 110) > 22) lamp(-8.9, z, H2); for (const s of [1, -1]) for (let x = 36; x < 180; x += 36) { lamp(s * x, 101.2, 0); lamp(s * x, -71.2, PI); } for (const [x, z, r] of [[-40, 3, -H2], [-40, 27, -H2], [-90, 3, H2], [-90, 27, H2]]) lamp(x, z, r);
   let a = null; for (let z = 330; z > -395; z -= 33) { if (abs(z - 110) < 14) continue; put('poteau', 9.2, z, 0, null, 1, 0); pole(9.2, z, .16); if (a !== null && a - z < 70) for (const o of [-.55, 0, .55]) for (let i = 0; i < 6; i++) for (const t of [i / 6, (i + 1) / 6]) fil.push(9.2 + o, 7.6 - 1.1 * 4 * t * (1 - t) * (a - z) / 60, mix(a, z, t)); a = z; }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(fil, 3)); V.g.add(new T.LineSegments(g, new T.LineBasicMaterial({ color: '#23211f', fog: true })));
-  clair = new T.InstancedMesh(W.World.halo.geometry, W.World.halo.material, lampes.length); lampes.forEach(([x, z], i) => clair.setMatrixAt(i, W.mat4(x, .2, z))); clair.frustumCulled = false; const h = new T.BufferGeometry(); h.setAttribute('position', new T.Float32BufferAttribute(lampes.flatMap(([x, z]) => [x, 8.5, z]), 3)); eclat = new T.Points(h, W.World.glow.material); V.g.add(clair, eclat); W.VILLE.lampes = lampes.map(([x, z]) => [x, z + Z0]);
+  clair = new T.InstancedMesh(W.World.halo.geometry, W.World.halo.material, lampes.length); lampes.forEach(([x, z], i) => clair.setMatrixAt(i, W.mat4(x, .2, z))); clair.frustumCulled = false; const h = new T.BufferGeometry(); h.setAttribute('position', new T.Float32BufferAttribute(lampes.flatMap(([x, z]) => [x, 8.5, z]), 3)); eclat = new T.Points(h, W.World.glow.material); V.g.add(clair, eclat); VILLE.lampes = lampes.map(([x, z]) => [x, z + Z0]);
   panneau('BIENVENUE À SAVALOU', 'Cité royale des Collines', -13.5, 4.1, 322, .25, 9, 3, '#0f5a3c', '#f2c417'); for (const s of [1, -1]) { put('banc', -13.5 + s * 3.2, 322, .25, null, .01); pole(-13.5 + s * 3.4, 322, .15, 5); } panneau('TAXI-BROUSSE', 'Savalou · Cotonou', 17.4, 3.1, 160, -H2, 4.6, 1.7, '#e2b32c', '#1c1d21');
   const pied = uni('#4a4d50', .5, .5), pg = new T.CylinderGeometry(.07, .07, 1, 8).translate(0, .5, 0); for (const [x, z, y] of [[-16.8, 322.8, 2.7], [-10.2, 321.2, 2.7], [17.5, 158, 2.3], [17.5, 162, 2.3]]) { const m = new T.Mesh(pg, pied); m.position.set(x, 0, z); m.scale.y = y; V.g.add(m); }
 }
@@ -153,49 +153,27 @@ function vue(x, z, k = 1, h = 0) { z -= Z0; h = max(0, h - haut(x, z)); const g 
 const pause = () => new Promise(r => setTimeout(r, 12));
 async function construit(q, dit) {
   V.g = new T.Group(); V.g.position.z = Z0; V.g.visible = false; X.scene.add(V.g); mats = { p: packMat({}), b: packMat({ grain: .35 }), v: packMat({ side: T.DoubleSide }), r: packMat({ grain: .5 }) }; W.windPatch(mats.v);
-  grille(q); W.VILLE.sol = sol; W.VILLE.pieds = pieds; W.VILLE.vue = vue; await pause(); terrain(); dit(.2); await pause(); routes(); await pause(); eau(); dit(.4); await pause(); royaume(); dit(.6); await pause(); loisirs(); const b = batiments(); dit(.75); await pause(); verdure(q, b); await pause(); rues(); lots(); carte(); dit(.9); await pause();
+  grille(q); await pause(); terrain(); dit(.2); await pause(); routes(); await pause(); eau(); dit(.4); await pause(); royaume(); dit(.6); await pause(); loisirs(); const b = batiments(); dit(.75); await pause(); verdure(q, b); await pause(); rues(); lots(); carte(); dit(.9); await pause();
   V.g.updateMatrixWorld(true); V.g.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.matrixAutoUpdate = false; });
 }
 
 // ------------------------------------------------------------------ carte
-export const MAP = { x0: -560, z0: -470 + Z0, w: 1120, h: 805, s: 1.4 }; let feuille;
+const MAP = { x0: -560, z0: -470 + Z0, w: 1120, h: 805, s: 1.4 }; let feuille;
 function carte() { const c = feuille = document.createElement('canvas'), s = MAP.s; c.width = MAP.w * s; c.height = MAP.h * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(-MAP.x0, -(MAP.z0 - Z0)); g.fillStyle = '#9aa35a'; g.fillRect(-700, -700, 1400, 1400); g.fillStyle = '#c08a5c'; g.fillRect(-236, -112, 472, 440); for (const D of COLLINES) { const q = g.createRadialGradient(D[0], D[1], 0, D[0], D[1], D[2]); q.addColorStop(0, '#c9b49c'); q.addColorStop(.45, '#a8947a'); q.addColorStop(.6, '#5f7a3a'); q.addColorStop(1, 'rgba(95,122,58,0)'); g.fillStyle = q; g.beginPath(); g.arc(D[0], D[1], D[2], 0, 7); g.fill(); } g.strokeStyle = '#4f97a0'; g.lineWidth = 8; g.lineJoin = 'round'; g.beginPath(); RIVE.forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a)); g.stroke(); g.fillStyle = '#4f97a0'; g.beginPath(); g.ellipse(326, 20, 19, 15, 0, 0, 7); g.fill(); for (const v of VASQUES) { g.beginPath(); g.arc(v[0], v[1], v[2], 0, 7); g.fill(); }
   g.fillStyle = '#b06a48'; g.fillRect(-150, -64, 114, 158); g.fillStyle = '#d9b48c'; g.fillRect(-36, -24, 28, 78); g.fillStyle = '#8d2f1c'; g.fillRect(-117, 5, 10, 20); g.fillRect(-94, 67, 20, 10); g.fillRect(-94, -47, 20, 10); g.fillStyle = '#a8261f'; g.beginPath(); g.ellipse(112, 15, 38, 74, 0, 0, 7); g.fill(); g.fillStyle = '#4f9a3c'; g.fillRect(87, -24, 50, 78); g.fillStyle = '#e3b32a'; g.fillRect(156, -8, 9, 46); g.fillStyle = '#a02a34'; g.fillRect(39, 3, 15, 28);
   g.strokeStyle = '#f3ead8'; g.lineWidth = 13; g.beginPath(); for (const [a, b] of L) { g.moveTo(N[a].x, N[a].z - Z0); g.lineTo(N[b].x, N[b].z - Z0); } g.stroke(); g.beginPath(); g.arc(0, 110, 14, 0, 7); g.lineWidth = 11; g.stroke(); g.fillStyle = '#d2551c'; g.beginPath(); g.arc(0, 110, 6, 0, 7); g.fill(); }
 
 // ------------------------------------------------------------------ voyage
-export function installe(c) {
-  X = c; G = c.G; p = G.p; const [x, z, r] = GARE, m = W.textPlane(4.6, 1.7, 1024, (g, a, b) => { g.fillStyle = '#e2b32c'; g.fillRect(0, 0, a, b); g.strokeStyle = '#1c1d21'; g.lineWidth = 12; g.strokeRect(14, 14, a - 28, b - 28); g.fillStyle = '#1c1d21'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 170px "Barlow Condensed",sans-serif'; g.fillText('TAXI-BROUSSE', a / 2, b * .4); g.font = '700 92px "Barlow Condensed",sans-serif'; g.fillText('Cotonou · Savalou', a / 2, b * .76); }, .2);
-  m.position.set(x + 7.6, 3, z + 3); m.rotation.y = PI; c.world.add(m); const pied = uni('#4a4d50', .5, .5), pg = new T.CylinderGeometry(.07, .07, 3, 8).translate(0, 1.5, 0); for (const s of [1, -1]) { const q = new T.Mesh(pg, pied); q.position.set(x + 7.6 + s * 2, 0, z + 3.1); c.world.add(q); W.addPole(x + 7.6 + s * 2, z + 3.1, .12, 4); } const v = G.garage.add('minibus', x, z, r, '#e2b32c'); v.parked = true; v.keep = 1; V.bus = v;
-}
+function installe(c) { X = c; G = c.G; p = G.p; }
 /** Marché de Gbégamey, à Cotonou, entre l'aéroport et la ville : posé une fois son fichier arrivé. */
 export const GBEGAMEY = [-393, -187];
 export async function marche(world) {
   await loadPack('gbegamey'); const [x, z] = GBEGAMEY, g = new T.BufferGeometry(), o = GEO.gbegamey; for (const k in o.attributes) g.setAttribute(k, o.attributes[k]); g.setIndex(o.userData.lod || o.index); g.boundingSphere = o.boundingSphere; const m = new T.Mesh(g, packMat({ flood: true })); m.position.set(x, -.16, z); m.castShadow = m.receiveShadow = true; m.updateMatrixWorld(true); world.add(m); W.chunks.push({ m, x, z, r: 30, d: 620, hi: o.index, lo: o.userData.lod, gros: 1 });
   ZONES.push([x - 27, z + 22, x + 27, z + 27], [x - 3, z - 17, x + 3, z + 17], [x - 27, z + 14.5, x + 27, z + 17]); const mur = (a, b, c, d, y) => W.addBox(x + a, z + b, c, d, 0, y); for (const s of [1, -1]) { for (const t of [1, -1]) { mur(t * 16.1, s * 18, 11.9, .25, 5); mur(s * 28, t * 10.2, .25, 7.8, 5); } for (let i = 0; i < 10; i++) W.addPole(x - 27.7 + i * 55.4 / 9, z + s * 19.5, .2, 5.4); for (let i = 0; i < 6; i++) W.addPole(x + s * 29.5, z - 17.7 + i * 35.4 / 5, .2, 5.4); } for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) mur(-21 + i * 8.4, -11 + j * 7.3, 2.25, .7, 1);
 }
-const PRIX = 1500, pres = () => { const [x, z] = V.on ? TAXI : GARE; return hypot(p.x - x, p.z - z) < 5.2; };
-export function action() { if (p.veh || p.inside || V.route || !pres()) return null; return [V.on ? 'Taxi pour Cotonou' : 'Taxi pour Savalou', () => { if (p.alert) return X.toast('Le chauffeur ne prend pas quelqu’un que la police cherche.', 3); if (G.mis && !V.on) return X.toast('Termine d’abord ta mission, puis reviens. En mode Balade, tu peux voyager quand tu veux.', 4.5); voyage(!V.on); }]; }
-let ecran; const dit = k => { ecran.lastElementChild.firstElementChild.style.width = Math.round(k * 100) + '%'; };
-async function voyage(aller) {
-  if (V.route) return; V.route = 1; G.fading = true; X.el.fondu.classList.add('on'); const prix = min(PRIX, max(0, X.save.argent)); if (!ecran) { ecran = document.createElement('div'); ecran.id = 'voyage'; ecran.innerHTML = '<b></b><span></span><i><u></u></i>'; document.body.append(ecran); } ecran.children[0].textContent = aller ? 'En route pour Savalou' : 'Retour à Cotonou'; ecran.children[1].textContent = prix ? 'Taxi-brousse · ' + X.fmt(prix) : 'Le chauffeur te prend gratuitement'; dit(.05); await new Promise(r => setTimeout(r, 380)); ecran.classList.add('on');
-  try {
-    if (aller && !V.pret) { await Promise.race([loadPack('savalou'), new Promise((_, no) => setTimeout(() => no(Error('trop long')), 90000))]); dit(.12); for (let i = 0; i < 100 && !completes(); i++) await new Promise(r => setTimeout(r, 150)); await construit(X.qualite, k => dit(.12 + k * .8)); V.pret = 1; }
-    if (prix) X.money(-prix); bascule(aller ? 1 : 0); if (aller) pose(...ARRIVEE, -.6); else { Object.assign(p, { x: GARE[0] + 5, z: GARE[1] - 1, yaw: 2.6 }); p.y = W.floorY(p.x, p.z); } vue(p.x, p.z); X.C.yaw = p.yaw; X.C.init = 0; X.C.real = null; await X.prepare(); dit(1); await new Promise(r => setTimeout(r, 250));
-  } catch (e) { console.warn('voyage', e); X.toast('Le taxi n’a pas pu partir : la connexion est trop faible. Réessaie.', 4); if (V.on && !aller || !V.on && aller) { } aller = false; }
-  ecran.classList.remove('on'); X.el.fondu.classList.remove('on'); G.fading = false; V.route = 0; X.persist(); if (aller) film();
-}
-/** Passe d'une ville à l'autre : véhicules, rues, carte et phrases des passants. */
-export function bascule(on) {
-  if (!!on === !!V.on) return; V.on = on; W.VILLE.on = on; V.g.visible = !!on; G.wp = null; G.aide = null; p.veh = null; const g = G.garage; if (on) { garde = g.list; if (!autos.length) autos = depose(); g.list = autos; } else { autos = g.list.filter(v => !v.ai); g.list = garde || g.list; garde = null; } reseau(on ? RES : null); X.plan(on ? MAP : null, feuille);
-  if (on) { X.scene.fog.near = 130; X.scene.fog.far = 1250; monde0 = SAY.parle; SAY.parle = DIRE; } else if (monde0) SAY.parle = monde0; for (const h of G.humans) if ((h.kind === 'civ' || h.kind === 'police') && h.on && !h.lock) { h.on = false; h.root.visible = false; } if (!on) for (const h of baigneurs) X.hide(h); else baigne(); clair.visible = eclat.visible = false; G.lp = null; G.lpT = 0; p.vx = p.vz = 0;
-}
-function depose() { const g = G.garage, a = g.list, l = g.list = []; for (const [k, x, z, r, c] of [['minibus', TAXI[0], TAXI[1] - Z0, PI, '#e2b32c'], ['minibus', 13.6, 175, PI, '#d9d6cb'], ['zem', 9.8, 153, -1.2], ['zem', 10, 155, -1.3], ['zem', -30, 32, 2.2], ['zem', -30, 34, 2.1], ['pickup', -12, 40, 0], ['quatre', -12, -8, PI], ['berline', 60, 120.4, H2], ['pickup', 199.5, 24, 0], ['quatre', 262, 30, H2], ['zem', 300, 48, .4], ['zem', -13, -190, .3]]) { const v = g.add(k, x, z + Z0, r, c); v.parked = true; } l[0].keep = 1; g.list = a; return l; }
+function depose() { const g = G.garage; for (const [k, x, z, r, c] of [['minibus', TAXI[0], TAXI[1] - Z0, PI, '#e2b32c'], ['minibus', 13.6, 175, PI, '#d9d6cb'], ['zem', 9.8, 153, -1.2], ['zem', 10, 155, -1.3], ['zem', -30, 32, 2.2], ['zem', -30, 34, 2.1], ['pickup', -12, 40, 0], ['quatre', -12, -8, PI], ['berline', 60, 120.4, H2], ['pickup', 199.5, 24, 0], ['quatre', 262, 30, H2], ['zem', 300, 48, .4], ['zem', -13, -190, .3]]) { const v = g.add(k, x, z + Z0, r, c); v.parked = true; } }
 const baigneurs = []; function baigne() { const L = [[317, 26, 'M', 'mains'], [321, 15, 'F', 'danse'], [313, 30, 'M', 'parle']]; L.forEach(([x, z, s, q], i) => { const h = baigneurs[i] ||= G.crowd.wrap(new X.Human({ ...X.randomLook(), sex: s, body: s === 'M' ? 'M3' : 'F1', outfit: s === 'M' ? 'torse' : 'short', tatou: 0, barbe: null, hair: s === 'M' ? 'ras' : 'tresses', over: null, hat: null, bottom: ['#1f5f9a', '#c9402e', '#d9a21c'][i] }, { lod: 1, size: 512 }), 'perso'); h.lock = 1; G.crowd.place(h, x, z + Z0, atan2(306 - x, 22 - z)); h.st = 'pose'; h.cd = 1e9; h.look2 = 1; h.vh = 1; h.y = -1.15; h.fixe = 1; h.play(q, true); h.emote('joie', 0, .9); }); }
-/** Retour immédiat (prison, histoire, nouvelle partie). */
-export const rentre = () => { if (V.on) bascule(0); };
-function pose(x, z, yaw, vu = true) { Object.assign(p, { x, z: z + Z0, yaw, vx: 0, vz: 0, vy: 0, speed: 0 }); p.y = pieds(p.x, p.z); p.h.root.visible = vu; }
-function film() {
+function film(pose) {
   const h0 = G.h; if (G.h > 18.2 || G.h < 6.5) G.h = 9.5; const v = G.garage.add('minibus', 2.9, 330 + Z0, PI, '#e2b32c'); v.driver = G.garage.R.car[0]; v.keep = 1; const roule = (a, b) => (t, k, dt) => { const z = mix(a, b, k); v.v = (a - b) / 6; v.spin += v.v * dt / (v.m.r || .3); v.x = 2.9; v.z = z + Z0; v.yaw = PI; v.vx = v.vz = 0; v.y = pieds(v.x, v.z); };
   const c = f => (k, t) => { const a = f(sm(k), t); a[2] += Z0; a[5] += Z0; return a; };
   Intro.joue([
@@ -206,8 +184,9 @@ function film() {
   ], () => { const l = G.garage.list, i = l.indexOf(v); if (i >= 0) l.splice(i, 1); G.h = h0; pose(...ARRIVEE, PI - .35); X.C.yaw = p.yaw; X.toast('Bienvenue à Savalou ! Le taxi jaune te ramène à Cotonou quand tu veux.', 6); });
 }
 /** Bruit de la chute d'eau : distance, comme pour la mer. */
-export const chute = () => hypot(p.x - 340, p.z - Z0 - 20) * .9;
-export function vie(dt) {
-  if (!V.on) return; clair.visible = eclat.visible = U.uNight.value > .02; if (p.inside) return; const a = 545, zb = 540; const o = p.veh || p; if (abs(o.x) > a || o.z - Z0 > 440 || o.z - Z0 < -zb) { o.x = cl(o.x, -a, a); o.z = cl(o.z, Z0 - zb, Z0 + 440); o.vx *= .5; o.vz *= .5; if ((V.dit = (V.dit || 0) - dt) < 0) { V.dit = 6; X.toast('La brousse continue sans fin. Reviens vers Savalou.', 2.5); } }
+const chute = () => hypot(p.x - 340, p.z - Z0 - 20) * .9;
+function vie(dt) {
+  clair.visible = eclat.visible = U.uNight.value > .02; if (p.inside) return;
   if ((brume -= dt) < 0 && hypot(p.x - 330, p.z - Z0 - 20) < 90) { brume = .09; for (const [[x, z], w] of nappes) X.puff(x + (Math.random() - .5) * w * 2, W.WATER + .3, z + Z0 + (Math.random() - .5) * w * 2, { col: '#eef6f6', g0: .5, g1: 2.6, d: 1.3, a: .3, v: 1.4 }); }
 }
+export const VILLE = { nom: 'Savalou', mot: 'Cité royale des Collines : palais, cascade, statues', Z0, V, packs: ['savalou'], TAXI, ARRIVEE, NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, vue, installe, construit, depose, film, vie, bruit: chute, bord: [-545, -540, 545, 440], loin: 'La brousse continue sans fin. Reviens vers Savalou.', entre: baigne, sort() { for (const h of baigneurs) X.hide(h); clair.visible = eclat.visible = false; } };
