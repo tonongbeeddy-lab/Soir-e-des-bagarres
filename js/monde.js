@@ -12,7 +12,7 @@ const ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); retur
 
 // ------------------------------------------------------------------ relief
 /** Deuxième ville (js/savalou.js), loin au nord : son sol, son décor et ses lampadaires prennent la place de ceux de Cotonou. */
-export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null }, AILLEURS = -3000;
+export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null, ouest: null }, AILLEURS = -3000;
 export function groundH(x, z) {
   if (z < AILLEURS && VILLE.sol) return VILLE.sol(x, z);
   let h = 0; if (z > SEA - 14) h = -.05 * (z - SEA + 14) - .004 * Math.max(0, z - SEA + 4) ** 2;
@@ -21,8 +21,10 @@ export function groundH(x, z) {
   return z > 236 ? Math.max(h, fondY(x, z)) : Math.max(h, -4);
 }
 const inArche = (x, z) => Math.abs(x + 480) < 22 && z > 158 && z < 222;
-export function floorY(x, z) { // sol sous les pieds, trottoirs compris
+/** Sol sous les pieds, trottoirs compris. y : hauteur de celui qui demande, pour savoir s'il est sur un pont ou dessous. */
+export function floorY(x, z, y) {
   if (z < AILLEURS && VILLE.pieds) return VILLE.pieds(x, z); if (x > 322 && z > 90 && z < 150 && VILLE.coin) { const c = VILLE.coin(x, z); if (c) return c; }
+  if (x < -880 && z > -200 && VILLE.ouest) { const o = VILLE.ouest(x, z, y); if (o !== null) return o; }
   if (x < -375 || z > 110 || z < -414) { const l = lieuY(x, z); if (l !== null) return l; }
   if (inArche(x, z) ) { const dx = Math.abs(x + 480), dz = Math.abs(z - 203); if (dx < 12 && dz < 3.7) return 1.05; if (dx < 13 && dz < 4.5) return .7; return .06; }
   if (Math.abs(x) < 46 && z > 160 && z < 216) { const d = Math.max(Math.abs(x), Math.abs(z - 197)); return d < 13 ? 1 : .15; }
@@ -81,7 +83,7 @@ let NET = 16; // finesse des sols vus en biais
 const TEX = {}, MOY = { bitume: '.095', sable: '.40', terre: '.16', herbe: '.105', pave: '.36', brique: '.15' };
 // campagne vue du ciel : champs, haies, forêts, villages, rivières et lacs
 const FAR = `
-        float hr=max(smoothstep(-672.,-740.,vWp.z),smoothstep(-1050.,-1130.,vWp.x)*step(vWp.z,175.)); if(vWp.z<-436.){ float sv=nz(vWp.xz*.021)*.6+nz(vWp.xz*.09)*.4; float hv=dot(diffuseColor.rgb,vec3(.25,.6,.15)); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(3.1,2.15,.80),vec3(2.3,1.95,.62),nz(vWp.xz*.05))*hv,(.45+.5*smoothstep(.25,.7,sv))*smoothstep(-436.,-452.,vWp.z)*smoothstep(-760.,-690.,vWp.z)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.16,.075),smoothstep(.66,.78,nz(vWp.xz*.035+40.)*.7+nz(vWp.xz*.3)*.3)*smoothstep(-440.,-456.,vWp.z)*.9); }
+        float hr=max(smoothstep(-672.,-740.,vWp.z),smoothstep(-2000.,-2080.,vWp.x)*step(vWp.z,175.)); if(vWp.z<-436.){ float sv=nz(vWp.xz*.021)*.6+nz(vWp.xz*.09)*.4; float hv=dot(diffuseColor.rgb,vec3(.25,.6,.15)); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(3.1,2.15,.80),vec3(2.3,1.95,.62),nz(vWp.xz*.05))*hv,(.45+.5*smoothstep(.25,.7,sv))*smoothstep(-436.,-452.,vWp.z)*smoothstep(-760.,-690.,vWp.z)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.16,.075),smoothstep(.66,.78,nz(vWp.xz*.035+40.)*.7+nz(vWp.xz*.3)*.3)*smoothstep(-440.,-456.,vWp.z)*.9); }
         if(hr>.001){ vec2 q=vWp.xz; float w1=nz(q*.0011)*6.28; vec2 c1=floor(q/420.); float an=hh(c1)*1.6-.8; mat2 ro=mat2(cos(an),-sin(an),sin(an),cos(an)); vec2 f=ro*q/vec2(74.,46.), ci=floor(f), fr=fract(f); float k=hh(ci+c1*7.); vec3 ch=k<.28?vec3(.10,.19,.035):k<.5?vec3(.20,.27,.06):k<.66?vec3(.42,.34,.13):k<.8?vec3(.27,.15,.075):vec3(.07,.14,.03);
           ch*=.82+.30*sin(ro[0].x*q.x*2.2+(ro*q).y*1.7)*smoothstep(500.,60.,vVd); ch*=.75+nz(q*.03)*.5; float hd=min(min(fr.x,1.-fr.x)*74.,min(fr.y,1.-fr.y)*46.); ch=mix(vec3(.035,.075,.02),ch,smoothstep(1.2,3.4,hd));
           float fo=smoothstep(.50,.58,nz(q*.0042)*.62+nz(q*.017)*.26+nz(q*.07)*.12); ch=mix(ch,vec3(.028,.072,.018)*(.55+nz(q*.16)*.95),fo);
@@ -229,7 +231,11 @@ function details(x, z, k, haut) {
   for (const n in PRES) { const N = PRES[n], v = N.v; if (v.length > N.lot.n) v.sort((a, b) => a.d - b.d).splice(N.lot.n).forEach(o => o.q = false); N.lot.begin(); for (const o of v) N.lot.push(o.m, ...o.t); N.lot.end(); }
   for (const c of chunks) if (c.sale) { c.sale = 0; let ch = false; c.pr = 0; for (const o of c.l) { if (o.q !== o.pres) { ch = true; o.pres = o.q; } if (o.q) c.pr++; } if (ch) { c.lot.begin(); for (const o of c.l) if (!o.pres) c.lot.push(o.m, ...o.t); c.lot.end(); } }
 }
-export function cullChunks(x, z, k = 1, haut = 0) { if (VILLE.on) return VILLE.vue(x, z, k, haut); details(x, z, k, haut); const g = 1 + Math.min(1.6, haut / 90); for (const c of chunks) { const d = Math.hypot(c.x - x, c.z - z) - c.r; c.m.visible = d < c.d * k * g && !(haut > 60 && c.d < 160) && !(c.l && c.pr === c.l.length); if (c.lo) { const i = c.l ? c.lo2 && d + haut > (c.im ? 60 : 26) * k + 14 ? c.lo2 : c.lo : d + haut < (c.gros ? 8 : 26 * k) ? c.hi : c.lo; if (c.m.geometry.index !== i) c.m.geometry.setIndex(i); } } }
+/** Ajoute un secteur d'objets répétés posé après coup (js/calavi.js) : même gestion des détails que la ville. */
+export function secteur(lot, n, l, d, o, parent) {
+  lot.m.computeBoundingSphere(); const s = lot.m.boundingSphere, u = o.userData, c = { m: lot.m, x: s.center.x, z: s.center.z, r: s.radius, d }; if (u.lod) { lot.m.geometry.setIndex(u.lod); const im = n.startsWith('im_'); Object.assign(c, { lo: u.lod, lo2: u.lod2, lot, n, im, l: l.map(([m], i) => ({ m, t: [0, 1, 2, 3].map(j => lot.tint.array[i * 4 + j]), x: m.elements[12], z: m.elements[14], pres: false })) }); if (!PRES[n]) { const N = PRES[n] = { base: 7, pas: 22, mat: lot.m.material, v: [] }; N.lot = new Lot(o, N.mat, 30, parent, true, true); ombreLegere(N.lot.m, u.lod); } } chunks.push(c); px = 1e9; return c;
+}
+export function cullChunks(x, z, k = 1, haut = 0) { if (VILLE.on) return VILLE.vue(x, z, k, haut); details(x, z, k, haut); const g = 1 + Math.min(1.6, haut / 90); for (const c of chunks) { const d = Math.hypot(c.x - x, c.z - z) - c.r; c.m.visible = d < c.d * k * g && !(haut > 60 && c.d < 160) && !(c.l && c.pr === c.l.length); if (c.lo) { const i = c.l ? c.lo2 && d + haut > (c.im ? 60 : 26) * k + 14 ? c.lo2 : c.lo : d + haut < (c.gros ? 8 : 26 * k) ? c.hi : c.lo2 && d + haut > c.loin * k ? c.lo2 : c.lo; if (c.m.geometry.index !== i) c.m.geometry.setIndex(i); } } }
 
 export function windPatch(m) { const o = m.onBeforeCompile; m.onBeforeCompile = s => { o(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('float isT=', 'if(prp.w>6.5&&prp.w<7.5){ float w=sin(uTime*1.7+iM[3].x*.6+iM[3].z*.4+position.y*.35)*.6+sin(uTime*3.9+position.x*2.+iM[3].x)*.4; transformed.x+=w*.022*position.y; transformed.z+=w*.016*position.y; transformed.y+=w*.012*length(position.xz);} float isT='); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
       if(vP.w>6.5&&vP.w<7.5){ float fw=length(fwidth(vL)), k1=smoothstep(.30,.06,fw), k2=smoothstep(.09,.02,fw); float n1=vn(vL*5.+vSeed*.1), n2=vn(vL*17.); diffuseColor.rgb*=mix(1.,.34+1.32*n1,k1*.8)*mix(1.,.5+n2,k2*.7); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.08,.6),smoothstep(.55,.85,vn(vL*2.1+vSeed))*.5);

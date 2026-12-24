@@ -70,6 +70,14 @@ Le même taxi-brousse (choix de la ville au moment de monter) emmène à Porto-N
 ### Matières photographiées
 Sols, murs, bois, tuiles, écorces et nuages viennent de photos libres de droits (Poly Haven, licence CC0), réunies par `tools/build_photo.py` dans `assets/ph_*.webp` et chargées après l'accueil (`photos()` dans `js/pack.js`). Avant leur arrivée, le jeu affiche ses matières calculées.
 
+### Échangeur de Godomey et université d'Abomey-Calavi
+À l'ouest de Cotonou, au bout de la route côtière (aucun voyage à payer) : le viaduc à deux sens de l'échangeur de Godomey, sa bretelle en boucle, la voie du sol, la route de Ouidah, le village et le bas-fond. On roule et on marche dessus comme dessous. Plus loin, le campus : portail d'entrée, monument du cinquantenaire, facultés de droit et des lettres, rectorat, Maison de l'enseignant, chaire Unesco, résidence, bibliothèque, cantine, jardin botanique, ânes, et l'École supérieure Le Faucon juste avant l'entrée.
+
+- `js/echangeur.js` : tracé des voies, hauteurs du viaduc, réseau suivi par les voitures (calcul pur).
+- `js/calavi.js` : décor, collisions, éclairage, chargé quand le joueur approche.
+- `W.floorY(x, z, y)` : passer `y`, la hauteur de celui qui demande, pour distinguer le dessus et le dessous du pont.
+- Modèles : `assets/calavi.*`, fabriqués par `tools/build_calavi.py`.
+
 ### Godomey, le ghetto
 Au bord de la mer, au sud-est du marché Dantokpa (« Ghetto » dans la carte) : immeubles de briques à escaliers de secours, graffitis, piste de breakdance avec gros poste, fumeurs, skatepark, panier de basket, échoppes de tôle.
 - Sur la piste en damier : **Faire du breakdance** (le cercle applaudit et jette des pièces) ; bouger pour arrêter.

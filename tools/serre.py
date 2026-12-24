@@ -6,7 +6,7 @@ Début du flux : nombre de tableaux, taille du .bin, puis 6 entiers par tableau 
 « retour » refait les .bin."""
 import base64, json, re, sys, zlib
 import numpy as np
-NOMS = ['humains', 'filles', 'baron', 'heros', 'herost', 'vehicules', 'ville', 'engins', 'armes', 'lieux', 'saut', 'faune', 'rail', 'extra', 'sapin', 'pain', 'savalou', 'gbegamey', 'ghetto', 'portonovo']
+NOMS = ['humains', 'filles', 'baron', 'heros', 'herost', 'vehicules', 'ville', 'engins', 'armes', 'lieux', 'saut', 'faune', 'rail', 'extra', 'sapin', 'pain', 'savalou', 'gbegamey', 'ghetto', 'portonovo', 'calavi']
 TARD = set(re.findall(r"'(\w+)'", re.search(r'TARD = \[(.*?)\]', open('js/humains.js').read())[1]))
 W = {'uint16': 2, 'uint32': 4, 'int16': 2, 'uint8': 1, 'int8': 1}; U = {1: 'u1', 2: '<u2', 4: '<u4'}; I = {1: 'i1', 2: '<i2', 4: '<i4'}
 BRUT, ECART, NEUF, REF = 0, 1, 2, 3
