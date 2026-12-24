@@ -3,7 +3,7 @@ export const PERSOS = {
   sedjro: { nom: 'Tonton Sèdjro', L: { sex: 'M', body: 'M2', skin: '#432619', outfit: 'chemise', top: 3, bottom: 3, accent: '#e8e2d4', shoes: 'cuir', shoeColor: '#3a2418', hair: 'ras', hat: 'beret', hatColor: '#7a1f18' } },
   akouvi: { nom: 'Akouvi', L: { sex: 'F', body: 'F1', skin: '#5a3423', outfit: 'tailleur', top: 0, bottom: 0, accent: '#f5e9cf', shoes: 'cuir', shoeColor: '#6b2a1c', hair: 'tresses', hat: 'foulard', hatColor: 0 } },
   kpakpa: { nom: 'Kpakpa', L: { sex: 'M', body: 'M1', skin: '#2f1b12', outfit: 'salopette', top: '#d9a02b', bottom: '#2b3a55', accent: '#d9a02b', shoes: 'cuir', shoeColor: '#2a1c14', hair: 'ras', hat: 'casquette', hatColor: '#26292f' } },
-  boss: { nom: 'Le Baron Dossa', L: { sex: 'M', body: 'M2', skin: '#5a3423', outfit: 'veste', top: '#ece6d8', bottom: '#ece6d8', accent: '#8a1010', shoes: 'cuir', shoeColor: '#f0ebe0', hair: 'ras', hat: 'casquette', hatColor: '#ece6d8' } },
+  boss: { nom: 'Le Baron Dossa', L: { sex: 'M', body: 'M4', skin: '#8f5236', outfit: 'debardeur', top: '#7d8087', bottom: '#17181f', accent: '#cbb58e', shoes: 'baskets', shoeColor: '#1b1b1e', hair: 'ras', barbe: 'grosse', hat: 'bandana', hatColor: '#1b204e', acc: 'baron' } },
   dame: { nom: 'Vendeuse', L: { sex: 'F', body: 'F2', skin: '#432619', outfit: 'tailleur', top: 2, bottom: 2, accent: '#fbf0d8', shoes: 'cuir', shoeColor: '#4a2418', hair: 'afro', hat: 'foulard', hatColor: 2 } },
   chef: { nom: 'Cuisinière', L: { sex: 'F', body: 'F1', skin: '#6f432c', outfit: 'tee', top: '#c9402e', bottom: '#2b3a55', accent: '#fff', shoes: 'baskets', shoeColor: '#b9b3a6', hair: 'tresses', hat: null, hatColor: '#222' } },
 };
