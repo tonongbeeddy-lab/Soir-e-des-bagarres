@@ -153,3 +153,7 @@ Sans réglages, le jeu se joue sans compte et n'enregistre rien. Pour la version
 3. `node tools/site.mjs DOSSIER` prépare le site à déposer chez l'hébergeur, puis ajouter son adresse aux domaines autorisés de Firebase Authentication.
 
 `js/compte.js` gère la connexion et envoie le temps joué toutes les deux minutes. `admin.html` affiche les joueurs, les visites et les durées. Le droit de les lire est donné par les règles Firestore, pas par la page.
+
+## Boutons en verre
+
+`js/verre.js` dévie l'image du jeu derrière chaque bouton (loupe, léger arc-en-ciel, ombre) ; `css/jeu.css` dessine le reflet du bord et les icônes. Un bouton ajouté dans `#tact` est pris en compte tout seul. Réglage « Rapide », ou téléphone trop lent : le verre simple du CSS prend le relais.
