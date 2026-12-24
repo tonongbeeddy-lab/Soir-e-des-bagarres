@@ -24,6 +24,13 @@ Sers le dossier avec un serveur web simple, puis ouvre `index.html` :
 | Avion | Z gaz, S frein, Espace nez en haut, Maj nez en bas | Gaz, manette |
 | Sauter en parachute, ouvrir la voile | F en vol, puis E | Bouton jaune, puis bouton vert |
 
+## Ton visage dans le jeu
+
+À la création du personnage, « Créer avec ma photo » (puis Pause, « Mon visage » pour y revenir) fait un personnage qui te ressemble : forme du visage, teinte de peau, coiffure et barbe, à ajuster ensuite. La photo est lue sur l'appareil, elle n'est ni envoyée ni gardée ; seules des proportions restent dans la sauvegarde. Chacun utilise sa propre photo.
+
+- `js/avatar.js` lit la photo avec MediaPipe (`vendor/mediapipe/`, téléchargé seulement si on ouvre cet écran).
+- `js/visage.js` adapte la tête du personnage. `js/visage-ancres.js` vient de `node tools/build_visages.mjs`, à relancer si les têtes changent.
+
 ## Modes
 
 - Histoire : scène d'ouverture filmée, puis sept chapitres avec dialogues à choix. Un repère à l'écran montre toujours où aller. « Passer la scène » saute le film.

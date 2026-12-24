@@ -164,3 +164,7 @@ body:not(.deja) #titre nav{display:none}.deja #titre nav button{padding:12px 20p
 #tact .descend,.heli #tact .stop{display:none}.heli #tact .descend{display:block}.heli #tact #b-frein small{font-size:10px;letter-spacing:-.02em}
 #tact button.txt{padding:0;justify-content:center;justify-items:center}#tact button small{white-space:nowrap}
 @media (orientation:landscape){.touch.espace #action{bottom:calc(92px + env(safe-area-inset-bottom))}}
+
+/* visage du joueur à partir d'une photo */
+.moi button,.photo label{display:flex!important;align-items:center;gap:12px;width:100%;font-size:19px;cursor:pointer}.moi button{background:var(--mangue)!important;color:#2a1600;padding:15px 18px!important}.moi svg,.photo svg{width:27px;height:27px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.photo{gap:14px}.photo p{line-height:1.4;font-size:18px}.photo .note{color:var(--sable);font-size:16px}.photo label{justify-content:center;padding:16px 18px;border-radius:10px;font-weight:700}.photo label.fichier{padding:14px 18px}.photo input{position:absolute;width:1px;height:1px;opacity:0}.photo label:focus-within{outline:3px solid #fff}.photo .dit{min-height:2.8em;font-weight:700;color:var(--mangue)}.lit .photo label{opacity:.4;pointer-events:none}

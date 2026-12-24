@@ -8,6 +8,7 @@
 - **Photos des panneaux** : fournies par l'auteur du jeu, seulement recadrées et réduites.
 - **Coups de feu** (`sons/`) : découpés dans une vidéo fournie par l'auteur du jeu. Droits à vérifier avant toute diffusion commerciale.
 - **Firebase JS SDK** (Google), licence Apache 2.0, dans `vendor/firebase.min.js` : connexion et temps de jeu, chargé seulement dans la version avec comptes.
+- **MediaPipe** (Google), licence Apache 2.0, dans `vendor/mediapipe/` : outil de lecture 0.10.14 et modèles « Face Landmarker » et « Hair Segmenter ». Sert à créer son personnage avec sa photo, sur l'appareil du joueur.
 - **Blender** (`bpy`) et **meshoptimizer** ont servi à fabriquer les modèles. Ils ne sont pas livrés avec le jeu.
 
 Les robes, gilets, blazers, trenchs et sandales, la ville, les véhicules, les bâtiments, la statue, les missions, les autres sons et la radio sont faits pour ce jeu. Les lieux s'inspirent de Cotonou et de Ouidah, sans en être des copies exactes. Personnages et marques sont fictifs. Les voitures de luxe portent des noms inventés. Certaines armes gardent leur désignation usuelle, sans logo ni lien avec un fabricant.
