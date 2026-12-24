@@ -99,6 +99,12 @@ Le grand sapin de Noël de la place de l'Amazone vient de `tools/build_sapin.py`
 
 Après `build_vehicles.py`, `build_ville.py`, `build_engins.py`, `build_lieux.py`, `build_faune.py` ou `build_rail.py`, relance `build_lod_pack.mjs`. Termine toujours par `python3 tools/serre.py` puis `node tools/poids.mjs` : le jeu lit les `.txt` et la liste `js/poids.js`. Pour retrouver les `.bin`, lance `python3 tools/serre.py retour`.
 
+### Fluidité
+- Le décor a trois niveaux de détail (`lod`, `lod2` de `tools/build_lod_pack.mjs`). `details()` dans `js/monde.js` dessine en détail les objets proches, un par un ; le reste du secteur garde la version légère.
+- Les ombres des petits objets et des personnages proches sont dessinées avec la version légère (`ombreLegere`, `porteOmbre`).
+- Le bruit des sols, du ciel, de l'eau et des façades est lu dans deux petites textures (`B2`, `B3` dans `js/pack.js`). Les sols puis le ciel sont dessinés en dernier, seulement là où rien ne les cache.
+- Si l'image est lente, `frame()` découpe le temps en petits pas : le jeu garde sa vitesse. `regle()` ajuste la netteté et garde le réglage trouvé.
+
 ### Chargement
 
 `js/charge.js` télécharge d'abord ce qui sert à l'accueil (7 Mo). Les tenues de la liste `TARD` (`js/humains.js`) et les animaux arrivent pendant que le joueur est au menu ; s'il lance une partie avant la fin, l'écran de chargement revient le temps de finir. Une copie reste sur l'appareil : les visites suivantes ne retéléchargent que les fichiers changés (empreintes de `js/poids.js`).

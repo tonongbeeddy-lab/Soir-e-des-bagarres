@@ -22,10 +22,14 @@ export async function loadPack(name) {
     const get = ([o, n, t]) => new TY[t](b, o, n), q = get(e.pos), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = q[i] * e.s + e.o[i % 3];
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(get(e.nrm), 3, true));
     g.setAttribute('col', new T.BufferAttribute(get(e.col), 3, true)); g.setAttribute('prp', new T.BufferAttribute(get(e.prp), 4)); g.setIndex(new T.BufferAttribute(get(e.idx), 1));
-    g.computeBoundingSphere(); g.computeBoundingBox(); if (e.lod) g.userData.lod = new T.BufferAttribute(get(e.lod), 1); GEO[k] = g; if (e.meta) META[k] = e.meta;
+    g.computeBoundingSphere(); g.computeBoundingBox(); for (const l of ['lod', 'lod2']) if (e[l]) g.userData[l] = new T.BufferAttribute(get(e[l]), 1); GEO[k] = g; if (e.meta) META[k] = e.meta;
   }
 }
-export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 }, uDet: { value: 1 } };
+// Bruit prêt à lire : une seule lecture par la carte graphique au lieu de huit calculs par pixel.
+const oct = n => { const a = new Uint8Array(n); let s = 1337; for (let i = 0; i < n; i++) { s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; a[i] = (s ^ s >>> 13) >>> 8 & 255; } return a; };
+const bruit = (t, ...d) => { t.format = T.RedFormat; t.type = T.UnsignedByteType; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = T.RepeatWrapping; if (d.length) t.wrapR = T.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
+export const B3 = { value: bruit(new T.Data3DTexture(oct(32768), 32, 32, 32), 3) }, B2 = { value: bruit(new T.DataTexture(oct(65536), 256, 256)) };
+export const U = { uB3: B3, uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 }, uDet: { value: 1 } };
 // kind : 'laque' (véhicules), 'mat' (bâtiments, monuments)
 export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false } = {}) {
   const m = new T.MeshStandardMaterial({ side, transparent: glass, opacity: glass ? .62 : 1, depthWrite: !glass, envMapIntensity: glass ? 1.5 : 1 });
@@ -50,7 +54,7 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; uniform float uTime,uNight,uDet,uGr;
       float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-      float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+      uniform sampler3D uB3; float vn(vec3 x){vec3 i=floor(x),f=x-i;f=f*f*(3.-2.*f);return texture(uB3,(i+f+.5)/32.).r;}`)
       .replace('#include <color_fragment>', `diffuseColor.rgb=vC;
       if(GRAIN>0.){ float g=vn(vW*3.)*.5+vn(vW*11.)*.3+vn(vW*31.)*.2; float run=vn(vec3(vW.x*2.3+vW.z*2.3,vW.y*.22,vW.z*.4)); diffuseColor.rgb*=1.+GRAIN*(g-.5)*1.5; 
         #ifdef FACADE
@@ -74,6 +78,8 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
   m.customProgramCacheKey = () => 'pack' + (grain > 0) + glass + facade + flood; return m;
 }
 const M4 = new T.Matrix4(), C = new T.Color();
+/** L'ombre est dessinée avec la version légère : même silhouette, trois fois moins de triangles. */
+export function ombreLegere(m, lo) { if (!lo) return m; let hi; m.onBeforeShadow = (r, o, c, s, g) => { hi = g.index; g.index = lo; }; m.onAfterShadow = (r, o, c, s, g) => { g.index = hi; }; return m; }
 /** Lot d'instances mobiles : place(i, matrice), teinte(i, couleur, aux). */
 export class Lot {
   constructor(geo, mat, n, scene, cast = true, dyn = true, far = false) {

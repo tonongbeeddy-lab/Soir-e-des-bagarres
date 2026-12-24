@@ -243,13 +243,15 @@ export class Human {
     this.setLook(look, lod, size, mat);
   }
   /** Change le niveau de détail sans toucher au squelette ni aux couleurs. */
-  setLod(k) { if (k === this.lod) return; this.lod = k; this.mesh.geometry = geometry(this.L, k); this.mesh.castShadow = k < 2 || this.lod0 === 2; }
+  setLod(k) { if (k === this.lod) return; this.lod = k; this.mesh.geometry = geometry(this.L, k); this.porteOmbre(k < 2 || this.lod0 === 2); }
+  /** De près, l'ombre est dessinée par un double léger, invisible à l'image. */
+  porteOmbre(v) { const d = this.double; if (d) d.castShadow = d.visible = v && !this.lod; this.mesh.castShadow = v && !(d && !this.lod); }
   setLook(L, lod, size, mat) {
     if (enAttente(L)) { const v = L; L = proche(v); attente.push(() => { if (this.L === L && this.root.parent) { this.setLook(v, this.lod0, size, mat); } }); }
     this.L = L; this.lod = this.lod0 = lod; this.ample = { robe_soir: 5, robe_ete: 8, robe_boheme: 6, robe_droite: 1, robe_noire: 2 }[L.outfit] || (overOf(L) === 'manteau' ? 6 : overOf(L) ? 3 : 0); if (FILLE(L.body)) this.ample += L.body === 'F4' ? 5 : 3; if (L.body === 'M3') this.ample += 2; if (this.mesh) { this.mesh.removeFromParent(); if (!this.sharedMat) { this.mat.map.dispose(); this.mat.dispose(); } }
     this.rig = rig(L.body); this.b = this.rig.bones; this.mat = mat || material(L, size); this.sharedMat = !!mat;
     const m = new T.SkinnedMesh(geometry(L, lod), this.mat); m.add(this.rig.arr[0]); m.bind(new T.Skeleton(this.rig.arr, this.rig.inv), new T.Matrix4()); m.castShadow = true; m.frustumCulled = true; m.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.9); m.receiveShadow = !lod;
-    this.mesh = m; this.root.add(m); const J = H.bodies[L.body].joints, id = n => J[H.bones.indexOf(n)], d = (a, b) => Math.hypot(...id(a).map((v, i) => v - id(b)[i]));
+    this.mesh = m; this.root.add(m); this.double = null; if (!lod) { const o = this.double = new T.SkinnedMesh(geometry(L, 1), this.mat); o.bind(m.skeleton, new T.Matrix4()); o.boundingSphere = m.boundingSphere; let n; o.onBeforeRender = (r, s, c, g) => { n = g.drawRange.count; g.drawRange.count = 0; }; o.onAfterRender = (r, s, c, g) => { g.drawRange.count = n; }; m.add(o); this.porteOmbre(true); } const J = H.bodies[L.body].joints, id = n => J[H.bones.indexOf(n)], d = (a, b) => Math.hypot(...id(a).map((v, i) => v - id(b)[i]));
     this.Lt = d('thighL', 'shinL'); this.Ls = d('shinL', 'footL'); this.ah = id('footL')[1]; this.hip0 = id('hips')[1] - id('thighL')[1]; this.rootBone = this.rig.arr[0]; this.hipZ = id('hips')[2];
     this.idx = Object.fromEntries(H.bones.map((b, i) => [b, i])); this.root.scale.setScalar(this.scale);
   }
