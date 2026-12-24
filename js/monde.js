@@ -11,7 +11,10 @@ const rng = (s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 
 const ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 
 // ------------------------------------------------------------------ relief
+/** Deuxième ville (js/savalou.js), loin au nord : son sol, son décor et ses lampadaires prennent la place de ceux de Cotonou. */
+export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null }, AILLEURS = -3000;
 export function groundH(x, z) {
+  if (z < AILLEURS && VILLE.sol) return VILLE.sol(x, z);
   let h = 0; if (z > SEA - 14) h = -.05 * (z - SEA + 14) - .004 * Math.max(0, z - SEA + 4) ** 2;
   if (z < 80 && x > LAG - 8) h = Math.min(h, -ss(LAG - 8, LAG + 12, x) * ss(80, 55, z) * 3);
   if (x > -230 && z < RIV[1] + 7) h = Math.min(h, -ss(RIV[1] + 7, RIV[1] - 7, z) * ss(RIV[0] - 7, RIV[0] + 7, z) * ss(-230, -210, x) * 2.6);
@@ -19,6 +22,7 @@ export function groundH(x, z) {
 }
 const inArche = (x, z) => Math.abs(x + 480) < 22 && z > 158 && z < 222;
 export function floorY(x, z) { // sol sous les pieds, trottoirs compris
+  if (z < AILLEURS && VILLE.pieds) return VILLE.pieds(x, z);
   if (x < -375 || z > 110 || z < -414) { const l = lieuY(x, z); if (l !== null) return l; }
   if (inArche(x, z) ) { const dx = Math.abs(x + 480), dz = Math.abs(z - 203); if (dx < 12 && dz < 3.7) return 1.05; if (dx < 13 && dz < 4.5) return .7; return .06; }
   if (Math.abs(x) < 46 && z > 160 && z < 216) { const d = Math.max(Math.abs(x), Math.abs(z - 197)); return d < 13 ? 1 : .15; }
@@ -85,7 +89,7 @@ const FAR = `
           float rt=min(abs(q.x+720.-60.*sin(q.y*.004)),abs(q.y+1240.-90.*sin(q.x*.0031))); ch=mix(vec3(.30,.27,.24),ch,smoothstep(3.,5.,rt));
           float riv=abs(q.x+340.-170.*sin(q.y*.0043)-60.*sin(q.y*.013)), ri2=abs(q.y+1630.-190.*sin(q.x*.0027)-50.*sin(q.x*.011)); float ea=min(riv-13.-nz(q*.01)*9.,ri2-17.); ea=min(ea,min(length((q-vec2(-1500.,-1050.))*vec2(1.,1.5))-190.-nz(q*.012)*70.,length((q-vec2(420.,-1480.))*vec2(1.4,1.))-150.-nz(q*.014)*60.)); ch=mix(vec3(.46,.39,.24),ch,smoothstep(1.,9.,ea)); lac=smoothstep(1.5,-1.5,ea)*hr; ch=mix(ch,mix(vec3(.05,.30,.30),vec3(.015,.12,.17),smoothstep(0.,-40.,ea)),smoothstep(1.5,-1.5,ea));
           diffuseColor.rgb=mix(diffuseColor.rgb,ch,hr); }`;
-function groundMat(kind, size, rough = .95, extra = '') {
+export function groundMat(kind, size, rough = .95, extra = '') {
   const [map, nm] = TEX[kind] ||= groundTex(kind); const m = new T.MeshStandardMaterial({ map, normalMap: nm, roughness: rough, metalness: 0, envMapIntensity: .55 });
   m.onBeforeCompile = s => {
     s.uniforms.uTime = U.uTime; s.uniforms.uNight = U.uNight; s.uniforms.uB2 = B2; if (extra === 'terrain') { const a = TEX.sable ||= groundTex('sable'); s.uniforms.tS = { value: a[0] }; s.uniforms.tG = { value: (TEX.herbe ||= groundTex('herbe'))[0] }; }
@@ -99,7 +103,7 @@ function groundMat(kind, size, rough = .95, extra = '') {
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${extra === 'route' ? 'float pud=smoothstep(.70,.84,nz(vWp.xz*.085+31.)); roughnessFactor=mix(roughnessFactor,.42,pud); diffuseColor.rgb*=1.-pud*.38;' : extra === 'terrain' ? 'roughnessFactor=mix(roughnessFactor,.25,wet*.8); roughnessFactor=mix(roughnessFactor,.10,lac);' : ''}`);
   }; m.customProgramCacheKey = () => 'sol' + kind + extra + size; return m;
 }
-class Quads { constructor() { this.p = []; this.n = []; this.i = []; }
+export class Quads { constructor() { this.p = []; this.n = []; this.i = []; }
   q(a, b, c, d, n = [0, 1, 0]) { const o = this.p.length / 3; this.p.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) this.n.push(...n); this.i.push(o, o + 1, o + 2, o, o + 2, o + 3); }
   flat(x0, z0, x1, z1, y) { this.q([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]); }
   slab(x0, z0, x1, z1, y) { this.flat(x0, z0, x1, z1, y); this.q([x0, 0, z1], [x1, 0, z1], [x1, y, z1], [x0, y, z1], [0, 0, 1]); this.q([x1, 0, z0], [x0, 0, z0], [x0, y, z0], [x1, y, z0], [0, 0, -1]); this.q([x1, 0, z1], [x1, 0, z0], [x1, y, z0], [x1, y, z1], [1, 0, 0]); this.q([x0, 0, z0], [x0, 0, z1], [x0, y, z1], [x0, y, z0], [-1, 0, 0]); }
@@ -223,9 +227,9 @@ function details(x, z, k, haut) {
   for (const n in PRES) { const N = PRES[n], v = N.v; if (v.length > N.lot.n) v.sort((a, b) => a.d - b.d).splice(N.lot.n).forEach(o => o.q = false); N.lot.begin(); for (const o of v) N.lot.push(o.m, ...o.t); N.lot.end(); }
   for (const c of chunks) if (c.sale) { c.sale = 0; let ch = false; c.pr = 0; for (const o of c.l) { if (o.q !== o.pres) { ch = true; o.pres = o.q; } if (o.q) c.pr++; } if (ch) { c.lot.begin(); for (const o of c.l) if (!o.pres) c.lot.push(o.m, ...o.t); c.lot.end(); } }
 }
-export function cullChunks(x, z, k = 1, haut = 0) { details(x, z, k, haut); const g = 1 + Math.min(1.6, haut / 90); for (const c of chunks) { const d = Math.hypot(c.x - x, c.z - z) - c.r; c.m.visible = d < c.d * k * g && !(haut > 60 && c.d < 160) && !(c.l && c.pr === c.l.length); if (c.lo) { const i = c.l ? c.lo2 && d + haut > (c.im ? 60 : 26) * k + 14 ? c.lo2 : c.lo : d + haut < (c.gros ? 8 : 26 * k) ? c.hi : c.lo; if (c.m.geometry.index !== i) c.m.geometry.setIndex(i); } } }
+export function cullChunks(x, z, k = 1, haut = 0) { if (VILLE.on) return VILLE.vue(x, z, k, haut); details(x, z, k, haut); const g = 1 + Math.min(1.6, haut / 90); for (const c of chunks) { const d = Math.hypot(c.x - x, c.z - z) - c.r; c.m.visible = d < c.d * k * g && !(haut > 60 && c.d < 160) && !(c.l && c.pr === c.l.length); if (c.lo) { const i = c.l ? c.lo2 && d + haut > (c.im ? 60 : 26) * k + 14 ? c.lo2 : c.lo : d + haut < (c.gros ? 8 : 26 * k) ? c.hi : c.lo; if (c.m.geometry.index !== i) c.m.geometry.setIndex(i); } } }
 
-function windPatch(m) { const o = m.onBeforeCompile; m.onBeforeCompile = s => { o(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('float isT=', 'if(prp.w>6.5){ float w=sin(uTime*1.7+iM[3].x*.6+iM[3].z*.4+position.y*.35)*.6+sin(uTime*3.9+position.x*2.+iM[3].x)*.4; transformed.x+=w*.022*position.y; transformed.z+=w*.016*position.y; transformed.y+=w*.012*length(position.xz);} float isT='); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'if(vP.w>6.5) outgoingLight+=diffuseColor.rgb*vec3(.75,.95,.25)*.28*reflectedLight.indirectDiffuse;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'vent'; }
+export function windPatch(m) { const o = m.onBeforeCompile; m.onBeforeCompile = s => { o(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('float isT=', 'if(prp.w>6.5){ float w=sin(uTime*1.7+iM[3].x*.6+iM[3].z*.4+position.y*.35)*.6+sin(uTime*3.9+position.x*2.+iM[3].x)*.4; transformed.x+=w*.022*position.y; transformed.z+=w*.016*position.y; transformed.y+=w*.012*length(position.xz);} float isT='); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'if(vP.w>6.5) outgoingLight+=diffuseColor.rgb*vec3(.75,.95,.25)*.28*reflectedLight.indirectDiffuse;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'vent'; }
 export function textPlane(w, h, px, draw, em = .25) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); draw(c.getContext('2d'), c.width, c.height); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: .6, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: em })); m.userData.sign = 1; signs.push(m.material); return m; }
 export const signs = [];
 function sign(sc, txt, x, y, z, r, c) { const m = textPlane(8.4, 1.05, 1024, (g, w, h) => { g.fillStyle = '#191512'; g.fillRect(0, 0, w, h); g.fillStyle = c; g.fillRect(10, 10, w - 20, h - 20); g.fillStyle = '#fff8e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = 84; do g.font = `800 ${f--}px "Barlow Condensed",sans-serif`; while (g.measureText(txt).width > w - 70); g.fillText(txt, w / 2, h / 2 + 4); }); m.position.set(x, y, z); m.rotation.y = r; sc.add(m); }
@@ -281,7 +285,7 @@ export class Sky {
     const a = (h - 6) / 12 * Math.PI, e = Math.sin(a), day = ss(-.06, .30, e), dusk = ss(-.16, .06, e) * (1 - ss(.10, .48, e)); U.uNight.value = 1 - ss(-.10, .12, e); const n = U.uNight.value;
     const S = this.u.sun.value.set(Math.cos(a) * .82, Math.max(e, -.2) * .95 + .02, -.30 + .62 * Math.abs(Math.cos(a))).normalize(); const L = (o, p, q, r) => o.setRGB(...[0, 1, 2].map(i => p[i] * day + q[i] * dusk * (1 - day * .4) + r[i] * n));
     L(this.u.top.value, [.17, .37, .70], [.20, .20, .38], [.014, .026, .080]); L(this.u.hor.value, [.70, .78, .84], [.98, .50, .22], [.075, .085, .15]); L(this.u.glow.value, [.9, .72, .45], [1.5, .55, .16], [0, 0, 0]);
-    const f = this.scene.fog.color; f.copy(this.u.hor.value).lerp(this.u.top.value, .18); this.scene.fog.near = 90 - n * 40; this.scene.fog.far = 640 - n * 180;
+    const f = this.scene.fog.color; f.copy(this.u.hor.value).lerp(this.u.top.value, .18); this.scene.fog.near = 90 - n * 40; this.scene.fog.far = 640 - n * 180; if (VILLE.on) { this.scene.fog.near = 130 - n * 60; this.scene.fog.far = 1250 - n * 450; f.lerp(this.u.top.value, n * .62); }
     const l = this.sun, d = n > .97 ? P3.set(.42, .62, -.5).normalize() : P3.copy(S); if (d.y < .13) { d.y = .13; d.normalize(); } l.color.setRGB(1, .93 - dusk * .30 - n * .1, .82 - dusk * .46 + n * .35); l.intensity = inside ? 0 : 3.5 * Math.max(day, dusk * .85) * (1 - n) + n * .85; this.hemi.intensity = inside ? .5 : .30 + .28 * day + n * .75; this.hemi.color.setRGB(.75 + dusk * .2, .84 - dusk * .1, 1 - dusk * .12);
     const tx = this.half * 2 / this.size; if (focus) { const x = Math.round(focus.x / tx / 4) * tx * 4, z = Math.round(focus.z / tx / 4) * tx * 4; l.target.position.set(x, 0, z); l.position.set(x + d.x * 120, d.y * 120, z + d.z * 120); }
     if (Math.abs(h - this.envT) > .22) { this.envT = h; this.eg.material.color.setRGB(.30 * day + .20 * dusk + .012, .245 * day + .11 * dusk + .012, .18 * day + .06 * dusk + .016); const r = this.pm.fromScene(this.es, 0, .1, 100); this.rt?.dispose(); this.rt = r; this.scene.environment = r.texture; }

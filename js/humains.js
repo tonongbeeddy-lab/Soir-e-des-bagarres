@@ -39,6 +39,8 @@ export async function loadTenues() {
 }
 /** Chacun met sa vraie tenue, un par un pour ne pas saccader. */
 export async function change() { for (const f of attente.splice(0)) { f(); await new Promise(r => setTimeout(r, 120)); } }
+/** Toutes les tenues sont-elles arrivées ? */
+export const completes = () => complet;
 /** Refait f quand toutes les tenues sont là, si celle-ci manque encore. */
 export const quandPrete = (L, f) => { if (enAttente(L)) attente.push(f); };
 
@@ -230,9 +232,16 @@ export const POSES = {
   curl(P, t, h) { const a = h.aise ?? cl(Math.sin(t * 2.1) * .7 + .5), b = h.aise ?? cl(-Math.sin(t * 2.1) * .7 + .5); P('uarmL', 2 - 10 * a, 0, 9); P('farmL', -14 - 116 * a, 0, 0); P('uarmR', 2 - 10 * b, 0, -9); P('farmR', -14 - 116 * b, 0, 0); P('chest', -3 * a, 0, 0); grip(P, 'L'); grip(P, 'R'); LR(P, 'thigh', -4, 0, 6); LR(P, 'shin', 8, 0, 0); LR(P, 'foot', -4, 0, 0); },
   pedale(P, t) { const a = t * 6, p = s => { const q = a + (s ? Math.PI : 0); return [-62 + 24 * Math.sin(q), 66 - 30 * Math.sin(q + .9)]; }, [l1, l2] = p(0), [r1, r2] = p(1); P('hips', 14, 0, Math.sin(a) * 2); P('spine', 12, 0, 0); P('chest', 8, 0, 0); P('head', -20, 0, 0); P('thighL', l1, 0, 4); P('shinL', l2, 0, 0); P('thighR', r1, 0, -4); P('shinR', r2, 0, 0); LR(P, 'uarm', -62, 0, 6); LR(P, 'farm', -22, 0, 0); grip(P, 'L'); grip(P, 'R'); },
   joue(P, t, h) { const a = Math.sin(t * 7 + h.seed) * 4, b = Math.sin(t * 5.1 + h.seed * 2) * 4; P('spine', 8, 0, 0); P('chest', 4, 0, 0); P('head', 12, 0, 0); P('uarmL', -30 + a, 0, 8); P('farmL', -62 - a * 2, 20, 0); P('uarmR', -32 + b, 0, -8); P('farmR', -58 - b * 2, -16, 0); LR(P, 'fing1', 0, 0, -20); P('thighL', -6, 4, 4); P('shinL', 10, 0, 0); P('thighR', 4, -6, -4); P('shinR', 6, 0, 0); },
+  // statues et personnages assis de Savalou
+  cavalier(P) { P('hips', 4, 0, 0); P('chest', -6, 0, 0); P('head', -8, 0, 0); LR(P, 'thigh', -52, 0, 34); LR(P, 'shin', 62, 0, 0); LR(P, 'uarm', -150, 0, 30); LR(P, 'farm', -22, 0, 0); grip(P, 'L'); grip(P, 'R'); },
+  herbe(P) { P('hips', -14, 0, 0); P('spine', 18, 0, 0); P('chest', 14, 0, 0); P('head', 4, 0, 0); LR(P, 'thigh', -122, 0, 14); LR(P, 'shin', 92, 0, 0); LR(P, 'foot', 14, 0, 0); LR(P, 'uarm', -56, 0, 6); LR(P, 'farm', -40, 0, 0); },
+  genoux(P) { P('spine', 16, 0, 0); P('chest', 10, 0, 0); P('head', 14, 0, 0); LR(P, 'thigh', -42, 0, 8); LR(P, 'shin', 126, 0, 0); LR(P, 'foot', 30, 0, 0); LR(P, 'uarm', -40, 0, 4); LR(P, 'farm', -70, 0, 0); },
+  hache(P) { P('chest', -4, -8, 0); P('head', -6, 0, 0); P('uarmR', -168, 0, -16); P('farmR', -14, 0, 0); grip(P, 'R'); P('uarmL', -10, 0, 16); P('farmL', -64, 0, 0); grip(P, 'L'); P('thighL', -14, 6, 5); P('shinL', 12, 0, 0); P('thighR', 8, -8, -5); P('shinR', 8, 0, 0); },
+  pousse(P) { P('spine', 8, 0, 0); P('head', -14, 0, 0); LR(P, 'uarm', -146, 0, 10); LR(P, 'farm', -16, 0, 0); P('thighL', -52, 0, 6); P('shinL', 46, 0, 0); P('thighR', 20, 0, -6); P('shinR', 8, 0, 0); P('footR', 24, 0, 0); },
+  leve(P) { P('chest', -6, 0, 0); P('head', -6, 0, 0); LR(P, 'uarm', -148, 0, 34); LR(P, 'farm', -34, 0, 0); grip(P, 'L'); grip(P, 'R'); },
   assis(P) { P('hips', -6, 0, 0); P('spine', 8, 0, 0); LR(P, 'thigh', -84, 0, 10); LR(P, 'shin', 86, 0, 0); LR(P, 'uarm', -30, 0, 8); LR(P, 'farm', -50, 0, 0); },
 };
-const BASEONLY = { volant: 1, passager: 1, moto: 1, pagaie: 1, nage: 1, palme: 1, flotte: 1, libre: 1, voile: 1, chute: 1, saut: 1, assis: 1, danse: 1, couche: 1, pedale: 1 }; // remplacent la marche
+const BASEONLY = { cavalier: 1, herbe: 1, genoux: 1, hache: 1, pousse: 1, leve: 1, volant: 1, passager: 1, moto: 1, pagaie: 1, nage: 1, palme: 1, flotte: 1, libre: 1, voile: 1, chute: 1, saut: 1, assis: 1, danse: 1, couche: 1, pedale: 1 }; // remplacent la marche
 const E3 = new T.Euler(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3();
 
 export class Human {
@@ -346,7 +355,7 @@ function civil(sex, body, skin, ville) {
 
 /** Silhouette figée dans une pose (conducteurs, passagers) : géométrie simple à répéter en grand nombre. */
 export function baked(look, pose, opt = {}) {
-  const h = new Human(look, { lod: 2, size: 256 }); h.sitY = 0; h.play(pose, true, 99); if (opt.steer) h.steer = opt.steer; for (let i = 0; i < 30; i++) { h.seed = 0; h.update(.05, 0); } h.root.updateMatrixWorld(true); h.mesh.skeleton.update();
+  const h = new Human(look, { lod: opt.lod ?? 2, size: opt.size || 256 }); h.sitY = 0; h.play(pose, true, 99); if (opt.steer) h.steer = opt.steer; for (let i = 0; i < 30; i++) { h.seed = 0; h.update(.05, 0); } h.root.updateMatrixWorld(true); h.mesh.skeleton.update();
   const g0 = h.mesh.geometry, g = new T.BufferGeometry(), p = g0.attributes.position, P = new Float32Array(p.count * 3), v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); h.mesh.applyBoneTransform(i, v); v.toArray(P, i * 3); }
   g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', g0.attributes.uv); g.setAttribute('rough', g0.attributes.rough); g.setIndex(g0.index); g.computeVertexNormals(); return { geo: g, mat: h.mat };
 }

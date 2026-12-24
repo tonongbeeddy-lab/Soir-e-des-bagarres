@@ -13,6 +13,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mangue);outline
 .bulle{position:absolute;left:0;top:0;max-width:210px;padding:6px 11px;background:var(--creme);color:var(--encre);border-radius:12px 12px 12px 3px;font-weight:700;font-size:16px;line-height:1.15}
 #coupvu{pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 30px rgba(190,30,15,.8)}#coupvu.on{animation:coup .5s ease-out}@keyframes coup{0%{opacity:.42}100%{opacity:0}}
 #fondu{background:#0c0705;opacity:0;pointer-events:none;transition:opacity .32s;z-index:30}#fondu.on{opacity:1}
+#voyage{position:fixed;inset:0;z-index:31;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff6e2;text-align:center;pointer-events:none;font-family:"Barlow Condensed",sans-serif}#voyage.on{display:flex}#voyage b{font-size:clamp(30px,7vmin,58px);font-weight:800;letter-spacing:.01em}#voyage span{font-size:clamp(16px,3.4vmin,24px);opacity:.8}#voyage i{display:block;width:min(300px,60vw);height:5px;margin-top:14px;border-radius:3px;background:#ffffff2e;overflow:hidden}#voyage u{display:block;height:100%;width:0;background:#e2b32c;border-radius:3px;transition:width .3s}
 
 /* titre */
 #titre{position:fixed;inset:0;display:none;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:calc(28px + var(--h)) calc(28px + var(--d)) calc(34px + var(--b)) calc(clamp(24px,6vw,84px) + var(--s));background:linear-gradient(0deg,rgba(20,11,6,.86),rgba(20,11,6,.12) 62%);z-index:20}

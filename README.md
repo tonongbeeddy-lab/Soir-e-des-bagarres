@@ -57,6 +57,11 @@ Toutes les phrases sont dans `voix/TEXTES.md`. Une voix se dépose dans `voix/` 
 - Savane, rivière et mer : girafes, éléphants, lions, hippopotames, crocodiles, baleine, requin-baleine. Chiens, chats, chèvres et poules en ville.
 - Système solaire : après l'orbite, continue d'accélérer. Chaque astre atteint rapporte 20 000 F.
 
+### Savalou
+Le taxi-brousse jaune, sur la place de l'Amazone (à gauche, au bord de la route), emmène à Savalou : palais royal et son portail, arbre des rois, rond-point, roi au buffle, panthéon panafricain, statues à la hache, gueule de la panthère, stade, collines à escalader et cascade. Le même taxi ramène à Cotonou. On ne part pas pendant une mission ni quand la police cherche le joueur. Les collines à vasques et la cascade viennent de vidéos tournées ailleurs (Dassa, nord du pays) : elles sont là pour le plaisir du jeu.
+
+`js/savalou.js` construit la ville à l'arrivée seulement ; ses modèles (`assets/savalou.*`, `tools/build_savalou.py`) ne sont téléchargés qu'au premier voyage (valeur 2 dans `js/poids.js`). Une autre ville se fait sur le même modèle. Le marché de Gbégamey (`assets/gbegamey.*`) est posé à Cotonou, entre l'aéroport et la ville.
+
 ## Ajouter ta musique
 
 Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans le menu Pause. « Choisir ma musique » lit aussi un fichier de l'appareil, sans l'envoyer nulle part.
