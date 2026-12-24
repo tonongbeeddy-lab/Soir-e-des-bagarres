@@ -96,7 +96,7 @@ export default {
   'gbegamey.json': [258,"f26a558988",1],
   'gbegamey.txt': [93872,"ea223abcaa",1],
   'ghetto.json': [2409,"99b706fff0",1],
-  'ghetto.txt': [258920,"f338f24b99",1],
+  'ghetto.txt': [258884,"7ac9ad47dc",1],
   'heros.json': [7145,"24f8d25e49"],
   'heros.txt': [1035196,"84fb8d72a9"],
   'herost.json': [685,"abe43c4a91",1],

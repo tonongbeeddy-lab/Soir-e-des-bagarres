@@ -62,7 +62,7 @@ Le taxi-brousse jaune, sur la place de l'Amazone (à gauche, au bord de la route
 
 `js/savalou.js` construit la ville à l'arrivée seulement ; ses modèles (`assets/savalou.*`, `tools/build_savalou.py`) ne sont téléchargés qu'au premier voyage (valeur 2 dans `js/poids.js`). Une autre ville se fait sur le même modèle. Le marché de Gbégamey (`assets/gbegamey.*`) est posé à Cotonou, entre l'aéroport et la ville.
 
-### Codomain, le ghetto
+### Godomey, le ghetto
 Au bord de la mer, au sud-est du marché Dantokpa (« Ghetto » dans la carte) : immeubles de briques à escaliers de secours, graffitis, piste de breakdance avec gros poste, fumeurs, skatepark, panier de basket, échoppes de tôle.
 - Sur la piste en damier : **Faire du breakdance** (le cercle applaudit et jette des pièces) ; bouger pour arrêter.
 - Près des pneus et de la rambarde : **Prendre un skate** ; Sauter fait le ollie, les rampes se montent vraiment.

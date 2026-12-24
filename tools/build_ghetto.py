@@ -1,4 +1,4 @@
-"""Codomain, le ghetto au bord de la lagune : immeubles de brique, cour de danse, skatepark, baraques de tôle ; et les toits de tôle de Dantokpa.
+"""Godomey, le ghetto au bord de la lagune : immeubles de brique, cour de danse, skatepark, baraques de tôle ; et les toits de tôle de Dantokpa.
 Unités en mètres, est = +x, sud = +z.  Usage : python tools/build_ghetto.py <sortie>"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -156,7 +156,7 @@ def cour():
     co = Geo(); co.box((0, 1.35, 0), (6.1, 2.6, 2.44), .02, col='#2f5f7a', rough=.6, metal=.3); [co.box((-2.9 + i * .29, 1.35, s * 1.235), (.14, 2.4, .05), 0, col='#2a5670', rough=.6, metal=.3) for i in range(21) for s in (1, -1)]; [co.box((s * 3.06, 1.35, q * .6), (.04, 2.4, 1.1), .01, col='#274f68', rough=.6, metal=.3) for s in (1, -1) for q in (1, -1)]; g.join(co, ry(.12), (34, y, 20))
     # entrée à l'ouest : grillage, portique, lettres découpées
     grille(g, (-41.6, -16), (-41.6, -5.2), 3.); grille(g, (-41.6, 5.2), (-41.6, 11), 3.); [g.box((-41.6, 2.7, s * 5), (.34, 5.4, .34), .02, col='#4a4c4f', metal=.6, rough=.5) for s in (1, -1)]; [g.box((-41.6, v, 0), (.16, .16, 10.2), .01, col='#4a4c4f', metal=.6, rough=.5) for v in (4.1, 5.35)]; g.box((-41.6, 4.72, 0), (.06, 1.1, 9.9), 0, col='#17181b', rough=.7)
-    for s in (1, -1): g.join(Geo().text('CODOMAIN', 1.12, .1, bold=.03, col='#ffb12a', em=9), ry(-pi / 2 if s < 0 else pi / 2), (-41.6 + s * .09, 4.72, 0))
+    for s in (1, -1): g.join(Geo().text('GODOMEY', 1.12, .1, bold=.03, col='#ffb12a', em=9), ry(-pi / 2 if s < 0 else pi / 2), (-41.6 + s * .09, 4.72, 0))
     # poteaux, fils, baskets pendues, guirlandes
     po = [(-34, -13.4), (-2, 13.8), (38, 13.8), (-2, -13.4), (38, -13.4)]
     for x, z in po: g.cyl((x, 0, z), (x, 7.6, z), .13, .10, n=8, col='#5a4634', rough=.95); g.box((x, 7.1, z), (1.6, .1, .1), 0, col='#4a3a2c')
