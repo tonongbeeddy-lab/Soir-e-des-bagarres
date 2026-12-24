@@ -192,7 +192,7 @@ def car(name, S):
         g.box((0, yb2, (z0 + z1) / 2), (w * 2, .04, z1 - z0), 0, col='#2a2b2d', rough=.8); g.box((0, (yb2 + b) / 2, z0 + .03), (w * 2, b - yb2, .06), .01, **PAINT); g.box((0, (yb2 + b) / 2, z1 - .02), (w * 2, b - yb2, .05), 0, **PAINT)
         g.box((0, gh['h'] * .5 + b * .5, zrb + .02), (gh['wt'] * 1.9, (gh['h'] - b) * .92, .05), .01, **PAINT)
         if S.get('cargo'): S['cargo'](g, z0, z1, yb2, b, w)
-    if 'extra' in S: S['extra'](g, S, Bz, Wz)
+    if 'extra' in S: S['extra'](g, S, Bz, Wz, *([door] if S['extra'] is patrouille else []))
     hinge = (Wz(dz[1]) * .95, 0, dz[1]); occ = Geo().join(g)
     if door.n: occ.join(door)
     if __name__ != '__main__':  # fond des passages de roue (voitures de luxe)
@@ -243,9 +243,37 @@ def tarp(g, z0, z1, y, b, w):
         for sg in (1, -1): g.cyl((sg * (w + .03), b - .2, z), (sg * (w + .03), b + .25, z), .012, n=4, col='#d9cfb4')
 SPEC['camion'] = dict(z=(-3.6, 2.7), W=1.08, wheel=.46, ww=.30, axles=[1.75, -2.1], sill=.62, belt=[(-3.6, 1.35), (1, 1.35), (2.7, 1.28)], crown=.02, nose=.06, round=.2, lips=1, flare=.03, gh=dict(z=(2.52, 2.05, .95, .84), h=2.35, wt=.90, crown=.02), pillars=[.98], door=(1.05, 2.0), seats=[1.42], rim='acier', bed=(-3.5, .80), cargo=tarp, rearglass=False,
     front=dict(lamp='rond', r=.11, ly=.98, lx=.80, grille=(1.10, .30), bars=6), rear=dict(size=(.16, .22), y=1.0, x=.88), bump='noir', bumper=.68, ply=.1)
-def beacon(g, S, B, W_):
-    h = S['gh']['h'] + .06; g.box((0, h, -.28), (1.1, .06, .26), .02, col='#1a1b1e'); g.box((.32, h + .07, -.28), (.44, .10, .22), .035, 2, col='#1d5be0', rough=.15, em=3); g.box((-.32, h + .07, -.28), (.44, .10, .22), .035, 2, col='#d61f1f', rough=.15, em=4); g.box((0, h + .05, -.28), (.18, .07, .2), .02, col='#e8e8e8', rough=.2)
-SPEC['police'] = dict(SPEC['quatre'], extra=beacon, band='#1c3f8f')
+BLEU_P = '#1f3f86'
+def benne_police(g, z0, z1, y, b, w):
+    """Benne de patrouille : bancs de bois, arceaux bleus, bâche noire tendue."""
+    h = 1.93; Z = np.linspace(z0 + .05, z1 - .06, 4); T = dict(col=BLEU_P, rough=.4, metal=.35)
+    for z in Z:
+        for sg in (1, -1): g.box((sg * (w - .03), (b + h) / 2, z), (.045, h - b, .045), .006, **T)
+        g.box((0, h, z), (2 * w, .04, .04), .006, **T)
+    for sg in (1, -1):
+        for yy in (b + .24, b + .46, h - .02): g.box((sg * (w - .03), yy, (z0 + z1) / 2), (.035, .035, z1 - z0 - .1), .006, **T)
+        g.box((sg * (w - .20), y + .43, (z0 + z1) / 2), (.34, .05, z1 - z0 - .25), .01, col='#8a623c', rough=.8); g.box((sg * (w - .07), b + .12, (z0 + z1) / 2), (.03, .17, z1 - z0 - .2), .008, col='#94693f', rough=.8)
+        for z in Z[1:3]: g.box((sg * (w - .20), y + .2, z), (.05, .42, .05), 0, **T)
+    n = 12; m = 15; P = []; F = []; X = lambda i: (i / (n - 1) * 2 - 1)          # toile : creuse entre les arceaux, bords roulés
+    for j in range(m):
+        t = j / (m - 1); z = z0 - .10 + (z1 - z0 + .22) * t; cr = abs(math.sin(t * math.pi * 3)) * .035
+        for i in range(n): u = X(i); q = abs(u) ** 6; P.append((u * (w + .06), h + .075 - cr * (1 - u * u) - q * .17 + .012 * math.sin(j * 2.3 + i), z))
+    for j in range(m - 1):
+        for i in range(n - 1): a = j * n + i; F += [(a, a + n, a + n + 1, a + 1), (a + 1, a + n + 1, a + n, a)]
+    g.add(P, F, col='#1b1c1f', rough=.9)
+    for sg in (1, -1): g.tube([(sg * (w + .05), h - .09 + .018 * math.sin(k * 1.7), z0 - .1 + (z1 - z0 + .22) * k / 10) for k in range(11)], .05, 7, col='#141517', rough=.92)
+def patrouille(g, S, B, W_, porte=None):
+    h = S['gh']['h']; g.cyl((0, h, .06), (0, h + .05, .06), .11, n=16, col='#15161a'); g.join(Geo().lathe([(0, .095), (.09, .088), (.14, .055), (.155, .001)], 16, 'y', col='#1d5be0', rough=.12, em=3), None, (0, h + .05, .06))
+    zf = S['z'][1]; [g.box((sg * .30, .66, zf + .05), (.16, .05, .05), .012, col='#1d5be0' if sg > 0 else '#d61f1f', rough=.15, em=3 if sg > 0 else 4) for sg in (1, -1)]
+    for sg in (1, -1):
+        g.tube([(sg * (S['W'] + .09), .40, .98), (sg * (S['W'] + .11), .38, .85), (sg * (S['W'] + .11), .38, -.75), (sg * (S['W'] + .09), .40, -.88)], .045, 8, col='#d5d8db', rough=.22, metal=1)
+        g.box((sg * (S['W'] + .15), 1.20, .92), (.20, .17, .10), .04, 2, col='#131416', rough=.5); g.cyl((sg * (S['W'] - .03), 1.10, .92), (sg * (S['W'] + .1), 1.15, .92), .02, n=6, col='#131416')
+        d = porte if sg > 0 and porte is not None and porte.n else g; M = ry(sg * math.pi / 2); x = lambda z: sg * (W_(z) + .012)
+        d.join(Geo().text('POLICE', .245, .05, bold=.006, col='#f4f6fa', rough=.45), M, (x(.30), .93, .30)); d.join(Geo().text('RÉPUBLICAINE', .135, .05, bold=.004, col='#f4f6fa', rough=.45), M, (x(.30), .735, .30))
+        g.join(Geo().text('4x4', .15, .04, bold=.004, col='#c4202a', rough=.5), M, (sg * (S['W'] * .985), .90, -2.32))
+    g.join(Geo().text('POLICE', .17, .04, bold=.005, col='#f4f6fa', rough=.45), ry(math.pi), (0, .90, S['z'][0] - .035))
+SPEC['police'] = dict(SPEC['pickup'], z=(-2.65, 2.45), cargo=benne_police, bed=(-2.57, -.66), extra=patrouille, wheel=.39, ww=.26, rim='dix', bump='noir',
+    front=dict(lamp='rect', ly=.86, size=(.34, .22), lx=.74, ang=.24, grille=(.80, .20), bars=3, bc='#c9ccd0'))
 
 def moto():
     g = Geo(); fk = Geo(); R = .29; zf, zr = .64, -.62

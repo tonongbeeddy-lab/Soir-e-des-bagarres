@@ -62,6 +62,14 @@ Le taxi-brousse jaune, sur la place de l'Amazone (à gauche, au bord de la route
 
 `js/savalou.js` construit la ville à l'arrivée seulement ; ses modèles (`assets/savalou.*`, `tools/build_savalou.py`) ne sont téléchargés qu'au premier voyage (valeur 2 dans `js/poids.js`). Une autre ville se fait sur le même modèle. Le marché de Gbégamey (`assets/gbegamey.*`) est posé à Cotonou, entre l'aéroport et la ville.
 
+### Codomain, le ghetto
+Au bord de la mer, au sud-est du marché Dantokpa (« Ghetto » dans la carte) : immeubles de briques à escaliers de secours, graffitis, piste de breakdance avec gros poste, fumeurs, skatepark, panier de basket, échoppes de tôle.
+- Sur la piste en damier : **Faire du breakdance** (le cercle applaudit et jette des pièces) ; bouger pour arrêter.
+- Près des pneus et de la rambarde : **Prendre un skate** ; Sauter fait le ollie, les rampes se montent vraiment.
+- Près des gens : **Saluer**.
+
+`js/ghetto.js` place le décor, les habitants et les actions ; modèles dans `assets/ghetto.*` (`tools/build_ghetto.py`). Le nombre d'habitants suit la qualité (8, 13 ou 17). Le même fichier pose les toits de tôle et le mur d'affiches de Dantokpa. La police roule en pick-up camouflé bleu (`benne_police` et `patrouille` dans `tools/build_vehicles.py`).
+
 ## Ajouter ta musique
 
 Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans le menu Pause. « Choisir ma musique » lit aussi un fichier de l'appareil, sans l'envoyer nulle part.

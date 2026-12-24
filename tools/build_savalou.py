@@ -414,4 +414,4 @@ def main():
         pk.mesh(k, f(), ao=ao, dist=d or 1, floor=.5, coupe={'sv_portail': .9, 'sv_palais': 1., 'sv_monument': 1., 'sv_maison0': 1.05, 'sv_maison1': 1.05, 'sv_maison2': 1.05, 'sv_tribune': 2.4}.get(k, 0), peint={'sv_feuillu0': ram(4.4), 'sv_feuillu1': ram(5.6), 'sv_feuillu2': ram(.6), 'sv_gueule': robe, 'sv_cascade': paroi, 'sv_bloc0': granite, 'sv_bloc1': granite, 'sv_bloc2': granite}.get(k), **({'sharp': 1.3} if k in ('sv_gueule', 'sv_cascade', 'sv_bloc0', 'sv_bloc1', 'sv_bloc2') else {}))
     if L and (not seul or seul & set(L)): pk.save(sys.argv[1] + '/savalou')
     if not seul or 'gbegamey' in seul: q = Pack(); q.mesh('gbegamey', gbegamey(), ao=12, dist=3, floor=.5, coupe=2.); q.save(sys.argv[1] + '/gbegamey')
-main()
+if __name__ == '__main__': main()

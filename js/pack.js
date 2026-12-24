@@ -31,9 +31,9 @@ const bruit = (t, ...d) => { t.format = T.RedFormat; t.type = T.UnsignedByteType
 export const B3 = { value: bruit(new T.Data3DTexture(oct(32768), 32, 32, 32), 3) }, B2 = { value: bruit(new T.DataTexture(oct(65536), 256, 256)) };
 export const U = { uB3: B3, uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 }, uDet: { value: 1 } };
 // kind : 'laque' (véhicules), 'mat' (bâtiments, monuments)
-export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false } = {}) {
+export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false, camo = false, brique = false } = {}) {
   const m = new T.MeshStandardMaterial({ side, transparent: glass, opacity: glass ? .62 : 1, depthWrite: !glass, envMapIntensity: glass ? 1.5 : 1 });
-  if (!facade) m.shadowSide = T.DoubleSide; m.defines = { ...m.defines, GRAIN: grain > 0 ? 'uGr' : '0.' }; if (facade) m.defines.FACADE = 1; if (flood) m.defines.FLOOD = 1;
+  if (!facade) m.shadowSide = T.DoubleSide; m.defines = { ...m.defines, GRAIN: grain > 0 ? 'uGr' : '0.' }; if (facade) m.defines.FACADE = 1; if (flood) m.defines.FLOOD = 1; if (camo) m.defines.CAMO = 1; if (brique) m.defines.BRIQUE = 1;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U); s.uniforms.uGr = { value: grain };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -43,19 +43,25 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       #else
       uniform vec4 tintU;
       #endif
-      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; varying vec3 vL;`).replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       vec4 tt=tint; mat4 iM=modelMatrix*instanceMatrix;
       #else
       vec4 tt=tintU; mat4 iM=modelMatrix;
       #endif
-      float isT=step(127.,prp.z); vC=pow(col,vec3(2.2)); vC=mix(vC,vC*tt.rgb,isT); vP=vec4(prp.x/255.,prp.y/255.,isT,prp.w); vAux=tt.a; vW=(iM*vec4(position,1.)).xyz; vWN=normalize(mat3(iM)*normal); vSeed=iM[3].xyz;`);
+      float isT=step(127.,prp.z); vC=pow(col,vec3(2.2)); vC=mix(vC,vC*tt.rgb,isT); vP=vec4(prp.x/255.,prp.y/255.,isT,prp.w); vAux=tt.a; vW=(iM*vec4(position,1.)).xyz; vWN=normalize(mat3(iM)*normal); vSeed=iM[3].xyz; vL=position;`);
     s.uniforms.tintU = m.userData.tint ||= { value: new T.Vector4(1, 1, 1, 0) };
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; uniform float uTime,uNight,uDet,uGr;
+      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; varying vec3 vL; uniform float uTime,uNight,uDet,uGr;
       float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       uniform sampler3D uB3; float vn(vec3 x){vec3 i=floor(x),f=x-i;f=f*f*(3.-2.*f);return texture(uB3,(i+f+.5)/32.).r;}`)
       .replace('#include <color_fragment>', `diffuseColor.rgb=vC;
+      #ifdef CAMO
+      { vec3 q=vL.zyx*vec3(3.1,5.2,2.4)+7.3; float w=vn(q*.8+3.)*1.4, a=vn(q+w), b=vn(q*vec3(1.25,1.1,1.)+vec3(19.,5.,w*1.6)), c=vn(q*1.5+vec3(w*2.,31.,11.)); vec3 k=vec3(.035,.085,.33); k=mix(k,vec3(.13,.22,.56),smoothstep(.55,.58,c)); k=mix(k,vec3(.66,.72,.84),smoothstep(.62,.645,a)); k=mix(k,vec3(.008,.012,.05),smoothstep(.64,.665,b)); diffuseColor.rgb=mix(diffuseColor.rgb,vC*k,vP.z); }
+      #endif
+      #ifdef BRIQUE
+      if(vP.w>10.5&&vP.w<11.5&&abs(vWN.y)<.5){ vec2 b=vec2(dot(vW.xz,vec2(vWN.z,-vWN.x))/.44,vW.y/.15); b.x+=.5*mod(floor(b.y),2.); vec2 f=fract(b), i=floor(b), w=fwidth(b); float k=smoothstep(.9,.25,max(w.x,w.y)); vec2 j=smoothstep(vec2(.0),vec2(.05,.13)+w,min(f,1.-f)*vec2(1.,1.)); float m=j.x*j.y, r=h1(vec3(i,3.)); diffuseColor.rgb*=mix(1.,mix(1.,.72+.55*r,m),k); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.32,.28)*dot(vC,vec3(1.6)),(1.-m)*k*.75); }
+      #endif
       if(GRAIN>0.){ float g=vn(vW*3.)*.5+vn(vW*11.)*.3+vn(vW*31.)*.2; float run=vn(vec3(vW.x*2.3+vW.z*2.3,vW.y*.22,vW.z*.4)); diffuseColor.rgb*=1.+GRAIN*(g-.5)*1.5; 
         #ifdef FACADE
         float grime=smoothstep(.55,.95,run)*.34+smoothstep(1.4,0.,vW.y-vn(vW*1.7)*.9)*.34; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.12,.08),grime*vP.z*GRAIN*2.); 
@@ -75,7 +81,7 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       #endif
       totalEmissiveRadiance+=em;`);
   };
-  m.customProgramCacheKey = () => 'pack' + (grain > 0) + glass + facade + flood; return m;
+  m.customProgramCacheKey = () => 'pack' + (grain > 0) + glass + facade + flood + camo + brique; return m;
 }
 const M4 = new T.Matrix4(), C = new T.Color();
 /** L'ombre est dessinée avec la version légère : même silhouette, trois fois moins de triangles. */

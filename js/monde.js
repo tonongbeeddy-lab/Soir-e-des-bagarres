@@ -12,7 +12,7 @@ const ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); retur
 
 // ------------------------------------------------------------------ relief
 /** Deuxième ville (js/savalou.js), loin au nord : son sol, son décor et ses lampadaires prennent la place de ceux de Cotonou. */
-export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null }, AILLEURS = -3000;
+export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null }, AILLEURS = -3000;
 export function groundH(x, z) {
   if (z < AILLEURS && VILLE.sol) return VILLE.sol(x, z);
   let h = 0; if (z > SEA - 14) h = -.05 * (z - SEA + 14) - .004 * Math.max(0, z - SEA + 4) ** 2;
@@ -22,7 +22,7 @@ export function groundH(x, z) {
 }
 const inArche = (x, z) => Math.abs(x + 480) < 22 && z > 158 && z < 222;
 export function floorY(x, z) { // sol sous les pieds, trottoirs compris
-  if (z < AILLEURS && VILLE.pieds) return VILLE.pieds(x, z);
+  if (z < AILLEURS && VILLE.pieds) return VILLE.pieds(x, z); if (x > 322 && z > 90 && z < 150 && VILLE.coin) { const c = VILLE.coin(x, z); if (c) return c; }
   if (x < -375 || z > 110 || z < -414) { const l = lieuY(x, z); if (l !== null) return l; }
   if (inArche(x, z) ) { const dx = Math.abs(x + 480), dz = Math.abs(z - 203); if (dx < 12 && dz < 3.7) return 1.05; if (dx < 13 && dz < 4.5) return .7; return .06; }
   if (Math.abs(x) < 46 && z > 160 && z < 216) { const d = Math.max(Math.abs(x), Math.abs(z - 197)); return d < 13 ? 1 : .15; }
@@ -199,7 +199,7 @@ export function buildWorld(scene, quality) {
   // grand marché Dantokpa : halle, allées d'étals et parasols
   { const [hx, hz] = TOKPA; monoL('halle', hx, hz, 0, .16, .12, 32, 700); for (let i = 0; i < 12; i++) for (const q of [-12.6, -4.5, 4.5, 12.6]) addPole(hx - 27.5 + i * 5, hz + q, .32, 9); for (let i = 0; i < 11; i++) for (const s of [1, -1]) addBox(hx - 25 + i * 5, hz + s * 8.5, 2, 1, 0, 2.6); for (const s of [1, -1]) addBox(hx + s * 29.3, hz - 1.8, 1.4, 4.8, 0, 6);
     const T5 = ['etal_fruits', 'etal_fruits', 'etal_poisson', 'etal_epices', 'etal', 'etal_pagne', 'etal_epices'], C5 = ['#d23b2c', '#2c6fa5', '#e0a030', '#2f8f4a', '#ece4d0', '#c95a8a'];
-    for (let j = 0; j < 22; j++) for (let i = 0; i < 32; i++) { const x = 118 + i * 5.2, z = -134 + j * 5.45 + (j % 2 ? -1.1 : 0); if (Math.abs(x - hx) < 33 && Math.abs(z - hz) < 18.5 || Math.abs(x - hx) < 4.5 || Math.abs(z - hz) < 3 || x > 264 && Math.abs(z + 62) < 13 || rng() < .2) continue; const n = T5[rng() * 7 | 0]; put(n, x + rng() * .7, z + rng() * .5, (j % 2 ? 0 : Math.PI) + (rng() - .5) * .2 + (n === 'etal' || n === 'etal_pagne' ? Math.PI / 2 : 0), n === 'etal' || n === 'etal_pagne' ? C5[rng() * 6 | 0] : null, 1, .13); addBox(x + .3, z + .2, 1.25, .75, 0, 1.4); etals.push([x, z, j % 2 ? 0 : Math.PI]); } }
+    for (let j = 0; j < 22; j++) for (let i = 0; i < 32; i++) { const x = 118 + i * 5.2, z = -134 + j * 5.45 + (j % 2 ? -1.1 : 0); if (Math.abs(x - hx) < 33 && Math.abs(z - hz) < 18.5 || Math.abs(x - hx) < 4.5 || Math.abs(z - hz) < 3 || x > 264 && Math.abs(z + 62) < 13 || rng() < .2) continue; const n = T5[rng() * 7 | 0], sx = x + rng() * .7, sz = z + rng() * .5, sr = (j % 2 ? 0 : Math.PI) + (rng() - .5) * .2 + (n === 'etal' || n === 'etal_pagne' ? Math.PI / 2 : 0), sc = n === 'etal' || n === 'etal_pagne' ? C5[rng() * 6 | 0] : null; if (((i >> 2) * 5 + (j + 1 >> 1) * 3) % 7 < 4) { const r = j % 2 ? 0 : Math.PI; TOLES.push([x, z, r]); addBox(x, z + Math.cos(r) * .95, 1.95, .5, 0, .9); etals.push([x, z, r]); continue; } put(n, sx, sz, sr, sc, 1, .13); addBox(x + .3, z + .2, 1.25, .75, 0, 1.4); etals.push([x, z, j % 2 ? 0 : Math.PI]); } }
   // port, plage, divers
   for (let i = 0; i < 16; i++) { const x = 196 + (i % 8) * 9.5, z = 184 + (i / 8 | 0) * 16; for (let k = 0; k < 1 + (rng() * 3 | 0); k++) put('conteneur', x, z, 0, ['#b5442e', '#2a5f8c', '#d1a13a', '#4c7a52', '#8c8f92'][rng() * 5 | 0], 1, k * 2.62); addBox(x, z, 1.3, 3, 0, 5); }
   for (const [x, z] of [[-176, 199], [-182, 185], [-236, 200], [-170, 214], [-150, 182], [-140, 190], [-60, 185], [-66, 194], [62, 182], [94, 186]]) { put('chaises', x, z, rng() * 6); addPole(x, z, .5, 1); } for (const [x, z] of [[-30, 172], [30, 172], [-30, 205], [30, 205], [-480 + 17, 178], [-480 - 17, 178]]) { put('banc', x, z, x < -400 ? Math.PI / 2 : 0, null, 1, .15); addBox(x, z, 1, .3, 0, 1); }
@@ -231,7 +231,7 @@ export function cullChunks(x, z, k = 1, haut = 0) { if (VILLE.on) return VILLE.v
 
 export function windPatch(m) { const o = m.onBeforeCompile; m.onBeforeCompile = s => { o(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('float isT=', 'if(prp.w>6.5){ float w=sin(uTime*1.7+iM[3].x*.6+iM[3].z*.4+position.y*.35)*.6+sin(uTime*3.9+position.x*2.+iM[3].x)*.4; transformed.x+=w*.022*position.y; transformed.z+=w*.016*position.y; transformed.y+=w*.012*length(position.xz);} float isT='); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'if(vP.w>6.5) outgoingLight+=diffuseColor.rgb*vec3(.75,.95,.25)*.28*reflectedLight.indirectDiffuse;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'vent'; }
 export function textPlane(w, h, px, draw, em = .25) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); draw(c.getContext('2d'), c.width, c.height); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: .6, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: em })); m.userData.sign = 1; signs.push(m.material); return m; }
-export const signs = [];
+export const signs = []; /** Échoppes de tôle de Dantokpa : [x, z, cap], posées par js/ghetto.js. */ export const TOLES = [];
 function sign(sc, txt, x, y, z, r, c) { const m = textPlane(8.4, 1.05, 1024, (g, w, h) => { g.fillStyle = '#191512'; g.fillRect(0, 0, w, h); g.fillStyle = c; g.fillRect(10, 10, w - 20, h - 20); g.fillStyle = '#fff8e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = 84; do g.font = `800 ${f--}px "Barlow Condensed",sans-serif`; while (g.measureText(txt).width > w - 70); g.fillText(txt, w / 2, h / 2 + 4); }); m.position.set(x, y, z); m.rotation.y = r; sc.add(m); }
 function poster(sc, t, u, x, z, r, c) { const m = textPlane(7, 3.2, 1024, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.save(); g.translate(w * .84, h * .5); for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = i % 2 ? 'rgba(255,214,92,.95)' : 'rgba(255,255,255,.22)'; g.beginPath(); g.ellipse(0, h * .27, h * .06, h * .2, 0, 0, 7); g.fill(); } g.restore(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; let f = 150; do g.font = `800 ${f--}px "Barlow Condensed",sans-serif`; while (g.measureText(t).width > w * .66); g.fillText(t, 48, h * .42); g.font = '600 54px "Barlow Condensed",sans-serif'; g.fillStyle = '#ffe9b8'; g.fillText(u, 50, h * .68); }); m.position.set(x + Math.sin(r) * .06, 5.3, z + Math.cos(r) * .06); m.rotation.y = r; sc.add(m); }
 
