@@ -65,7 +65,7 @@ Le taxi-brousse jaune, sur la place de l'Amazone (à gauche, au bord de la route
 ### Porto-Novo
 Le même taxi-brousse (choix de la ville au moment de monter) emmène à Porto-Novo : place et statue du roi Toffa, Grande Mosquée, musée international du vodun, festival des masques (Zangbéto, Egungun, Guèlèdè, tambours, tribunes), pontons de bois et jardins maraîchers, deux ponts sur la lagune, grand marché, maisons afro-brésiliennes. Les zémidjans y roulent en chemise bleue. On peut aussi aller directement d'une ville à l'autre.
 
-`js/voyage.js` gère les trajets pour toutes les villes ; `js/portonovo.js` et `js/savalou.js` décrivent chacune la leur. Modèles : `assets/portonovo.*`, fabriqués par `tools/build_portonovo.py`.
+`js/voyage.js` gère les trajets pour toutes les villes ; `js/portonovo.js` et `js/savalou.js` décrivent chacune la leur. Modèles : `assets/portonovo.*`, fabriqués par `tools/build_portonovo.py`. `js/parc.js` dessine le décor répété de ces villes (proche : en détail, un par un ; loin : grands groupes légers). Au premier voyage, `chauffe()` (`js/jeu.js`) envoie tout à la carte graphique derrière l’écran de trajet, et la ville quittée est retirée de la scène.
 
 ### Matières photographiées
 Sols, murs, bois, tuiles, écorces et nuages viennent de photos libres de droits (Poly Haven, licence CC0), réunies par `tools/build_photo.py` dans `assets/ph_*.webp` et chargées après l'accueil (`photos()` dans `js/pack.js`). Avant leur arrivée, le jeu affiche ses matières calculées.

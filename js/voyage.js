@@ -27,15 +27,17 @@ const dit = k => { ecran.lastElementChild.firstElementChild.style.width = Math.r
 export async function voyage(c) {
   if (E.route || c === E.on) return; E.route = 1; G.fading = true; X.el.fondu.classList.add('on'); const prix = min(PRIX, max(0, X.save.argent)); if (!ecran) { ecran = document.createElement('div'); ecran.id = 'voyage'; ecran.innerHTML = '<b></b><span></span><i><u></u></i>'; document.body.append(ecran); } ecran.children[0].textContent = c ? 'En route pour ' + c.nom : 'Retour à Cotonou'; ecran.children[1].textContent = prix ? 'Taxi-brousse · ' + X.fmt(prix) : 'Le chauffeur te prend gratuitement'; dit(.05); await new Promise(r => setTimeout(r, 380)); ecran.classList.add('on'); let ok = !!c;
   try {
-    if (c && !c.V.pret) { await Promise.race([Promise.all(c.packs.map(n => pack(n))), new Promise((_, no) => setTimeout(() => no(Error('trop long')), 90000))]); dit(.12); for (let i = 0; i < 100 && !completes(); i++) await new Promise(r => setTimeout(r, 150)); await c.construit(X.qualite, k => dit(.12 + k * .8)); c.V.pret = 1; }
-    if (prix) X.money(-prix); bascule(c); if (c) pose(c, ...c.ARRIVEE, -.6); else { Object.assign(p, { x: GARE[0] + 5, z: GARE[1] - 1, yaw: 2.6 }); p.y = W.floorY(p.x, p.z); } c?.vue(p.x, p.z); X.C.yaw = p.yaw; X.C.init = 0; X.C.real = null; await X.prepare(); dit(1); await new Promise(r => setTimeout(r, 250));
+    if (c && !c.V.pret) { await Promise.race([Promise.all(c.packs.map(n => pack(n))), new Promise((_, no) => setTimeout(() => no(Error('trop long')), 90000))]); dit(.12); for (let i = 0; i < 100 && !completes(); i++) await new Promise(r => setTimeout(r, 150)); G.attend = 1; await c.construit(X.qualite, k => dit(.12 + k * .55)); for (const q of c.V.parc()) q.m.parcours = [q.lo, q.lo2]; }
+    if (prix) X.money(-prix); bascule(c); if (c) pose(c, ...c.ARRIVEE, -.6); else { Object.assign(p, { x: GARE[0] + 5, z: GARE[1] - 1, yaw: 2.6 }); p.y = W.floorY(p.x, p.z); } c?.vue(p.x, p.z); X.C.yaw = p.yaw; X.C.init = 0; X.C.real = null; if (c && !c.V.pret) { await X.chauffe(c.V.g, k => dit(.67 + k * .3)); c.V.pret = 1; } G.attend = 0; dit(1); await new Promise(r => setTimeout(r, 420)); // quelques images derrière l'écran : tout est prêt quand il se lève
+    X.repos();
   } catch (e) { console.warn('voyage', e); X.toast('Le taxi n’a pas pu partir : la connexion est trop faible. Réessaie.', 4); ok = false; }
-  ecran.classList.remove('on'); X.el.fondu.classList.remove('on'); G.fading = false; E.route = 0; X.persist(); if (ok) c.film((...a) => pose(c, ...a));
+  G.attend = 0; ecran.classList.remove('on'); X.el.fondu.classList.remove('on'); G.fading = false; E.route = 0; X.persist(); if (ok) c.film((...a) => pose(c, ...a));
 }
 const lus = {}, pack = n => lus[n] ||= loadPack(n).catch(e => { delete lus[n]; throw e; });
 /** Passe d'une ville à l'autre (null : Cotonou) : véhicules, rues, carte et phrases des passants. */
 export function bascule(c) {
-  const o = E.on; if (c === o) return; const g = G.garage; if (o) { o.autos = g.list.filter(v => !v.ai); o.V.on = 0; o.V.g.visible = false; o.sort?.(); } else { garde = g.list; monde0 = SAY.parle; }
+  const o = E.on; if (c === o) return; const g = G.garage; if (o) { o.autos = g.list.filter(v => !v.ai); o.V.on = 0; o.V.g.visible = false; o.V.g.removeFromParent(); o.sort?.(); } else { garde = g.list; monde0 = SAY.parle; }
+  if (c) { X.world.removeFromParent(); X.scene.add(c.V.g); } else X.scene.add(X.world); // la ville quittée n'est plus parcourue à chaque image
   E.on = c; W.VILLE.on = c ? 1 : 0; G.wp = null; G.aide = null; p.veh = null; reseau(c ? c.RES : null); X.plan(c ? c.MAP : null, c?.feuille());
   if (c) { Object.assign(W.VILLE, { sol: c.sol, pieds: c.pieds, vue: c.vue, lampes: c.lampes || [] }); c.V.on = 1; c.V.g.visible = true; if (!c.autos) { const a = g.list = []; c.depose(); a[0].keep = 1; c.autos = a; } g.list = c.autos; X.scene.fog.near = 130; X.scene.fog.far = 1250; SAY.parle = c.DIRE; c.entre?.(); } else { g.list = garde || g.list; garde = null; SAY.parle = monde0; }
   for (const h of G.humans) if ((h.kind === 'civ' || h.kind === 'police') && h.on && !h.lock) { h.on = false; h.root.visible = false; } G.lp = null; G.lpT = 0; p.vx = p.vz = 0;
