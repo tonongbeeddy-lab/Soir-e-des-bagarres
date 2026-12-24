@@ -128,7 +128,7 @@ def j_presse(A, G, t):
 plan('presse', 43.7, 45.37, CT, (-.7, -2.7, 1.60), (.10, -.4, 1.45), 32, 'dixmille', j_presse, prep=lambda: dict(p=porte(1)), net=-.4)
 def j_petite(A, G, t):
     u = t - 45.37; d = A['dixmille']; k = pr(u, .3, 1.1); p = genou(d, t, plus((.35 * k + .1, 0, 0), hoche(t, 'dixmille', 1.5)), (.30 * k, 0, 0)); bras(p, 'r', (.15, -.80 * k, -.75), (.05, -1, -.55 + .10 * tapote(t, 46.3, 2, .3)), .7); d.pose(p, (.85 + .5 * (1 - k), .25, 0), 1.35 - Y, M(t)); G['p'].location = (-.15, .10, 0); G['p'].scale = (.40,) * 3; G['p'].rotation_euler = (0, 0, .35); G['c'].location = (-.52, -.42, 0); G['c'].rotation_euler = (0, 0, .4)
-plan('petite', 45.37, 48.4, CT, (-.35, -2.7, .72), (.18, 0, .58), 28, 'dixmille', j_petite, prep=lambda: dict(p=porte(5), c=cheval()), net=0)
+plan('petite', 45.37, 48.4, CT, (-.35, -2.85, .74), (.18, 0, .67), 27, 'dixmille', j_petite, prep=lambda: dict(p=porte(5), c=cheval()), net=0)
 def prep_chapeau():
     s = bpy.data.objects.get('chapeau') or next(o for o in bpy.data.objects if o.get('nom') == 'chapeau'); me = s.data.copy(); q = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', q); q = q.reshape(-1, 3); c = (q.max(0) + q.min(0)) / 2; me.vertices.foreach_set('co', (q - c).ravel()); return dict(ch=ob('chapeau_main', me), c=c, sur=s)
 def j_chapeau(A, G, t):

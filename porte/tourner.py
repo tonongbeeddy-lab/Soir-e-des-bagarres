@@ -6,6 +6,7 @@ def reglages(s, w, h, spp):
     r = s.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = w, h; r.resolution_percentage = 100; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'FAST'; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transmission_bounces = 2; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; r.use_persistent_data = True
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('TH', 2))
 LUM = dict(jour=(30, (1, .96, .90)), rose=(20, (1, .80, .74)), soir=(30, (1, .84, .66)), couchant=(22, (1, .72, .52)), nuit=(9, (.62, .74, 1)))
+VIF = 'glisse volee taille1 taille2 taille3 grande marche tombe attrape grimpe secousse choc avance murs saut chute epee monte fl1 fl2 nacelle nacelle2'.split()
 def scene(p):
     bpy.ops.wm.read_factory_settings(use_empty=True); D._c.clear(); s = bpy.context.scene; n, h, k = p.lieu; ex = getattr(Pl, n)(h, **k); c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; o.location = p.cam; o.rotation_euler = (Vector(p.cible) - Vector(p.cam)).to_track_quat('-Z', 'Y').to_euler(); c.lens = p.foc; c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 24; c.clip_start = .05; c.clip_end = 6000
     v = Vector(p.cible) - Vector(p.cam)
@@ -26,13 +27,22 @@ for p in P:
     dos = os.path.join(R_, 'essai' if ESS else 'jeu', p.nom); os.makedirs(dos, exist_ok=True); i0, i1 = round(p.a * FPS), round(p.b * FPS); L = [i0 + int((i1 - i0) * float(q)) for q in ESS.split(',')] if ESS else list(range(i0, i1, p.pas))
     if not ESS and L[-1] != i1 - 1: L.append(i1 - 1)
     if os.environ.get('MANQUE'): L = [i for v, i in json.load(open(R_ + '/rapide.json')).get(p.nom, []) if v > 5]
-    d0, d1 = map(int, os.environ.get('PART', '0/1').split('/')); L = [i for i in L[d0::d1] if ESS or not os.path.exists(f'{dos}/{i:05d}.png')]
-    if not L: continue
-    t0 = time.time(); s = scene(p); reglages(s, round(1920 * ECH * p.ech / 2) * 2, round(1080 * ECH * p.ech / 2) * 2, SPP); r = s.render; r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 40
-    for o in list(D.coll().objects):
-        if o.type != 'MESH': continue
-        if o.get('ombre'): o.is_shadow_catcher = True
-        else: o.hide_render = True
-    A = {n: Acteur(n) for n in p.acteurs}; G = p.prep() if p.prep else {}; tm = time.time() - t0
-    for i in L:
-        t1 = time.time(); p.jeu(A, G, i / FPS); r.filepath = dos + f'/.{i:05d}.png'; bpy.ops.render.render(write_still=True); os.replace(r.filepath, f'{dos}/{i:05d}.png'); print('JEU', p.nom, i, round(time.time() - t1, 1), 's', '(prépa %.0f s)' % tm if i == L[0] else '', flush=True)
+    d0, d1 = map(int, os.environ.get('PART', '0/1').split('/')); LO = sorted(set(L[::1 if p.nom in VIF else 5] + L[-1:])); L = [i for i in L[d0::d1] if ESS or not os.path.exists(f'{dos}/{i:05d}.png')]; LO = [i for i in LO if ESS or not os.path.exists(f'{dos}/o{i:05d}.png')]
+    if os.environ.get('MANQUE'): LO = []
+    # deux passes : les acteurs seuls, puis leurs ombres portées (demi-définition, une image sur cinq dans les plans calmes)
+    for omb, L in ((False, L), (True, LO)):
+        if not L: continue
+        t0 = time.time(); s = scene(p); e = ECH * p.ech * (.5 if omb else 1); reglages(s, round(1920 * e / 2) * 2, round(1080 * e / 2) * 2, 8 if omb else SPP); r = s.render; r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 40; sup = []
+        for o in list(D.coll().objects):
+            if o.type != 'MESH': continue
+            if omb and o.get('ombre'): o.is_shadow_catcher = True
+            else: sup.append(o)
+        bpy.data.batch_remove(sup)
+        if omb and not any(o.is_shadow_catcher for o in s.objects): continue
+        deja = set(bpy.data.objects); A = {n: Acteur(n) for n in p.acteurs}; G = p.prep() if p.prep else {}; tm = time.time() - t0
+        for i in L:
+            t1 = time.time(); p.jeu(A, G, i / FPS); n = ('o' if omb else '') + f'{i:05d}.png'
+            if omb:
+                for o in bpy.data.objects:
+                    if o not in deja: o.visible_camera = False
+            r.filepath = dos + '/.' + n; bpy.ops.render.render(write_still=True); os.replace(r.filepath, f'{dos}/{n}'); print('OMBRE' if omb else 'JEU', p.nom, i, round(time.time() - t1, 1), 's', '(prépa %.0f s)' % tm if i == L[0] else '', flush=True)
