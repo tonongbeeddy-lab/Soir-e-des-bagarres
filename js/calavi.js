@@ -31,7 +31,7 @@ const pose = (q, mat, x, z, r, d, y = 0) => { const m = q.mesh(mat); m.geometry.
 /** Ruban le long d'une voie, entre les écarts u0 et u1 (à droite du sens de tracé). */
 function ruban(Q, R, u0, u1, dy, ok, i0 = 0, i1 = R.length - 1) { for (let i = i0; i < i1; i++) { const a = R[i], b = R[i + 1]; if (ok && !ok(i, a, b)) continue; const f = (p, u) => [p.x - p.tz * u, p.y + dy, p.z + p.tx * u]; const n = [-a.tx * (b.y - a.y) / 2.5, 1, -a.tz * (b.y - a.y) / 2.5]; Q.q(f(a, u1), f(b, u1), f(b, u0), f(a, u0), n); } }
 /** Volume de béton : quadrilatères colorés, matière photographiée. */
-class Masse {
+export class Masse {
   constructor() { this.p = []; this.n = []; this.c = []; this.r = []; this.i = []; }
   q(a, b, c, d, col, em = 22, ro = .9, me = 0) { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...n) || 1, o = this.p.length / 3; this.p.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) { this.n.push(n[0] / l, n[1] / l, n[2] / l); this.c.push(...col); this.r.push(ro * 255, me * 255, 0, em); } this.i.push(o, o + 1, o + 2, o, o + 2, o + 3); }
   cyl(x, y0, y1, z, r, col, em, ro, me, n = 12) { for (let k = 0; k < n; k++) { const a = k / n * 2 * PI, b = (k + 1) / n * 2 * PI, s = this.p.length / 3; this.q([x + r * sin(a), y0, z + r * cos(a)], [x + r * sin(b), y0, z + r * cos(b)], [x + r * sin(b), y1, z + r * cos(b)], [x + r * sin(a), y1, z + r * cos(a)], col, em, ro, me); for (const [j, t] of [[0, a], [1, b], [2, b], [3, a]]) { this.n[(s + j) * 3] = sin(t); this.n[(s + j) * 3 + 1] = 0; this.n[(s + j) * 3 + 2] = cos(t); } } }

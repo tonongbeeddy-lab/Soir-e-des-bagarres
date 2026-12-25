@@ -77,6 +77,13 @@ Le même taxi-brousse (choix de la ville au moment de monter) emmène à Porto-N
 ### Matières photographiées
 Sols, murs, bois, tuiles, écorces et nuages viennent de photos libres de droits (Poly Haven, licence CC0), réunies par `tools/build_photo.py` dans `assets/ph_*.webp` et chargées après l'accueil (`photos()` dans `js/pack.js`). Avant leur arrivée, le jeu affiche ses matières calculées.
 
+### Sofitel de Cotonou
+Au bord de la route côtière, face à la mer : la façade courbe en pierre, qui descend en escalier à droite, la grande piscine avec ses îlots de palmiers, ses chaises longues dans l'eau, ses parasols, la paillote et le tennis.
+- **On entre partout** : hall, bar, ascenseur, couloirs, toit, et les 102 chambres et suites, chacune à sa vraie place dans l'immeuble. On s'approche d'une porte et on ouvre. Certaines chambres sont occupées.
+- **Prendre une chambre** à la réception (5 000, 15 000 ou 45 000 F pour 3 nuits). Dans sa chambre : dormir sauvegarde la partie et rend la vie, la penderie change la tenue. Dans toutes : télévision, minibar, douche, balcon.
+- `js/sofitel.js` : plan de l'immeuble, collisions, étages, réception, piscine ; chargé quand le joueur approche. Seuls l'étage et les chambres visités sont dessinés de l'intérieur.
+- Modèles : `assets/sofitel.*`, fabriqués par `tools/build_sofitel.py` (le même plan y est écrit : changer l'un oblige à changer l'autre).
+
 ### Échangeur de Godomey et université d'Abomey-Calavi
 À l'ouest de Cotonou, au bout de la route côtière (aucun voyage à payer) : le viaduc à deux sens de l'échangeur de Godomey, sa bretelle en boucle, la voie du sol, la route de Ouidah, le village et le bas-fond. On roule et on marche dessus comme dessous. Plus loin, le campus : portail d'entrée, monument du cinquantenaire, facultés de droit et des lettres, rectorat, Maison de l'enseignant, chaire Unesco, résidence, bibliothèque, cantine, jardin botanique, ânes, et l'École supérieure Le Faucon juste avant l'entrée.
 

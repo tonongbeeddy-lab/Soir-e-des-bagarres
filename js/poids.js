@@ -137,6 +137,8 @@ export default {
   'saut.txt': [36968,"a8ea931bd4"],
   'savalou.json': [7945,"4ff031a58d",2],
   'savalou.txt': [1179624,"3e70c6f07c",2],
+  'sofitel.json': [14415,"5a3a24e224",1],
+  'sofitel.txt': [584372,"c083c84467",1],
   'sourcils.webp': [9176,"1ce36d1d52"],
   'tatou_bras.webp': [17748,"bdf042af0e"],
   'tatou_corps.webp': [4382,"583a4b2fb8"],

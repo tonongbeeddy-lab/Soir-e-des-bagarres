@@ -41,9 +41,9 @@ export async function photos(q, sols) {
   let im = ci; if (q === 'bas') { im = document.createElement('canvas'); im.width = 2048; im.height = 1024; im.getContext('2d').drawImage(ci, 0, 0, 2048, 1024); } const y = new T.Texture(im); y.format = T.RedFormat; y.wrapS = T.RepeatWrapping; y.minFilter = y.magFilter = T.LinearFilter; y.generateMipmaps = false; y.needsUpdate = true; CIEL.uCi.value = y; CIEL.uCiK.value = 1;
 }
 // kind : 'laque' (véhicules), 'mat' (bâtiments, monuments)
-export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false, camo = false, brique = false } = {}) {
+export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false, camo = false, brique = false, trav = false, lisse = false } = {}) {
   const m = new T.MeshStandardMaterial({ side, transparent: glass, opacity: glass ? .62 : 1, depthWrite: !glass, envMapIntensity: glass ? 1.5 : 1 });
-  if (!facade) m.shadowSide = T.DoubleSide; m.defines = { ...m.defines, GRAIN: grain > 0 ? 'uGr' : '0.' }; if (facade) m.defines.FACADE = 1; if (flood) m.defines.FLOOD = 1; if (camo) m.defines.CAMO = 1; if (brique) m.defines.BRIQUE = 1;
+  if (!facade) m.shadowSide = T.DoubleSide; m.defines = { ...m.defines, GRAIN: grain > 0 ? 'uGr' : '0.' }; if (facade) m.defines.FACADE = 1; if (flood) m.defines.FLOOD = 1; if (camo) m.defines.CAMO = 1; if (brique) m.defines.BRIQUE = 1; if (trav) m.defines.TRAV = 1; if (lisse) m.defines.LISSE = 1;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U); s.uniforms.uGr = { value: grain };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -72,10 +72,17 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       #ifdef BRIQUE
       if(uPh<.5&&vP.w>10.5&&vP.w<11.5&&abs(vWN.y)<.5){ vec2 b=vec2(dot(vW.xz,vec2(vWN.z,-vWN.x))/.44,vW.y/.15); b.x+=.5*mod(floor(b.y),2.); vec2 f=fract(b), i=floor(b), w=fwidth(b); float k=smoothstep(.9,.25,max(w.x,w.y)); vec2 j=smoothstep(vec2(.0),vec2(.05,.13)+w,min(f,1.-f)*vec2(1.,1.)); float m=j.x*j.y, r=h1(vec3(i,3.)); diffuseColor.rgb*=mix(1.,mix(1.,.72+.55*r,m),k); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.32,.28)*dot(vC,vec3(1.6)),(1.-m)*k*.75); }
       #endif
+      #ifdef TRAV
+      if(vP.w>18.5&&vP.w<19.5){ /* pierre appareillée : assises, joints, veines */
+        vec3 P=vL, n=abs(cross(dFdx(P),dFdy(P))); float u=n.x>max(n.y,n.z)?P.z:P.x, v=n.y>max(n.x,n.z)?P.z:P.y, y=v/.34, rg=floor(y), w=u/1.25+h1(vec3(rg,2.,5.))*7., bl=floor(w), k=smoothstep(.55,.10,fwidth(y)), t=h1(vec3(bl,rg,floor(vSeed.x*1.7+vSeed.y*3.1)));
+        vec2 f=vec2(fract(w)*1.25,fract(y)*.34), g=vec2(fwidth(u),fwidth(v)); float j=smoothstep(.0,.008+g.y,min(f.y,.34-f.y))*smoothstep(.0,.006+g.x,min(f.x,1.25-f.x)); float s=vn(vec3(u*1.3,v*19.,t*40.))*.6+vn(vec3(u*4.,v*47.,t*17.))*.4;
+        diffuseColor.rgb*=mix(1.,(.84+.30*t)*(.86+.28*s)*mix(.60,1.,j),k); diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.99,.92),t*k); }
+      #endif
       if(uPh>.5){ float ly=-1., kf=1.; bool lo=false, sw=false; if(vP.w>19.5){ ly=vP.w-20.; lo=true; if(ly>19.5){ ly-=20.; sw=true; } }
         #ifdef BRIQUE
         else if(vP.w>10.5&&vP.w<11.5) ly=6.;
         #endif
+        #ifndef LISSE
         else if(GRAIN>0.&&vP.w<.5&&vP.y<.3&&vP.x>.45){
           #ifdef FACADE
           ly=vP.z>.5?0.:2.;
@@ -83,6 +90,7 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
           { float mx=max(vC.r,max(vC.g,vC.b)), mn=min(vC.r,min(vC.g,vC.b)); if(vP.z>.5||mx-mn<.45*mx){ ly=2.; kf=.7; } } /* meubles peints : lisses */
           #endif
         }
+        #endif
         if(ly>-.5){ vec3 P=lo?vL:vW, px=dFdx(P), py=dFdy(P), n=abs(cross(px,py)); vec2 u,a,b; if(n.y>max(n.x,n.z)){ u=P.xz; a=px.xz; b=py.xz; } else if(n.x>n.z){ u=P.zy; a=px.zy; b=py.zy; } else { u=P.xy; a=px.xy; b=py.xy; } if(sw){ u=u.yx; a=a.yx; b=b.yx; }
           int li=int(ly+.5); float s=1./TL[li]; vec4 t=textureGrad(uPA,vec3(u*s,ly),a*s,b*s); diffuseColor.rgb*=mix(vec3(1.),4.*t.rgb*t.rgb,kf); phH=t.a; float am=TB[li]*kf; if(uDet>.5){ phG=vec3(textureGrad(uPA,vec3((u+a)*s,ly),a*s,b*s).a-t.a,textureGrad(uPA,vec3((u+b)*s,ly),a*s,b*s).a-t.a,1.)*vec3(am,am,1.); } else phG=vec3(dFdx(t.a)*am,dFdy(t.a)*am,1.); } }
       if(GRAIN>0.){ float g=vn(vW*3.)*.5+vn(vW*11.)*.3+vn(vW*31.)*.2; float run=vn(vec3(vW.x*2.3+vW.z*2.3,vW.y*.22,vW.z*.4)); diffuseColor.rgb*=1.+GRAIN*(g-.5)*1.5; 
@@ -101,12 +109,16 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       else if(e>4.5&&e<5.5){ float r=h1(vec3(floor(dot(vW.xz,vec2(-vWN.z,vWN.x))*.45+.13),floor(vW.y*.33+.1),floor(vSeed.x*.713+vSeed.z*.337+.21))+floor(vWN.x*2.+.5)*7.); em=mix(vec3(1.,.52,.17),vec3(.55,.75,1.),step(.86,r))*step(.55,r)*uNight*.75; }
       else if(e>5.5&&e<6.5) em=vec3(1.,.80,.50)*uNight*7.;
       else if(e>7.5&&e<8.5) em=vec3(1.,.80,.52)*(.03+uNight*.95); else if(e>8.5&&e<9.5) em=vC*3.2; else if(e>9.5&&e<10.5) em=vC*vec3(2.4,2.2,1.6)*uNight*3.;
+      #ifdef TRAV
+      if(e>17.5&&e<18.5){ float r=h1(vec3(floor(vSeed.x*.9+vL.x*.18),floor(vSeed.y*.61+vL.y*.3),floor(vSeed.z*.7))); em=mix(vec3(1.,.50,.17),vec3(1.,.66,.32),fract(r*7.))*step(.08,r)*uNight*(.24+.50*smoothstep(-.2,1.,fract(vL.y*.303)))*(.6+.6*vn(vec3(vL.x*2.3,vL.y*.8,r*9.)))+vec3(.030,.058,.078)*(1.-uNight); }
+      if(e>18.5) { em+=diffuseColor.rgb*vec3(1.,.95,.86)*.10*(1.-uNight); if(vL.z>-.4&&vL.z<2.45) em+=diffuseColor.rgb*vec3(1.,.47,.15)*uNight*(.11+.85*exp(-max(vL.z,0.)*1.3)); else em+=diffuseColor.rgb*vec3(1.,.56,.24)*uNight*.10; }
+      #endif
       #ifdef FLOOD
       em+=diffuseColor.rgb*vec3(1.,.70,.36)*uNight*(.35+.65*max(0.,-vWN.y*.5+.55))*(1.6*exp(-vW.y*.045)+.25);
       #endif
       totalEmissiveRadiance+=em;`);
   };
-  m.customProgramCacheKey = () => 'pack' + (grain > 0) + glass + facade + flood + camo + brique; return m;
+  m.customProgramCacheKey = () => 'pack' + (grain > 0) + glass + facade + flood + camo + brique + trav + lisse; return m;
 }
 const M4 = new T.Matrix4(), C = new T.Color();
 /** L'ombre est dessinée avec la version légère : même silhouette, trois fois moins de triangles. */

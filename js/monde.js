@@ -12,9 +12,10 @@ const ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); retur
 
 // ------------------------------------------------------------------ relief
 /** Deuxième ville (js/savalou.js), loin au nord : son sol, son décor et ses lampadaires prennent la place de ceux de Cotonou. */
-export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null, ouest: null }, AILLEURS = -3000;
+export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null, ouest: null, hotel: null, bassin: null }, AILLEURS = -3000, BASSIN = [-816, 92, -740, 114];
 export function groundH(x, z) {
   if (z < AILLEURS && VILLE.sol) return VILLE.sol(x, z);
+  if (x < -720 && x > -846 && z > 90 && z < 116 && VILLE.bassin) { const b = VILLE.bassin(x, z); if (b !== null) return b; }
   let h = 0; if (z > SEA - 14) h = -.05 * (z - SEA + 14) - .004 * Math.max(0, z - SEA + 4) ** 2;
   if (z < 80 && x > LAG - 8) h = Math.min(h, -ss(LAG - 8, LAG + 12, x) * ss(80, 55, z) * 3);
   if (x > -230 && z < RIV[1] + 7) h = Math.min(h, -ss(RIV[1] + 7, RIV[1] - 7, z) * ss(RIV[0] - 7, RIV[0] + 7, z) * ss(-230, -210, x) * 2.6);
@@ -25,6 +26,7 @@ const inArche = (x, z) => Math.abs(x + 480) < 22 && z > 158 && z < 222;
 export function floorY(x, z, y) {
   if (z < AILLEURS && VILLE.pieds) return VILLE.pieds(x, z); if (x > 322 && z > 90 && z < 150 && VILLE.coin) { const c = VILLE.coin(x, z); if (c) return c; }
   if (x < -880 && z > -200 && VILLE.ouest) { const o = VILLE.ouest(x, z, y); if (o !== null) return o; }
+  if (x < -720 && x > -846 && z > 47 && z < 142 && VILLE.hotel) { const o = VILLE.hotel(x, z, y); if (o !== null) return o; }
   if (x < -375 || z > 110 || z < -414) { const l = lieuY(x, z); if (l !== null) return l; }
   if (inArche(x, z) ) { const dx = Math.abs(x + 480), dz = Math.abs(z - 203); if (dx < 12 && dz < 3.7) return 1.05; if (dx < 13 && dz < 4.5) return .7; return .06; }
   if (Math.abs(x) < 46 && z > 160 && z < 216) { const d = Math.max(Math.abs(x), Math.abs(z - 197)); return d < 13 ? 1 : .15; }
@@ -130,7 +132,8 @@ export function buildWorld(scene, quality) {
   const place = {}, put = (n, x, z, r = 0, c = null, s = 1, y = 0) => { const k = n + '|' + Math.floor((x + 1100) / (n[0] === 'e' && n[1] === 't' && n[2] === 'a' ? 48 : 130)) + '|' + Math.floor((z + 500) / (n[0] === 'e' && n[1] === 't' && n[2] === 'a' ? 48 : 130)); (place[k] ||= []).push([mat4(x, y, z, r, s), c]); };
   const PASTEL = ['#e9ddc3', '#d8b98a', '#c98b62', '#b9cdbf', '#e7d7b0', '#c9a98f', '#d9d4c7', '#9fb7bf', '#e2bd7d', '#d7a58c'], col = () => PASTEL[rng() * PASTEL.length | 0];
   // --- sols
-  const [LX, LZ] = lignes(), nx = LX.length, tg = new T.BufferGeometry(), tv = [], ti = []; LZ.forEach((z, j) => LX.forEach((x, i) => { tv.push(x, groundH(x, z) - (z < SEA - 16 && x < LAG - 10 && !(x > -240 && z < RIV[1] + 8 && z > RIV[0] - 8) ? .03 : 0), z); if (i && j) { const k = j * nx + i; ti.push(k - nx - 1, k - 1, k, k - nx - 1, k, k - nx); } })); tg.setAttribute('position', new T.Float32BufferAttribute(tv, 3)); tg.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(tv.length / 3 * 2), 2)); tg.setIndex(ti); tg.computeVertexNormals(); const ter = new T.Mesh(tg, groundMat('terre', 5, .97, 'terrain')); ter.receiveShadow = true; ter.renderOrder = 2; /* après tout ce qui le cache */ ter.frustumCulled = false; scene.add(ter);
+  const creuse = (x, z) => x >= BASSIN[0] && x <= BASSIN[2] && z >= BASSIN[1] && z <= BASSIN[3]; /* le bassin de l'hôtel traverse le terrain */
+  const [LX, LZ] = lignes(BASSIN), nx = LX.length, tg = new T.BufferGeometry(), tv = [], ti = []; LZ.forEach((z, j) => LX.forEach((x, i) => { tv.push(x, (creuse(x, z) ? 0 : groundH(x, z)) - (z < SEA - 16 && x < LAG - 10 && !(x > -240 && z < RIV[1] + 8 && z > RIV[0] - 8) ? .03 : 0), z); if (i && j && !creuse((x + LX[i - 1]) / 2, (z + LZ[j - 1]) / 2)) { const k = j * nx + i; ti.push(k - nx - 1, k - 1, k, k - nx - 1, k, k - nx); } })); tg.setAttribute('position', new T.Float32BufferAttribute(tv, 3)); tg.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(tv.length / 3 * 2), 2)); tg.setIndex(ti); tg.computeVertexNormals(); const ter = new T.Mesh(tg, groundMat('terre', 5, .97, 'terrain')); ter.receiveShadow = true; ter.renderOrder = 2; /* après tout ce qui le cache */ ter.frustumCulled = false; scene.add(ter);
   const R = new Quads(), P = new Quads(), B = new Quads(), G = new Quads(), L = new Quads(), Y = .015;
   for (const x of RX) R.flat(x - roadW(x, 1), -307.5, x + roadW(x, 1), 157.5, Y); for (const z of RZ) for (let k = 0; k < 3; k++) R.flat(RX[k] + roadW(RX[k], 1), z - 7.5, RX[k + 1] - roadW(RX[k + 1], 1), z + 7.5, Y);
   sols({ R, P, B, G, L }); B.flat(-488, 157.5, -472, 190, Y + .01); B.flat(-502, 184, -458, 221, .06);
