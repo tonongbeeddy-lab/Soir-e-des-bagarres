@@ -90,7 +90,12 @@ Les trois bars (Egidio Club, Bar Le TGV, Bar des Écureuils) s'ouvrent sur une g
 - **À faire** : danser, s'asseoir à une place libre, commander au bar ou à la cuisine, offrir une tournée, saluer, demander un autre son au DJ (dès qu'il y a au moins deux sons).
 - **Ajouter les sons de la soirée** : poser les mp3 dans `sons/` et les nommer dans la liste `SOIREE` de `js/son.js`, `['soiree1.mp3', 'Titre']`. Ils s'enchaînent, et les basses commandent la piste et les lumières. Liste vide : le DJ joue le groove d'origine, fait par le code.
 - `js/club.js` : salle, foule (silhouettes en grand nombre qui bougent en rythme, fines de près, légères de loin), personnel, lumières. La salle se charge quand on approche d'un bar.
+- `js/vip.js` : salon VIP, videur, passe, courses du patron
 - Modèles : `assets/soiree.*`, fabriqués par `tools/build_soiree.py` ; la lumière des lampes y est cuite, et le plan (tables, places, lampes, collisions) voyage avec le modèle.
+
+### Salon VIP de l'Egidio Club
+Au fond à droite de l'entrée de la grande salle : une porte de velours gardée par un videur. Il faut le **passe VIP** : 100 000 F, ou offert dès 5 missions ou chapitres réussis (`save.vip`, `PRIX` et `GAGNE` dans `js/vip.js`). À l'intérieur : danseuses et invités en tenue de soirée, piste, banquettes, champagne offert (santé pleine et protection), et le patron, qui confie des courses payées 45 000 F et marque les cauris cachés.
+- Modèles : `assets/vip.*`, fabriqués par `tools/build_vip.py`. Tenues de soirée (haut court et mini-jupe, ensemble à strass, robe lacée doublée) : `assets/boite.*`, fabriquées par `tools/build_boite.py`.
 
 ### Échangeur de Godomey et université d'Abomey-Calavi
 À l'ouest de Cotonou, au bout de la route côtière (aucun voyage à payer) : le viaduc à deux sens de l'échangeur de Godomey, sa bretelle en boucle, la voie du sol, la route de Ouidah, le village et le bas-fond. On roule et on marche dessus comme dessous. Plus loin, le campus : portail d'entrée, monument du cinquantenaire, facultés de droit et des lettres, rectorat, Maison de l'enseignant, chaire Unesco, résidence, bibliothèque, cantine, jardin botanique, ânes, et l'École supérieure Le Faucon juste avant l'entrée.

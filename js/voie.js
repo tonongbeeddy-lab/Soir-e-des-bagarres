@@ -8,10 +8,10 @@ export const S = { l: [] }, SITE = [318.5, 121]; let X, G, p;
 const D = (body, skin, face, hair, outfit, top, o) => ({ sex: 'F', body, skin, face, hair, outfit, top, bottom: top, accent: '#efe8d8', shoes: 'sandales', shoeColor: '#141416', hat: null, hatColor: '#141416', over: null, ...o });
 // [tenue, x, z, pose d'attente], par ordre d'importance : les téléphones modestes n'affichent que les premières
 const QUI = [
-  [D('F1', '#6f432c', 2, 'vanilles', 'robe_noire', '#141418'), 315.2, 114.6, 'hanches'], [D('F2', '#5a3423', 5, 'tresses', 'robe_soir', '#7a1020', { shoeColor: '#b5893a' }), 314.9, 127.4, 'hanches'],
-  [D('F1', '#8a5637', 1, 'afro', 'short', '#d23b6a', { bottom: '#2b3a55', shoes: 'baskets', shoeColor: '#f2efe8' }), 316.4, 116.0, 'telephone'], [D('F2', '#432619', 6, 'vanilles', 'robe_droite', '#b5893a'), 316.1, 128.9, 'bras'],
-  [D('F1', '#7d4e33', 7, 'tresses', 'robe_polo', '#8e2f4f'), 315.0, 107.2, 'hanches'], [D('F2', '#6f432c', 3, 'nattes', 'jean', '#e9e4d8', { bottom: '#4b6a94' }), 315.3, 135.6, 'hanches'],
-  [D('F1', '#5a3423', 4, 'ras', 'robe_soir', '#0e4a3a', { shoeColor: '#b5893a' }), 319.6, 124.6, 'parle'], [D('F2', '#7d4e33', 0, 'afro', 'robe_noire', '#5a1f4f'), 320.5, 123.7, 'bras'],
+  [D('F1', '#6f432c', 2, 'vanilles', 'robe_lacets', '#141417', { accent: '#a3243c' }), 315.2, 114.6, 'hanches'], [D('F2', '#5a3423', 5, 'tresses', 'strass', '#a01019', { accent: '#e6ebf2', shoeColor: '#a01019' }), 314.9, 127.4, 'hanches'],
+  [D('F1', '#8a5637', 1, 'afro', 'ondule', '#e08a96', { accent: '#121215' }), 316.4, 116.0, 'telephone'], [D('F2', '#432619', 6, 'vanilles', 'robe_droite', '#b5893a'), 316.1, 128.9, 'bras'],
+  [D('F1', '#7d4e33', 7, 'tresses', 'ondule', '#f0eee9', { accent: '#121215' }), 315.0, 107.2, 'hanches'], [D('F2', '#6f432c', 3, 'nattes', 'jean', '#e9e4d8', { bottom: '#4b6a94' }), 315.3, 135.6, 'hanches'],
+  [D('F1', '#5a3423', 4, 'ras', 'robe_soir', '#0e4a3a', { shoeColor: '#b5893a' }), 319.6, 124.6, 'parle'], [D('F2', '#7d4e33', 0, 'afro', 'strass', '#141417', { accent: '#e6ebf2' }), 320.5, 123.7, 'bras'],
   [D('F1', '#432619', 5, 'nattes', 'robe_ete', '#c9402e'), 316.3, 105.9, 'telephone'], [D('F2', '#8a5637', 2, 'vanilles', 'short', '#141418', { bottom: '#6f6554', shoes: 'baskets', shoeColor: '#b11d1d' }), 316.6, 137.0, 'bras'],
   [D('F1', '#6f432c', 6, 'afro', 'robe_droite', '#0f2a4d', { shoeColor: '#d8c9ae' }), 315.1, 99.4, 'hanches'], [D('F2', '#5a3423', 1, 'tresses', 'robe_noire', '#7a1a24'), 315.2, 143.2, 'hanches'],
 ];
