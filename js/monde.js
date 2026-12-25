@@ -12,7 +12,7 @@ const ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); retur
 
 // ------------------------------------------------------------------ relief
 /** Deuxième ville (js/savalou.js), loin au nord : son sol, son décor et ses lampadaires prennent la place de ceux de Cotonou. */
-export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null, ouest: null, hotel: null, bassin: null, fosse: null }, AILLEURS = -3000, BASSIN = [-816, 92, -740, 114];
+export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null, ouest: null, hotel: null, hotelVue: null, bassin: null, fosse: null }, AILLEURS = -3000, BASSIN = [-816, 92, -740, 114];
 export function groundH(x, z) {
   if (z < AILLEURS && VILLE.sol) return VILLE.sol(x, z);
   if (z > 640 && VILLE.fosse) return VILLE.fosse(x, z); // le grand fond, au large
@@ -25,7 +25,7 @@ export function groundH(x, z) {
 const inArche = (x, z) => Math.abs(x + 480) < 22 && z > 158 && z < 222;
 /** Sol sous les pieds, trottoirs compris. y : hauteur de celui qui demande, pour savoir s'il est sur un pont ou dessous. */
 export function floorY(x, z, y) {
-  if (z < AILLEURS && VILLE.pieds) return VILLE.pieds(x, z); if (x > 322 && z > 90 && z < 150 && VILLE.coin) { const c = VILLE.coin(x, z); if (c) return c; }
+  if (z < AILLEURS && VILLE.pieds) return VILLE.pieds(x, z, y); if (x > 322 && z > 90 && z < 150 && VILLE.coin) { const c = VILLE.coin(x, z); if (c) return c; }
   if (x < -880 && z > -200 && VILLE.ouest) { const o = VILLE.ouest(x, z, y); if (o !== null) return o; }
   if (x < -720 && x > -846 && z > 47 && z < 142 && VILLE.hotel) { const o = VILLE.hotel(x, z, y); if (o !== null) return o; }
   if (x < -375 || z > 110 || z < -414) { const l = lieuY(x, z); if (l !== null) return l; }
@@ -239,7 +239,7 @@ function details(x, z, k, haut) {
 export function secteur(lot, n, l, d, o, parent) {
   lot.m.computeBoundingSphere(); const s = lot.m.boundingSphere, u = o.userData, c = { m: lot.m, x: s.center.x, z: s.center.z, r: s.radius, d }; if (u.lod) { lot.m.geometry.setIndex(u.lod); const im = n.startsWith('im_'); Object.assign(c, { lo: u.lod, lo2: u.lod2, lot, n, im, l: l.map(([m], i) => ({ m, t: [0, 1, 2, 3].map(j => lot.tint.array[i * 4 + j]), x: m.elements[12], z: m.elements[14], pres: false })) }); if (!PRES[n]) { const N = PRES[n] = { base: 7, pas: 22, mat: lot.m.material, v: [] }; N.lot = new Lot(o, N.mat, 30, parent, true, true); ombreLegere(N.lot.m, u.lod); } } chunks.push(c); px = 1e9; return c;
 }
-export function cullChunks(x, z, k = 1, haut = 0) { if (VILLE.on) return VILLE.vue(x, z, k, haut); details(x, z, k, haut); const g = 1 + Math.min(1.6, haut / 90); for (const c of chunks) { const d = Math.hypot(c.x - x, c.z - z) - c.r; c.m.visible = d < c.d * k * g && !(haut > 60 && c.d < 160) && !(c.l && c.pr === c.l.length); if (c.lo) { const i = c.l ? c.lo2 && d + haut > (c.im ? 60 : 26) * k + 14 ? c.lo2 : c.lo : d + haut < (c.gros ? 8 : 26 * k) ? c.hi : c.lo2 && d + haut > c.loin * k ? c.lo2 : c.lo; if (c.m.geometry.index !== i) c.m.geometry.setIndex(i); } } }
+export function cullChunks(x, z, k = 1, haut = 0) { if (VILLE.on) return VILLE.vue(x, z, k, haut); VILLE.hotelVue?.(x, z, k, haut); details(x, z, k, haut); const g = 1 + Math.min(1.6, haut / 90); for (const c of chunks) { const d = Math.hypot(c.x - x, c.z - z) - c.r; c.m.visible = d < c.d * k * g && !(haut > 60 && c.d < 160) && !(c.l && c.pr === c.l.length); if (c.lo) { const i = c.l ? c.lo2 && d + haut > (c.im ? 60 : 26) * k + 14 ? c.lo2 : c.lo : d + haut < (c.gros ? 8 : 26 * k) ? c.hi : c.lo2 && d + haut > c.loin * k ? c.lo2 : c.lo; if (c.m.geometry.index !== i) c.m.geometry.setIndex(i); } } }
 
 export function windPatch(m) { const o = m.onBeforeCompile; m.onBeforeCompile = s => { o(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('float isT=', 'if(prp.w>6.5&&prp.w<7.5){ float w=sin(uTime*1.7+iM[3].x*.6+iM[3].z*.4+position.y*.35)*.6+sin(uTime*3.9+position.x*2.+iM[3].x)*.4; transformed.x+=w*.022*position.y; transformed.z+=w*.016*position.y; transformed.y+=w*.012*length(position.xz);} float isT='); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
       if(vP.w>6.5&&vP.w<7.5){ float fw=length(fwidth(vL)), k1=smoothstep(.30,.06,fw), k2=smoothstep(.09,.02,fw); float n1=vn(vL*5.+vSeed*.1), n2=vn(vL*17.); diffuseColor.rgb*=mix(1.,.34+1.32*n1,k1*.8)*mix(1.,.5+n2,k2*.7); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.08,.6),smoothstep(.55,.85,vn(vL*2.1+vSeed))*.5);

@@ -137,6 +137,18 @@ Un fichier par phrase, nommé avec le numéro (exemple : `h01.mp3`). Les phrases
 - **c14** · Naya (joyeux) : « Allez, encore un jus de bissap. C’est ma tournée. »
 - **c15** · TOI (le héros) (calme) : « Merci ! »
 
+## Tokpa-tokpa · les apprentis
+
+- **t01** · L’apprenti du tokpa-tokpa (joyeux) : « Hé ! Tu vas où ? »
+- **t02** · L’apprenti du tokpa-tokpa (joyeux) : « Calavi ! Calavi ! Calavi ! »
+- **t03** · L’apprenti du tokpa-tokpa (joyeux) : « Glo ! Glo ! Glo-Djigbé ! »
+- **t04** · L’apprenti du tokpa-tokpa (joyeux) : « Vous allez où ? »
+- **t05** · L’apprenti du tokpa-tokpa (joyeux) : « Calavi ou Glo ? Monte, on part ! »
+- **t06** · L’apprenti du tokpa-tokpa (joyeux) : « Une place ! Une place, on bouge ! »
+- **t07** · L’apprenti du tokpa-tokpa (joyeux) : « Tokpa ! Tokpa ! Tokpa ! »
+- **t08** · L’apprenti du tokpa-tokpa (joyeux) : « Akpakpa ! Akpakpa, on y va ! »
+- **t09** · L’apprenti du tokpa-tokpa (joyeux) : « C’est bon chauffeur, avance ! »
+
 ## Prison, banque, course, espace
 
 - **p01** · Commissaire Houéto (joyeux) : « Bienvenue à la base. Ici, on paie pour sortir, ou on ne sort pas. »

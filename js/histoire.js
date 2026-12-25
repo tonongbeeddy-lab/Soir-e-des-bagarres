@@ -24,6 +24,8 @@ export const POURSUITE = {
   cache: ['bandit', 'colere', 'Il a disparu ! Fouillez toutes les rues !', 'i12', 'Un bandit'],
 };
 // Ce que crient les hommes du Baron pendant la poursuite et les bagarres. Les deux premières phrases sont dites par leur chef.
+/** Les apprentis des tokpa-tokpa (js/tokpa.js). */
+export const APPRENTI = [['apprenti', 'joie', 'Hé ! Tu vas où ?', 't01'], ['apprenti', 'joie', 'Calavi ! Calavi ! Calavi !', 't02'], ['apprenti', 'joie', 'Glo ! Glo ! Glo-Djigbé !', 't03'], ['apprenti', 'joie', 'Vous allez où ?', 't04'], ['apprenti', 'joie', 'Calavi ou Glo ? Monte, on part !', 't05'], ['apprenti', 'joie', 'Une place ! Une place, on bouge !', 't06'], ['apprenti', 'joie', 'Tokpa ! Tokpa ! Tokpa !', 't07'], ['apprenti', 'joie', 'Akpakpa ! Akpakpa, on y va !', 't08'], ['apprenti', 'joie', 'C’est bon chauffeur, avance !', 't09']];
 export const CRIS = [
   ['bandit', 'colere', 'Il est là ! Barrez-lui la route !', 'g01'], ['bandit', 'colere', 'Cinquante millions !', 'g02'],
   ['bandit', 'colere', 'Arrête-toi !', 'g03'], ['bandit', 'colere', 'Tu es mort !', 'g04'], ['bandit', 'colere', 'Par là, par là !', 'g05'],

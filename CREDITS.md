@@ -12,3 +12,7 @@
 - **Blender** (`bpy`) et **meshoptimizer** ont servi à fabriquer les modèles. Ils ne sont pas livrés avec le jeu.
 
 Les robes, gilets, blazers, trenchs et sandales, la ville, les véhicules, les bâtiments, la statue, les missions, les autres sons et la radio sont faits pour ce jeu. Les lieux s'inspirent de Cotonou et de Ouidah, sans en être des copies exactes. Personnages et marques sont fictifs. Les voitures de luxe portent des noms inventés. Certaines armes gardent leur désignation usuelle, sans logo ni lien avec un fabricant.
+
+## Plan de Cotonou
+Rues et emplacements du quartier de la Marina : © contributeurs OpenStreetMap (licence ODbL), via Overture Maps. Distances raccourcies, bâtiments éclaircis (tools/trace_marina.py).
+Ganhi, Tokpa et Akpakpa : mêmes données et même licence (tools/trace_ganhi.py).

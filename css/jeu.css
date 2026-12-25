@@ -99,7 +99,7 @@ body.nage.joue.touch #tact .pied,body.saute.joue.touch #tact .pied,body.fusee.jo
 
 /* modes de jeu */
 #modes{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(960px,100%);margin-bottom:14px}.accueil #modes{display:grid}
-#modes button{text-align:left;padding:15px 16px 16px;border-radius:10px;background:rgba(253,241,217,.13);display:flex;flex-direction:column;gap:5px}#modes button:first-child{background:var(--piment)}#modes button:hover{background:rgba(253,241,217,.24)}#modes button:first-child:hover{background:#f2553f}#modes b{font-weight:800;font-size:27px}#modes span{font-weight:500;font-size:16px;line-height:1.15;opacity:.86}
+#modes button{text-align:left;padding:15px 16px 16px;border-radius:10px;background:rgba(253,241,217,.13);display:flex;flex-direction:column;gap:5px}#modes button:first-child{background:var(--piment)}#modes .essai{grid-column:1/-1}#modes button:hover{background:rgba(253,241,217,.24)}#modes button:first-child:hover{background:#f2553f}#modes b{font-weight:800;font-size:27px}#modes span{font-weight:500;font-size:16px;line-height:1.15;opacity:.86}
 body:not(.deja) #titre nav{display:none}.deja #titre nav button{padding:12px 20px 13px;font-size:19px}#titre #continuer{background:var(--mangue);color:var(--encre)}
 /* réponses et urgence */
 #choix{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:12px}#choix:empty{display:none}#choix button{background:rgba(253,241,217,.14);padding:13px 18px 14px;border-radius:9px;font-size:19px}#choix button:hover{background:var(--mangue);color:var(--encre)}#choix .partir{background:none;box-shadow:inset 0 0 0 2px rgba(253,241,217,.35)}#choix kbd{font:inherit;opacity:.55;margin-right:9px}.touch #choix kbd{display:none}
