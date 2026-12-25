@@ -59,7 +59,7 @@ Toutes les phrases sont dans `voix/TEXTES.md`. Une voix se dépose dans `voix/` 
 - Space B (B) : fusée, vol spatial, retour en fusée ou en parachute.
 
 - TGV (G) : deux gares au nord. Le train roule seul, ou tu le conduis avec Gaz et Frein (Z et S).
-- Bars et danse (D) : Egidio Club, Bar Le TGV, Bar des Écureuils. On danse, on commande, on offre une tournée.
+- Bars et danse (D) : Egidio Club, Bar Le TGV, Bar des Écureuils. Grande soirée avec foule, DJ et lasers : on danse, on s'assoit, on commande, on offre une tournée.
 - Stade de l'Amitié : match Bénin - Argentine en continu, tribunes ouvertes.
 - Savane, rivière et mer : girafes, éléphants, lions, hippopotames, crocodiles, baleine, requin-baleine. Chiens, chats, chèvres et poules en ville.
 - Système solaire : après l'orbite, continue d'accélérer. Chaque astre atteint rapporte 20 000 F.
@@ -83,6 +83,13 @@ Au bord de la route côtière, face à la mer : la façade courbe en pierre, qui
 - **Prendre une chambre** à la réception (5 000, 15 000 ou 45 000 F pour 3 nuits). Dans sa chambre : dormir sauvegarde la partie et rend la vie, la penderie change la tenue. Dans toutes : télévision, minibar, douche, balcon.
 - `js/sofitel.js` : plan de l'immeuble, collisions, étages, réception, piscine ; chargé quand le joueur approche. Seuls l'étage et les chambres visités sont dessinés de l'intérieur.
 - Modèles : `assets/sofitel.*`, fabriqués par `tools/build_sofitel.py` (le même plan y est écrit : changer l'un oblige à changer l'autre).
+
+### Soirée de l'Egidio Club
+Les trois bars (Egidio Club, Bar Le TGV, Bar des Écureuils) s'ouvrent sur une grande salle : plafond à caissons et néons verts, bleus et rouges, enseigne à diodes « Bienvenue à la soirée », lasers, scène et DJ, piste lumineuse, bar, coin cuisine avec le chef, une centaine de personnes à table, debout ou sur la piste, serveuse au plateau et porteur de casier.
+- **À faire** : danser, s'asseoir à une place libre, commander au bar ou à la cuisine, offrir une tournée, saluer, demander un autre son au DJ (dès qu'il y a au moins deux sons).
+- **Ajouter les sons de la soirée** : poser les mp3 dans `sons/` et les nommer dans la liste `SOIREE` de `js/son.js`, `['soiree1.mp3', 'Titre']`. Ils s'enchaînent, et les basses commandent la piste et les lumières. Liste vide : le DJ joue le groove d'origine, fait par le code.
+- `js/club.js` : salle, foule (silhouettes en grand nombre qui bougent en rythme, fines de près, légères de loin), personnel, lumières. La salle se charge quand on approche d'un bar.
+- Modèles : `assets/soiree.*`, fabriqués par `tools/build_soiree.py` ; la lumière des lampes y est cuite, et le plan (tables, places, lampes, collisions) voyage avec le modèle.
 
 ### Échangeur de Godomey et université d'Abomey-Calavi
 À l'ouest de Cotonou, au bout de la route côtière (aucun voyage à payer) : le viaduc à deux sens de l'échangeur de Godomey, sa bretelle en boucle, la voie du sol, la route de Ouidah, le village et le bas-fond. On roule et on marche dessus comme dessous. Plus loin, le campus : portail d'entrée, monument du cinquantenaire, facultés de droit et des lettres, rectorat, Maison de l'enseignant, chaire Unesco, résidence, bibliothèque, cantine, jardin botanique, ânes, et l'École supérieure Le Faucon juste avant l'entrée.
@@ -116,7 +123,7 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/saut.js` : chute libre et parachute
 - `js/rail.js` : voie, gares, TGV, dirigeables
 - `js/match.js` : match de football et public
-- `js/club.js` : bars, danse, musique du club
+- `js/club.js` : grande salle de la soirée, foule, danse, lumières
 - `js/faune.js` : animaux
 - `js/ciel.js` : montagnes, nuages, vue d'altitude
 - `js/intro.js` : scène d'ouverture et plans qui montrent le but

@@ -408,7 +408,7 @@ export function reduit(g, pas = .055) {
   const o = [], vu = new Set(); for (let i = 0; i < x.length; i += 3) { const a = D[rep[x[i]]][1], b = D[rep[x[i + 1]]][1], c = D[rep[x[i + 2]]][1]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((q, r) => q - r).join(); if (vu.has(k)) continue; vu.add(k); o.push(a, b, c); } return new T.BufferAttribute(n > 65535 ? new Uint32Array(o) : new Uint16Array(o), 1);
 }
 export function baked(look, pose, opt = {}) {
-  const h = new Human(look, { lod: opt.lod ?? 2, size: opt.size || 256 }); h.sitY = 0; h.play(pose, true, 99); if (opt.steer) h.steer = opt.steer; for (let i = 0; i < 30; i++) { h.seed = 0; h.update(.05, 0); } h.root.updateMatrixWorld(true); h.mesh.skeleton.update();
+  const h = opt.h || new Human(look, { lod: opt.lod ?? 2, size: opt.size || 256 }); if (opt.h) h.setLod(opt.lod); h.sitY = opt.debout ? null : 0; h.play(pose, true, 99); for (const q of opt.plus || []) h.play(q, true, 99); if (opt.steer) h.steer = opt.steer; for (let i = 0; i < 30; i++) { h.seed = 0; h.update(.05, 0); } h.root.updateMatrixWorld(true); h.mesh.skeleton.update();
   const g0 = h.mesh.geometry, g = new T.BufferGeometry(), p = g0.attributes.position, P = new Float32Array(p.count * 3), v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); h.mesh.applyBoneTransform(i, v); v.toArray(P, i * 3); }
-  g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', g0.attributes.uv); g.setAttribute('rough', g0.attributes.rough); g.setIndex(g0.index); g.computeVertexNormals(); return { geo: g, mat: h.mat };
+  g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', g0.attributes.uv); g.setAttribute('rough', g0.attributes.rough); g.setIndex(g0.index); g.computeVertexNormals(); return { geo: g, mat: h.mat, h };
 }
