@@ -33,7 +33,7 @@ const bruit = (t, ...d) => { t.format = T.RedFormat; t.type = T.UnsignedByteType
 export const B3 = { value: bruit(new T.Data3DTexture(oct(32768), 32, 32, 32), 3) }, B2 = { value: bruit(new T.DataTexture(oct(65536), 256, 256)) };
 export const U = { uB3: B3, uTime: { value: 0 }, uNight: { value: 0 }, uFill: { value: 1 }, uDet: { value: 1 }, uPA: { value: new T.DataArrayTexture(new Uint8Array(4), 1, 1, 1) }, uPh: { value: 0 } }; U.uPA.value.needsUpdate = true;
 export const CIEL = { uCi: { value: null }, uCiK: { value: 0 } };
-const image = async u => { const l = URL.createObjectURL(await lis(u + '.webp')), i = new Image(); try { await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = l; }); return i; } finally { URL.revokeObjectURL(l); } }, repos = () => new Promise(r => setTimeout(r, 8));
+export const image = async u => { const l = URL.createObjectURL(await lis(u + '.webp')), i = new Image(); try { await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = l; }); return i; } finally { URL.revokeObjectURL(l); } }, repos = () => new Promise(r => setTimeout(r, 8));
 /** Matières photographiées : murs, bois, tuiles, pierre (tableau de textures), sols et nuages. Avant leur arrivée, le jeu garde ses matières calculées. */
 export async function photos(q, sols) {
   const n = q === 'bas' ? 256 : 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }), [m, h, s, r, ci] = await Promise.all(['ph_murs', 'ph_murs_h', 'ph_sols', 'ph_sols_n', 'ph_ciel'].map(image)), d = new Uint8Array(n * n * 4 * 12);

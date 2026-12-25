@@ -16,3 +16,9 @@ Les robes, gilets, blazers, trenchs et sandales, la ville, les véhicules, les b
 ## Plan de Cotonou
 Rues et emplacements du quartier de la Marina : © contributeurs OpenStreetMap (licence ODbL), via Overture Maps. Distances raccourcies, bâtiments éclaircis (tools/trace_marina.py).
 Ganhi, Tokpa et Akpakpa : mêmes données et même licence (tools/trace_ganhi.py).
+
+## Mur peint du port de Cotonou
+Les fresques (`assets/fresques1.webp`, `assets/fresques2.webp`) viennent de photos fournies par l'auteur du jeu, redressées, nettoyées et réduites. Les œuvres appartiennent à leurs artistes (signatures lisibles : « Reny RBS Crew », « TSA ») et les photos à leurs photographes (mentions lisibles : Got2Globe, Présidence du Bénin). Accord à demander avant toute diffusion commerciale. Les quatre panneaux de motifs (cauris, roues bleues, COTONOU, BÉNIN) sont faits pour ce jeu.
+
+## Concert de l'Esplanade
+Musique, scène, écrans et artistes sont faits pour ce jeu (`tools/concert_son.py`, `tools/build_concert.py`) ; le chanteur est un personnage inventé. Les cris du public (`sons/foule*.mp3`) sont découpés dans une vidéo fournie par l'auteur du jeu, sur des moments sans musique. Droits à vérifier avant toute diffusion commerciale.
