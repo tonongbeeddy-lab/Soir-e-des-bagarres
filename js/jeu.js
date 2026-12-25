@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { photos, loadPack, GEO, META, packMat, U } from './pack.js';
 import * as W from './monde.js';
-import { loadHumans, loadTenues, change, tardive, Human, randomLook, OUTFITS, WAX, CAMOS, nomTissu, waxCanvas, SKINS, DESSUS, overOf } from './humains.js';
+import { chantier, loadHumans, loadTenues, change, tardive, Human, randomLook, OUTFITS, WAX, CAMOS, nomTissu, waxCanvas, SKINS, DESSUS, overOf } from './humains.js';
 import { COL, Garage, Traffic, Crowd, SPEC, SAY, cl, lerp, damp, wrap, route } from './ia.js';
 import * as Son from './son.js';
 import { MISSIONS, PERSOS, CAURIS } from './missions.js';
@@ -434,7 +434,7 @@ function titleCam() { const a = G.t * .035; cam.position.set(-34 + sin(a) * 8, 2
 // ------------------------------------------------------------------ démarrage
 // Les programmes de la carte graphique sont fabriqués en parallèle, sans bloquer l'image : d'abord ce que montre l'accueil, puis le reste de la ville.
 const delai = t => new Promise(r => setTimeout(r, t));
-const compile = l => Promise.race([R.compileAsync({ traverse: f => l.forEach(f), traverseVisible() { } }, cam, scene), delai(12000)]).catch(e => console.warn('préparation', e));
+const compile = l => Promise.race([(chantier.n++, R.compileAsync({ traverse: f => l.forEach(f), traverseVisible() { } }, cam, scene).finally(() => chantier.fini())), delai(12000)]).catch(e => console.warn('préparation', e));
 function prepare() { cam.updateMatrixWorld(); const l = [], F = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); scene.traverseVisible(o => { if (o.material && (!o.frustumCulled || !o.geometry?.attributes.position || F.intersectsObject(o))) l.push(o); }); return compile(l); }
 /** Envoie d'avance à la carte graphique tout ce que contient g (programmes, images, formes), par petits paquets, derrière l'écran de voyage : plus de blocage en arrivant. */
 async function chauffe(g, dit = () => { }) {
