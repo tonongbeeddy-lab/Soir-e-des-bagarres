@@ -8,6 +8,9 @@
 <meta name="claude:search" content="Jeu d’action 3D en monde ouvert situé à Cotonou, au Bénin. On crée son personnage, on marche, on conduit voitures de luxe, zémidjans, jet-skis, char, hélicoptère et jets, on plonge sur un récif, on saute en parachute, on part dans l’espace, on suit six missions et on visite la place de l’Amazone, l’Étoile Rouge, le marché Tokpa et la plage de l’avion. Rendu réaliste, clavier et souris ou commandes tactiles. Genre : jeu de gangsters à monde ouvert.">
 <meta name="theme-color" content="#1b110b">
 <link rel="icon" href="assets/images/icone.png">
+<link rel="apple-touch-icon" href="assets/images/icone-iphone.png">
+<meta name="apple-mobile-web-app-title" content="Gangster Benin">
+<meta name="format-detection" content="telephone=no">
 <link rel="stylesheet" href="css/jeu.css">
 <link rel="preload" as="image" href="assets/images/affiche.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/images/pistolet.webp" fetchpriority="high">
@@ -100,6 +103,10 @@
 <div id="grand"><h2 id="titre2"></h2><p id="sstitre2"></p></div>
 <section id="panneau"></section>
 <div id="fondu"></div>
+<script>
+(function () { var S = window.HTMLScriptElement, ok = S && S.supports && S.supports('importmap') && window.DecompressionStream && window.WebGL2RenderingContext; if (ok) return; window.VIEUX = 1;
+  var i = /iPhone|iPad|iPod/.test(navigator.userAgent); document.getElementById('etat').textContent = i ? 'Ton iPhone doit être mis à jour (iOS 16.4 ou plus) : Réglages, Général, Mise à jour logicielle.' : 'Ton navigateur est trop ancien. Mets-le à jour, puis rouvre le jeu.'; })();
+</script>
 <script type="module" src="js/jeu.js"></script>
 </body>
 </html>

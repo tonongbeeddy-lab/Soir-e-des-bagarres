@@ -2,6 +2,9 @@
 let fou, roul, rail, rot, lf, jet, boost, A, out, mus, sfx, noiseB, eng, sea, mkt, sir, wind; const S = { on: false, vol: .8, mvol: .6, station: 0, file: null, name: '' };
 const N = () => { const b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
 const loop = (f, type, q = .7) => { const s = A.createBufferSource(); s.buffer = noiseB; s.loop = true; const l = A.createBiquadFilter(); l.type = type; l.frequency.value = f; l.Q.value = q; const g = A.createGain(); g.gain.value = 0; s.connect(l).connect(g).connect(sfx); s.start(); return { g, l }; };
+// iPhone : le son ne s'ouvre qu'au doigt levé, se coupe après un appel, et suit le bouton silencieux si on ne dit pas que c'est un vrai son de jeu.
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
+for (const e of ['touchend', 'pointerup', 'click']) document.addEventListener(e, () => { if (A && A.state !== 'running' && !document.hidden) A.resume?.()?.catch?.(() => {}); }, { capture: true, passive: true });
 export function start() {
   if (A) { A.resume?.().catch(() => {}); return; } const X = window.AudioContext || window.webkitAudioContext; if (!X) return; try { A = new X(); } catch { return; } out = A.createDynamicsCompressor(); out.connect(A.destination); sfx = A.createGain(); sfx.connect(out); mus = A.createGain(); mus.connect(out); noiseB = N(); volumes(); S.on = true;
   sea = loop(480, 'lowpass'); mkt = loop(620, 'bandpass', 1.4); wind = loop(900, 'bandpass', .5);

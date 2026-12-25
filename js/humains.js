@@ -1,6 +1,6 @@
 // Personnages : assemblage (corps + vêtements), couleurs, squelette, démarche, émotions du visage.
 import * as T from 'three';
-import { binaire } from './pack.js';
+import { binaire, legere } from './pack.js';
 import { image, lis } from './charge.js';
 import { deforme, repere } from './visage.js';
 
@@ -82,7 +82,7 @@ const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 &
 
 // Zones de l'atlas : [x, y, taille] en fraction
 const CELL = { corps: [0, 0, .5], tenue: [.5, 0, .5], shoe: [0, .5, .25], H_afro: [.25, .5, .25], yeux: [0, .75, .25], sourcils: [.25, .75, .125], cils: [.375, .75, .125], dents: [.25, .875, .125], H_tresses: [.375, .875, .125], hat: [.5, .5, .25], sur: [.75, .5, .25], visage: [.5, .75, .25], pec: [.75, .75, .25], bras: [.066, .262, .138], tout: [0, 0, 1], crane: [.31, .08, .19, .37] }, VIS = [.752, .383, .262];   // case du visage du héros dans l'image de peau
-const px = (im, s, t = s) => { const c = document.createElement('canvas'); c.width = s; c.height = t; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, s, t); return g.getImageData(0, 0, s, t); };
+const px = (im, s, t = s) => { const c = document.createElement('canvas'); c.width = s; c.height = t; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, s, t); const d = g.getImageData(0, 0, s, t); c.width = c.height = 1; return d; };
 
 function atlas(L, S) {
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
@@ -113,7 +113,7 @@ function atlas(L, S) {
   if (L.barbe === 'grosse' || L.barbe === 'pleine' && L.hair !== 'afro' || L.outfit === 'torse') { const [x, y, s] = at('H_afro'); g.clearRect(x, y, s, s); g.drawImage(L.barbe === 'grosse' ? IMG.barbe_B : IMG.barbe, x, y, s, s); } else { const [x, y, s] = at('H_afro'), d = g.createImageData(s, s), a = d.data, c = hex(L.hairColor || '#1b1411'); for (let i = 0; i < a.length; i += 4) { const q = i / 4, u = q % s, v = q / s | 0, n = .55 + .5 * Math.sin(u * .9 + 5 * Math.sin(v * .5)) * Math.sin(v * .8 + 4 * Math.sin(u * .37)) + Math.random() * .7; a[i] = c[0] * n; a[i + 1] = c[1] * n; a[i + 2] = c[2] * n; a[i + 3] = 255; } g.putImageData(d, x, y); }
   if (L.hair === 'court') boucles(g, ...at('H_tresses'), hex(L.hairColor || '#120e0c')); else { const [x, y, s] = at('H_tresses'); g.fillStyle = L.hairColor || '#17110e'; g.fillRect(x, y, s, s); g.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 0; i < 24; i++) g.fillRect(x, y + i * s / 24, s, s / 60); }
   if (L.hat === 'bandana') g.drawImage(IMG.C_bandana, ...at('hat'), at('hat')[2]); else if (L.hat === 'bonnet') teint('hat', 'C_bonnet', [null, L.hatColor || '#a9abb0', '#fff', '#fff']); else if (L.hat === 'durag') { teint('hat', 'C_durag', [null, L.hatColor || '#141416', L.hatColor || '#141416', L.hatLogo || '#efe9da']); } else { const [x, y, s] = at('hat'); if (typeof L.hatColor === 'number') { const w = waxCanvas(L.hatColor); g.drawImage(w, 0, 0, 256, 256, x, y, s, s); } else { g.fillStyle = L.hatColor || '#222'; g.fillRect(x, y, s, s); } }
-  const t = new T.CanvasTexture(cv); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = legere(new T.CanvasTexture(cv)); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 /** Lèvres du joueur : moins rouges que celles du héros, proches de sa peau. */
 function levres(g, x, y, s, k) { const d = g.getImageData(x, y, s, s), a = d.data, r0 = k[0] / Math.max(.05, k[1]); for (let i = 0; i < a.length; i += 4) { const q = a[i] / Math.max(4, a[i + 1]) / r0, t = ss(1.08, 1.35, q) * .85; if (t > 0) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, m = l / (k[0] * .3 + k[1] * .59 + k[2] * .11); a[i] += (k[0] * m * 1.06 - a[i]) * t; a[i + 1] += (k[1] * m * .96 - a[i + 1]) * t; a[i + 2] += (k[2] * m - a[i + 2]) * t; } } g.putImageData(d, x, y); }
@@ -129,7 +129,7 @@ function atlasN(L, S) {
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); g.fillStyle = '#8080ff'; g.fillRect(0, 0, S, S);
   g.drawImage(IMG[`peau_${M3 || L.sex}_n`], 0, 0, S / 2, S / 2); if (M3) for (const c of ['bras', 'visage', 'pec']) { const [x, y, s] = CELL[c]; g.drawImage(IMG[`${c}_${M3}_n`], x * S, y * S, s * S, s * S); } if (FILLE(L.body)) g.drawImage(IMG[`visage_${L.body}_n`], S * .5, S * .75, S / 4, S / 4); g.drawImage(IMG[`${L.sex}_${L.outfit}_n`], S / 2, 0, S / 2, S / 2); if (ov) g.drawImage(IMG[`${L.sex}_x_${ov}_n`], S * .75, S * .5, S / 4, S / 4);
   if (IMG[`S_${L.shoes}_n`]) g.drawImage(IMG[`S_${L.shoes}_n`], 0, S * .5, S / 4, S / 4); if (L.hat === 'bonnet') g.drawImage(IMG.C_bonnet_n, S * .5, S * .5, S / 4, S / 4);
-  const t = new T.CanvasTexture(cv); t.flipY = false; return nCache[k] = t;
+  const t = legere(new T.CanvasTexture(cv)); t.flipY = false; return nCache[k] = t;
 }
 
 const HAT = { casquette: 'C_casquette', beret: 'C_beret', foulard: 'C_foulard', afro: 'H_afro', tresses: 'H_tresses', durag: 'C_durag', vanilles: 'H_vanilles', nattes: 'H_nattes', bonnet: 'C_bonnet', bandana: 'C_bandana' };

@@ -186,3 +186,6 @@ Sans réglages, le jeu se joue sans compte et n'enregistre rien. Pour la version
 ## Boutons en verre
 
 `js/verre.js` dévie l'image du jeu derrière chaque bouton (loupe, léger arc-en-ciel, ombre) ; `css/jeu.css` dessine le reflet du bord et les icônes. Un bouton ajouté dans `#tact` est pris en compte tout seul. Réglage « Rapide », ou téléphone trop lent : le verre simple du CSS prend le relais.
+
+### iPhone
+Le jeu se joue dans Safari, iOS 16.4 ou plus, sans installation. Les dessins envoyés à la carte graphique sont rendus aussitôt (`legere`, `js/pack.js`) : Safari ferme la page au-delà d'environ 384 Mo. Dans le navigateur interne d'une application (TikTok, Facebook…), Google refuse la connexion : le jeu propose de copier le lien pour Safari. Contrôlé avec un iPhone simulé, pas sur un vrai téléphone.

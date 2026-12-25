@@ -15,6 +15,8 @@ export async function binaire(name, suite) {
   }
   return out;
 }
+/** Image dessinée une fois pour toutes : dès que la carte graphique l'a reçue, la mémoire du dessin est rendue (Safari sur iPhone coupe la page au-delà d'environ 384 Mo de dessins). */
+export const legere = t => { t.onUpdate = () => { const c = t.image; if (c?.getContext) c.width = c.height = 1; }; return t; };
 export const GEO = {}, META = {};
 export async function loadPack(name) {
   const [h, b] = await Promise.all([lis(name + '.json').then(async b => JSON.parse(await b.text())), binaire(name)]);
@@ -35,7 +37,7 @@ const image = async u => { const l = URL.createObjectURL(await lis(u + '.webp'))
 /** Matières photographiées : murs, bois, tuiles, pierre (tableau de textures), sols et nuages. Avant leur arrivée, le jeu garde ses matières calculées. */
 export async function photos(q, sols) {
   const n = q === 'bas' ? 256 : 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }), [m, h, s, r, ci] = await Promise.all(['ph_murs', 'ph_murs_h', 'ph_sols', 'ph_sols_n', 'ph_ciel'].map(image)), d = new Uint8Array(n * n * 4 * 12);
-  for (let k = 0; k < 12; k++) { const f = i => { g.drawImage(i, k % 4 * 512, (k >> 2) * 512, 512, 512, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; }, o = k * n * n * 4; d.set(f(m), o); const a = f(h); for (let i = 0; i < a.length; i += 4) d[o + i + 3] = a[i]; await repos(); }
+  for (let k = 0; k < 12; k++) { const f = i => { g.drawImage(i, k % 4 * 512, (k >> 2) * 512, 512, 512, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; }, o = k * n * n * 4; d.set(f(m), o); const a = f(h); for (let i = 0; i < a.length; i += 4) d[o + i + 3] = a[i]; await repos(); } c.width = c.height = 1;
   const t = new T.DataArrayTexture(d, n, n, 12); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = q === 'bas' ? 2 : 8; t.needsUpdate = true; U.uPA.value = t; U.uPh.value = 1;
   for (let k = 0; k < 6; k++) { sols(k, [s, r].map((i, j) => { const e = document.createElement('canvas'), w = q === 'bas' || j ? 512 : 1024, S = j ? 512 : 1024; e.width = e.height = w; e.getContext('2d').drawImage(i, k % 3 * S, (k / 3 | 0) * S, S, S, 0, 0, w, w); return e; })); await repos(); }
   let im = ci; if (q === 'bas') { im = document.createElement('canvas'); im.width = 2048; im.height = 1024; im.getContext('2d').drawImage(ci, 0, 0, 2048, 1024); } const y = new T.Texture(im); y.format = T.RedFormat; y.wrapS = T.RepeatWrapping; y.minFilter = y.magFilter = T.LinearFilter; y.generateMipmaps = false; y.needsUpdate = true; CIEL.uCi.value = y; CIEL.uCiK.value = 1;
