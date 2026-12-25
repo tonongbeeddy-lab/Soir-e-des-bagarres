@@ -11,6 +11,8 @@
 - **MediaPipe** (Google), licence Apache 2.0, dans `vendor/mediapipe/` : outil de lecture 0.10.14 et modèles « Face Landmarker » et « Hair Segmenter ». Sert à créer son personnage avec sa photo, sur l'appareil du joueur.
 - **Blender** (`bpy`) et **meshoptimizer** ont servi à fabriquer les modèles. Ils ne sont pas livrés avec le jeu.
 
+- **Moteurs et coups de feu** (`sons/moteur_*`, `pistolet*`, `gros1`, `fusil*`, `mitraillette*`, `lourd*`, `pompe*`, `sniper*`, `canon*`, `recharge1`, `petarade*`) : enregistrements fournis par l'auteur du jeu, qui les déclare libres de publication, découpés par `tools/sons_jeu.py`.
+
 Les robes, gilets, blazers, trenchs et sandales, la ville, les véhicules, les bâtiments, la statue, les missions, les autres sons et la radio sont faits pour ce jeu. Les lieux s'inspirent de Cotonou et de Ouidah, sans en être des copies exactes. Personnages et marques sont fictifs. Les voitures de luxe portent des noms inventés. Certaines armes gardent leur désignation usuelle, sans logo ni lien avec un fabricant.
 
 ## Plan de Cotonou
