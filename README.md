@@ -118,6 +118,7 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/monde.js` : ville, ciel, lumière, eau
 - `js/ia.js` : circulation, passants, police
 - `js/humains.js` : corps, mouvements, expressions du visage
+- `js/voie.js` : les dames du bord de route, devant l'entrée de Godomey (appels, réplique des passants, « Parler », « Offrir un verre »). Toutes adultes et habillées
 - `js/abysse.js` : grande fosse, animaux du fond, carnet, pilote automatique. L'origine verticale se décale tous les 1 536 m (`E.base`) ; la vraie profondeur est `E.prof`. Modèles : `tools/build_abysse.py` vers `assets/abysse`
 - `js/lieux.js` : aéroport, stade, pas de tir, camp, showroom, base nautique, fond marin
 - `js/engins.js` : pilotage de l'hélicoptère, des avions et du char
