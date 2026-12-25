@@ -132,7 +132,7 @@ def E(**k):
 
 EMO = {
     'blink':    E(eye_LR_closure=1.0),
-    'joie':     E(mouth_corner_puller=.95, mouth_part_later=.35, mouth_elevation=.2, eye_LR_slit=.45, eyebrows_LR_extern_up=.2, nose_LR_dilatation=.2),
+    'joie':     E(mouth_corner_puller=1.0, mouth_elevation=.30, mouth_part_later=.16, mouth_retraction=.12, eye_LR_slit=.42, eyebrows_LR_extern_up=.14, nose_LR_dilatation=.15) + sum(w * (T(f'cheek/l-cheek-{n}') + T(f'cheek/r-cheek-{n}')) for n, w in (('volume-inflate', .42),)),   # les pommettes montent : le sourire gagne les yeux
     'colere':   E(eyebrows_LR_down=1.0, nose_LR_elevation=.55, nose_LR_dilatation=.7, mouth_compression=.55, eye_LR_slit=.35, mouth_depression=.3, nose_compression=.3),
     'peur':     E(eyebrows_LR_inner_up=.9, eyebrows_LR_up=.5, eye_LR_opened_up=.95, mouth_retraction=.5, mouth_open=.3, neck_platysma=.6),
     'tristesse': E(eyebrows_LR_inner_up=1.0, mouth_depression=.8, eye_LR_slit=.35, mouth_depression_retraction=.35),
