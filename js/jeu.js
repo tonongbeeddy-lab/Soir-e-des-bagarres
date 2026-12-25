@@ -20,6 +20,7 @@ import { HISTOIRE, PERSOS_H, CRIS, APPRENTI } from './histoire.js';
 import * as Voix from './voix.js';
 import * as Intro from './intro.js';
 import * as Poursuite from './poursuite.js';
+import * as Carte3d from './carte3d.js';
 import * as Choix from './choix.js';
 import * as Prison from './prison.js';
 import * as Banque from './banque.js';
@@ -469,7 +470,7 @@ function coupure(e) {
 const PREMIERS = 9; // passants prêts avant l'accueil ; les autres arrivent ensuite, un par un
 async function boot() {
   const say = s => { if (!window.VIEUX) $('#etat').textContent = s; }; const wait = () => new Promise(r => setTimeout(r, 20));
-  try { R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { say('Ce navigateur ne peut pas afficher la 3D (WebGL absent).'); return; }
+  const gl = await Carte3d.ouvre(canvas, say); try { if (!gl) throw 0; R = new T.WebGLRenderer({ canvas, context: gl, antialias: gl.getContextAttributes().antialias }); } catch (e) { if (e) console.error(e); say('La 3D ne démarre pas.'); if (!window.VIEUX) Carte3d.explique(); return; }
   T.ShaderChunk.tonemapping_fragment = T.ShaderChunk.tonemapping_fragment.replace('#endif', '{ vec3 g=sqrt(clamp(gl_FragColor.rgb,0.,1.)); g=mix(g,g*g*(3.-2.*g),.34); float l=dot(g,vec3(.2126,.7152,.0722)); g=max(mix(vec3(l),g,1.13),0.); gl_FragColor.rgb=g*g; }\n#endif'); // étalonnage : contraste et couleurs
   // ombres des réglages Rapide et Équilibrée : quatre lectures adoucies au lieu de seize
   T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace(/(#if defined\( SHADOWMAP_TYPE_PCF \))[\s\S]*?(#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \))/, `$1
