@@ -230,22 +230,53 @@ def etal_epices():
 
 # ------------------------------------------------------------------ mer
 def ellips(z0, z1, R, n=18, e=2.4): return [(z, max(.01, R * (1 - abs(2 * (z - z0) / (z1 - z0) - 1) ** e) ** (1 / e))) for z in (z0 + (z1 - z0) * (1 - math.cos(pi * i / n)) / 2 for i in range(n + 1))]
-MSUB = dict(sub=1, boat=1, w=1.35, h=3.0, len=[-6.2, 5.8], seat=[0, .1, 1.2], pose='volant', helice=[0, .0, -5.75], axles=[3, -3])
-@job(ao=20, dist=2, ground=False, floor=.5, meta=MSUB)
+MSUB = dict(sub=1, boat=1, w=1.35, h=3.0, len=[-6.2, 5.8], seat=[0, -.86, 2.62], pose='volant', helice=[0, .0, -5.75], axles=[3, -3], oeil=[0, .30, 2.5], phares=[[.62, 1.72, 2.7], [-.62, 1.72, 2.7], [1.28, -.92, 3.75], [-1.28, -.92, 3.75]])
+ZB, YB, RB = 3.05, .06, 1.42      # bulle de verre : centre et rayon
+@job(ao=20, dist=1.2, ground=False, floor=.4, meta=MSUB)
 def sousmarin():
-    g = Geo(); C = dict(col='#ffffff', rough=.28, metal=.2, tint=1); B = dict(col='#14181d', rough=.5, metal=.3); g.loft([(z, 0, r, r * .97, 1) for z, r in ellips(-5.7, 5.2, 1.35)], 28, pick=lambda z, a: dict(B) if 200 < a < 340 else (dict(col='#d8232a', rough=.3) if 3.2 < z < 3.6 else dict(C)))
-    # kiosque
-    g.loft([(z, 1.75, w, .62, 1) for z, w in ((-1.5, .02), (-1.2, .34), (-.3, .52), (.6, .48), (1.2, .2), (1.35, .02))], 18, **C); g.cyl((-.0, 2.3, -.4), (0, 3.4, -.4), .05, n=8, **GR); g.box((0, 3.4, -.32), (.14, .14, .26), .03, **B); g.cyl((.2, 2.2, -.7), (.2, 3.0, -.7), .025, n=6, **GR); [g.box((s * .85, 1.95, .2), (.9, .06, .5), .025, 2, **C) for s in (1, -1)]
-    # hublots : grande bulle avant, latéraux
+    """Sous-marin d'exploration : grande bulle de verre à l'avant, cabine complète, bras, projecteurs, ballasts."""
+    g = Geo(); C = dict(col='#ffffff', rough=.24, metal=.12, tint=1); B = dict(col='#14181d', rough=.5, metal=.3); T = dict(col='#b9c0c5', rough=.25, metal=.85); L_ = dict(col='#b8a888', rough=.05, em=9); RG = dict(col='#c81f26', rough=.3); NR = dict(col='#1b1f24', rough=.75)
+    # coque
+    g.loft([(z, 0, r, r * .98, 1) for z, r in ((-5.6, .30), (-5.3, .46), (-4.6, .72), (-3.6, .98), (-2.4, 1.18), (-1.0, 1.28), (.6, 1.31), (1.5, 1.29), (1.95, 1.22))], 36, pick=lambda z, a: dict(B) if 212 < a < 328 else (RG if -4.45 < z < -3.7 else C))
+    for z in (-2.9, -.4, 1.2): r = np.interp(z, [-3.6, -2.4, -1, .6, 1.5], [.98, 1.18, 1.28, 1.31, 1.29]); g.lathe([(-.03, r + .004), (-.02, r + .022), (.02, r + .022), (.03, r + .004)], 40, 'z', at=(0, 0, z), col='#dfe2e2', rough=.3, metal=.3)
+    # collier de la bulle, boulonné
+    rc = math.sqrt(RB ** 2 - (ZB - 1.98) ** 2); g.lathe([(1.80, rc + .02), (1.84, rc + .16), (2.02, rc + .19), (2.12, rc + .12), (2.12, rc - .03), (1.90, rc - .06)], 44, 'z', at=(0, YB, 0), **T); [g.cyl((math.cos(a) * (rc + .13), YB + math.sin(a) * (rc + .13), 2.0), (math.cos(a) * (rc + .13), YB + math.sin(a) * (rc + .13), 2.12), .028, n=6, **B) for a in np.arange(24) / 24 * 2 * pi]
+    # cabine : cloison du fond, plancher, sièges, tableau de bord
+    g.lathe([(1.93, .001), (1.94, rc - .05)], 40, 'z', at=(0, YB, 0), **NR); g.box((0, .12, 1.98), (.72, 1.15, .06), .06, 2, col='#3a4148', rough=.5, metal=.4); g.cyl((.22, .1, 2.0), (.22, .1, 2.07), .09, .07, n=16, **T)
     for s in (1, -1):
-        for z in (-1.8, -.4, 1.0, 2.4): r = 1.33 * (1 if z < 2 else .95); a = .28; p = np.array([s * r * math.cos(a), r * math.sin(a) * .97, z]); n = np.array([s * math.cos(a), math.sin(a), 0]); g.cyl(p - n * .04, p + n * .07, .27, n=22, **OR); g.cyl(p + n * .02, p + n * .09, .20, n=22, col='#fff0c8', rough=.05, em=8)
-        g.lathe([(0, .16), (.24, .20), (.25, .17), (.22, .01)], 16, 'z', at=(s * .72, -.55, 4.35), **B); g.lathe([(0, .16), (.01, .001)], 16, 'z', at=(s * .72, -.55, 4.60), col='#fff2cc', em=9)
-        g.box((s * 1.35, -.1, -4.1), (1.6, .09, .8), .03, 2, **C); g.cyl((s * 1.15, -.95, -2.4), (s * 1.15, -.95, 2.6), .22, n=14, **B); [g.lathe([(0, .22), (.12, .18), (.2, .01)] if q > 0 else [(-.2, .01), (-.12, .18), (0, .22)], 14, 'z', at=(s * 1.15, -.95, 2.6 if q > 0 else -2.4), **B) for q in (1, -1)]
-    [g.box((0, s * 1.05, -4.5), (.09, 1.3, .8), .03, 2, **C) for s in (1, -1)]; g.lathe([(0, .62), (.1, .72), (.55, .72), (.6, .62), (.55, .66), (.1, .66), (0, .62)], 26, 'z', at=(0, 0, -5.95), **B); [g.box((.66 * math.cos(a), .66 * math.sin(a), -5.6), (.06, .06, .8), .01, **B) for a in (0, pi / 2, pi, 3 * pi / 2)]
-    g.tube([(0, 1.36, 3.6), (0, 1.75, 3.0), (0, 1.75, 1.6)], .025, 6, **GR); return g
+        g.box((s * .66, .18, 2.0), (.42, .62, .08), .02, col='#2a3037', rough=.5)
+        for i in range(4):
+            for j in range(5): g.box((s * (.54 + i * .08), -.05 + j * .115, 2.045), (.045, .05, .015), 0, col=['#0c7a48', '#a03008', '#0a5a9a', '#8a7408'][(i * 3 + j * 5 + (s > 0)) % 4] if (i + j * 2) % 3 else '#5c646b', rough=.4, em=9 if (i + j * 2) % 3 else 0)
+        g.box((s * .30, .72, 2.02), (.36, .09, .07), .02, **L_)
+    y0 = -.92; ry_ = math.sqrt(RB ** 2 - (y0 - YB) ** 2) - .04; g.lathe([(y0 - .05, .001), (y0 - .05, ry_), (y0, ry_), (y0, .001)], 40, 'y', at=(0, 0, ZB), **NR); [g.box((x, y0 + .006, ZB), (.03, .012, ry_ * 1.7 * math.sqrt(max(0, 1 - (x / ry_) ** 2))), 0, col='#4a5259', rough=.4, metal=.6) for x in (-.6, -.3, .3, .6)]
+    for x, z in ((0, 2.62), (.68, 2.55), (-.68, 2.55)):
+        k = 1 if x == 0 else .86; g.box((x, y0 + .30, z - .05), (.50 * k, .13, .50 * k), .05, 3, col='#7a3a18', rough=.6); g.box((x, y0 + .66 * k + .02, z - .30), (.48 * k, .66 * k, .12), .05, 3, m=None, col='#7a3a18', rough=.6); g.box((x, y0 + 1.06 * k, z - .33), (.28 * k, .16, .10), .04, 3, col='#8a4520', rough=.6); g.cyl((x, y0, z - .05), (x, y0 + .25, z - .05), .06, n=10, **T)
+    g.loft([(3.62, -.62, .54, .16, .45), (3.78, -.56, .56, .20, .45), (3.96, -.62, .46, .16, .45)], 20, **NR); g.cyl((0, y0, 3.8), (0, -.6, 3.8), .09, n=12, **T)
+    for x, w, c in ((-.33, .27, '#05302c'), (0, .33, '#052844'), (.33, .27, '#05302c')):   # écrans : sonar, profondeur, cap
+        m = rx(.62); o = np.array([x, -.375, 3.70]); g.box((0, 0, 0), (w + .03, .23, .03), .01, m=m, at=o, **B) if False else g.join(Geo().box((0, 0, 0), (w + .03, .23, .03), .01, **B).box((0, 0, -.018), (w, .20, .004), 0, col=c, rough=.2, em=9), m=m, at=o)
+        e = Geo(); [e.box((0, -.07 + .035 * i, -.022), (w * (.8 - .13 * ((i * 3) % 4)), .008, .003), 0, col='#127065', em=9) for i in range(5)]; g.join(e, m=m, at=o)
+    for s in (1, -1): g.cyl((s * .20, -.50, 3.50), (s * .22, -.36, 3.42), .016, n=8, **T); g.lathe([(-.035, .005), (0, .032), (.035, .005)], 12, 'y', at=(s * .22, -.34, 3.415), **B)
+    # membrures de la bulle : anneau équatorial fin et panneau d'accès
+    g.lathe([(-.02, .30), (.0, .34), (.04, .34), (.05, .28), (.05, .001)], 28, 'y', at=(0, YB + RB - .03, ZB), **T); [g.cyl((math.cos(a) * .26, YB + RB, ZB + math.sin(a) * .26), (math.cos(a) * .26, YB + RB + .045, ZB + math.sin(a) * .26), .02, n=6, **B) for a in np.arange(8) / 8 * 2 * pi]
+    # kiosque bas, dérives, propulseur
+    g.loft([(z, 1.32, w, h, 1) for z, w, h in ((-2.3, .03, .05), (-1.9, .34, .36), (-.9, .50, .50), (.2, .50, .52), (1.0, .34, .40), (1.35, .05, .08))], 24, **C); g.cyl((0, 1.7, -.6), (0, 2.75, -.6), .035, n=8, **T); g.lathe([(2.72, .01), (2.74, .09), (2.86, .09), (2.90, .01)], 14, 'y', at=(0, 0, -.6), col='#a01808', em=9); g.cyl((.18, 1.7, -.95), (.18, 2.35, -.95), .02, n=6, **T); g.box((0, 2.42, -.6), (.5, .06, .10), .02, **T)
+    for s in (1, -1): g.text('MAMI WATA', .36, .02, bold=.012, m=ry(s * pi / 2), at=(s * 1.285, .30, -.25), col='#14181d', rough=.4); g.box((s * 1.19, .38, -2.02), (.03, .30, .16), 0, col='#0a7a40', rough=.5); g.box((s * 1.22, .455, -1.76), (.03, .15, .36), 0, col='#e8c012', rough=.5); g.box((s * 1.22, .305, -1.76), (.03, .15, .36), 0, col='#c8141c', rough=.5)
+    [g.prof([(-3.9, .55), (-4.9, 1.75), (-5.45, 1.75), (-5.35, .2)] if s > 0 else [(-4.1, -.6), (-4.9, -1.35), (-5.4, -1.35), (-5.35, -.2)], .09, .03, **C) for s in (1, -1)]
+    for s in (1, -1): g.join(Geo().prof([(-4.0, .55), (-4.8, 1.75), (-5.35, 1.75), (-5.3, .25)], .08, .03, **C), m=rz(-s * pi / 2)); g.join(Geo().prof([(-4.86, 1.50), (-4.8, 1.75), (-5.35, 1.75), (-5.34, 1.50)], .09, .03, **RG), m=rz(-s * pi / 2))
+    g.lathe([(0, .66), (.08, .78), (.55, .80), (.62, .70), (.55, .71), (.1, .70), (0, .66)], 32, 'z', at=(0, 0, -5.98), **B); [g.box((.55 * math.cos(a), .55 * math.sin(a), -5.62), (.40 if i % 2 == 0 else .05, .05 if i % 2 == 0 else .40, .12), .01, **B) for i, a in enumerate((0, pi / 2, pi, 3 * pi / 2))]
+    # ballasts, patins, propulseurs latéraux, bras, projecteurs
+    for s in (1, -1):
+        X = s * 1.22; g.loft([(z, -1.02, r, r * .92, 1, X) for z, r in ((-3.9, .02), (-3.75, .20), (-3.2, .34), (-1.5, .38), (1.6, .38), (3.0, .33), (3.62, .20), (3.78, .02))], 22, pick=lambda z, a: C if 20 < a < 160 else dict(B)); [g.cyl((X, -.85, z), (s * .85, -.45, z), .07, n=10, **B) for z in (-2.6, -.2, 1.9)]; g.tube([(X, -1.42, -3.2), (X, -1.50, -2.8), (X, -1.50, 2.8), (X, -1.38, 3.35)], .045, 8, **T); [g.cyl((X, -1.48, z), (X, -1.25, z), .04, n=8, **T) for z in (-2.4, 0, 2.4)]
+        g.lathe([(0, .19), (.05, .26), (.34, .26), (.38, .20), (.33, .215), (.05, .215), (0, .19)], 22, 'z', at=(s * 1.52, .0, -3.35), **B); g.cyl((s * .9, .0, -3.17), (s * 1.52, .0, -3.17), .05, n=8, **T); [g.box((s * 1.52 + math.cos(a) * .11, math.sin(a) * .11, -3.17), (.05 + .15 * abs(math.cos(a)), .05 + .15 * abs(math.sin(a)), .02), .005, **T) for a in (0, pi / 2, pi, 3 * pi / 2)]
+        # bras articulé
+        A = [(s * .98, -1.02, 3.55), (s * 1.02, -.92, 4.15), (s * .82, -1.18, 4.75), (s * .66, -1.12, 5.15)]; [g.cyl(a, b, .055 - .008 * i, .05 - .008 * i, n=10, **T) for i, (a, b) in enumerate(zip(A, A[1:]))]; [g.lathe([(-.07, .02), (-.05, .085), (.05, .085), (.07, .02)], 14, 'x', at=q, **B) for q in A[:3]]; [g.tube([A[3], (A[3][0] + o * .07, A[3][1], 5.25), (A[3][0] + o * .02, A[3][1], 5.40)], [.022, .020, .008], 6, **B) for o in (1, -1)]
+        g.lathe([(0, .10), (.05, .16), (.20, .17), (.21, .15), (.16, .13), (.16, .001)], 18, 'z', at=(s * 1.28, -.68, 3.55), **B); g.lathe([(0, .125), (.01, .001)], 18, 'z', at=(s * 1.28, -.68, 3.72), **L_)
+    g.tube([(-.95, 1.05, 1.95), (-.80, 1.60, 2.45), (0, 1.80, 2.60), (.80, 1.60, 2.45), (.95, 1.05, 1.95)], .045, 8, **T)
+    for x in (-.70, -.35, 0, .35, .70): y = 1.80 - .26 * (x / .75) ** 2; g.lathe([(0, .06), (.04, .105), (.15, .11), (.16, .095), (.12, .085), (.12, .001)], 16, 'z', at=(x, y + .10, 2.55), **B); g.lathe([(0, .082), (.008, .001)], 16, 'z', at=(x, y + .10, 2.675), **L_)
+    return g
 @job(ao=0)
 def sousmarin_vitre():
-    g = Geo(); g.loft([(z, .05, r * 1.012, r * .98, 1) for z, r in ellips(-5.7, 5.2, 1.35)[-7:]], 28, pick=lambda z, a: dict(col='#7fc4d6', rough=.03, metal=.2) if 20 < a < 160 and z > 3.7 else dict(col='#7fc4d6', rough=.03, metal=.2)); return g
+    g = Geo(); g.lathe([(math.cos(t) * -RB, math.sin(t) * RB) for t in np.linspace(math.acos((ZB - 2.02) / RB), pi - .002, 26)], 44, 'z', at=(0, YB, ZB), col='#bfe6ee', rough=.03, metal=.1); return g
 @job(ao=0)
 def sousmarin_helice():
     g = Geo(); g.lathe([(-.18, .01), (-.12, .1), (.14, .13), (.16, .01)], 14, 'z', **OR)

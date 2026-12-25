@@ -240,6 +240,7 @@ def manta():
     def p(P, N): k = lisse(-.2, .2, N[:, 1]); return melange(P, H('#e9ecea'), H('#1c252c'), k) * (1 + .05 * bruit(P, 4))[:, None]
     sortie('manta', P, F, p, x, .4, None, dict(nage=3, l=4, ray=2))
 L = dict(elephant=elephant, girafe=girafe, lion=lion, lionne=lambda: lion('lionne', 0), zebre=lambda: equide('zebre', '#e9e3d8', '#f0ebe2', 2), antilope=antilope, bovin=buffle, phacochere=phacochere, hippo=hippo, croco=croco, chien=chien, chat=chat, chevre=chevre, poule=poule, baleine=baleine, dauphin=dauphin, requin_baleine=requinb, manta=manta)
-for n, f in L.items():
-    if not ONLY or n in ONLY: f()
-pk.save(OUT + ('/faune' if not ONLY else '/faune_' + ONLY[0]))
+if __name__ == '__main__':
+    for n, f in L.items():
+        if not ONLY or n in ONLY: f()
+    pk.save(OUT + ('/faune' if not ONLY else '/faune_' + ONLY[0]))

@@ -50,6 +50,7 @@ Toutes les phrases sont dans `voix/TEXTES.md`. Une voix se dépose dans `voix/` 
 - Base militaire (P) : prison. On paie, on se bat pour gagner l'argent, ou Afi vient en mode histoire.
 - Gym (S), salles de jeux (L), marché Dantokpa (K), départ des courses (C).
 - Sous-marin à la base nautique : Espace et C pour monter et descendre.
+- Grand fond : à la base nautique, « Plongée à 10 000 mètres ». On peut aussi conduire le sous-marin au large, au-delà du récif. Une fosse descend jusqu'à 10 000 m : pilote automatique par paliers, vue par le hublot, carnet de 32 espèces, prime au fond.
 - Espace : F ouvre Destinations. Sortie en combinaison, huit astres où se poser, galaxies, nébuleuses, trou noir.
 
 - Base nautique (N sur la carte) : jet-ski, tenue de plongée, sortie au récif.
@@ -117,6 +118,7 @@ Dépose le fichier sous `musique/theme.mp3`, puis choisis « Ma musique » dans 
 - `js/monde.js` : ville, ciel, lumière, eau
 - `js/ia.js` : circulation, passants, police
 - `js/humains.js` : corps, mouvements, expressions du visage
+- `js/abysse.js` : grande fosse, animaux du fond, carnet, pilote automatique. L'origine verticale se décale tous les 1 536 m (`E.base`) ; la vraie profondeur est `E.prof`. Modèles : `tools/build_abysse.py` vers `assets/abysse`
 - `js/lieux.js` : aéroport, stade, pas de tir, camp, showroom, base nautique, fond marin
 - `js/engins.js` : pilotage de l'hélicoptère, des avions et du char
 - `js/action.js` : explosions, projectiles, argent des dégâts, police volante, fusée
