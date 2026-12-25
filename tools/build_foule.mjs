@@ -1,0 +1,13 @@
+// Silhouettes du public du concert : chaque personne type (TYPES de js/concert.js) photographiée sous 8 angles, dans une seule image (assets/foule.webp).
+// Usage : node tools/build_foule.mjs <adresse du jeu servi en local> <dossier de sortie>, puis python3 tools/foule_image.py <dossier> assets/foule.webp
+import { createRequire } from 'node:module'; import { writeFileSync } from 'node:fs';
+const { chromium } = createRequire('/')('playwright'), [, , url, out] = process.argv, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage();
+p.on('pageerror', e => console.log(e.message)); await p.goto(url + '/admin.html'); const im = (await (await fetch(url + '/index.html')).text()).match(/<script type="importmap">[\s\S]*?<\/script>/)[0]; await p.setContent(im);
+const n = await p.evaluate(async () => {
+  const T = await import('three'), H = await import('/js/humains.js'); await H.loadHumans(); await H.loadTenues(); const { TYPES } = await import('/js/concert.js');
+  const W = 512, h = 680, r = window.R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W * 8, h); r.setClearColor(0, 0);
+  const s = new T.Scene(), c = new T.OrthographicCamera(-.88, .88, 2.30, -.04, .1, 20); s.add(new T.HemisphereLight('#fff', '#8a8078', 2.1)); const d = new T.DirectionalLight('#fff', 1.15); s.add(d);
+  window.fais = i => { const [L, q] = TYPES[i], a = H.baked(L, q, { debout: 1, size: 1024, lod: 0 }), m = new T.Mesh(a.geo, new T.MeshLambertMaterial({ map: a.mat.map, alphaTest: .4, side: T.DoubleSide })), g = new T.Group(); g.add(m);
+    if (q === 'filme') { const v = a.h.b.handR.getWorldPosition(new T.Vector3()); for (const [z, k, w, hh] of [[.012, '#101014', .076, .156], [-.012, '#cfe0ff', .070, .146]]) { const t = new T.Mesh(new T.PlaneGeometry(w, hh), new T.MeshBasicMaterial({ color: k })); t.position.set(v.x - .01, v.y + .13, v.z + .02 + z); if (z < 0) t.rotation.y = Math.PI; g.add(t); } }
+    s.add(g); r.setScissorTest(true); for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4; c.position.set(Math.sin(an) * 6, 0, Math.cos(an) * 6); c.rotation.set(0, an, 0); d.position.set(Math.sin(an + .7) * 4, 6, Math.cos(an + .7) * 4); r.setViewport(k * W, 0, W, h); r.setScissor(k * W, 0, W, h); r.render(s, c); } s.remove(g); return r.domElement.toDataURL('image/png'); }; return TYPES.length; });
+for (let i = 0; i < n; i++) writeFileSync(`${out}/f${String(i).padStart(2, '0')}.png`, Buffer.from((await p.evaluate(i => window.fais(i), i)).split(',')[1], 'base64')); await b.close(); console.log(n, 'personnes');

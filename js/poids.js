@@ -109,6 +109,7 @@ export default {
   'faune.txt': [1318236,"c0b35df97c",1],
   'filles.json': [10309,"3fa8083c0f",1],
   'filles.txt': [1558196,"c58a5b9a9f",1],
+  'foule.webp': [241474,"21190ab37b",2],
   'fresques1.webp': [502102,"46f46c22e8",2],
   'fresques2.webp': [457584,"f017be5fd3",2],
   'ganhi.json': [9376,"7e308597fe",2],
