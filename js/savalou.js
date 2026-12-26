@@ -5,7 +5,7 @@ import { GEO, ombreLegere, packMat, loadPack, U, B2 } from './pack.js';
 import { Parc } from './parc.js';
 import * as W from './monde.js';
 import { baked, reduit } from './humains.js';
-import { ZONES } from './ia.js';
+import { ZONES, surRoute } from './ia.js'; import { pied as garnir, reperes } from './physique.js';
 import * as Intro from './intro.js';
 const { sin, cos, hypot, atan2, PI, min, max, abs, floor } = Math, H2 = PI / 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k, sm = k => ss(0, 1, k);
 export const Z0 = -4200, V = { on: 0, pret: 0, g: null }; let X, G, p, nappes = [], brume = 0, clair, eclat;
@@ -148,7 +148,7 @@ function rues() {
 }
 function lots() {
   const VEG = /feuillu|arbre|manguier|palmier|raphia|buisson|massif|herbe/, D = { herbe: 62, buisson: 150, massif: 130, sv_cabane: 190, sv_trone: 90, etal: 90, etal_fruits: 90, etal_epices: 90, lampadaire: 260, poteau: 330, tente: 300, banc: 60, sv_bloc0: 330, sv_bloc1: 330, sv_bloc2: 330 };
-  parc = new Parc(V.g); parc.l = chunks; parc.pose(place, n => { const veg = VEG.test(n), mu = /sv_mur/.test(n), gros = /maison/.test(n); return { mat: veg ? mats.v : gros ? mats.b : /bloc/.test(n) ? mats.r : mats.p, d: D[n] || (veg ? 900 : mu ? 300 : 520), ombre: n !== 'herbe', base: gros ? 15 : 7, pas: gros ? 24 : 22 }; }, rng);
+  garnir(put, reperes(place, 'lampadaire')); parc = new Parc(V.g); parc.l = chunks; parc.pose(place, n => { const veg = VEG.test(n), mu = /sv_mur/.test(n), gros = /maison/.test(n); return { mat: veg ? mats.v : gros ? mats.b : /bloc/.test(n) ? mats.r : mats.p, d: D[n] || (veg ? 900 : mu ? 300 : 520), ombre: n !== 'herbe', base: gros ? 15 : 7, pas: gros ? 24 : 22 }; }, rng);
 }
 /** Ce qui est loin est allégé ou caché. */
 let parc = null; function vue(x, z, k = 1, h = 0) { z -= Z0; parc?.vue(x, z, k, max(0, h - haut(x, z))); }
@@ -191,4 +191,4 @@ function vie(dt) {
   clair.visible = eclat.visible = U.uNight.value > .02; if (p.inside) return;
   if ((brume -= dt) < 0 && hypot(p.x - 330, p.z - Z0 - 20) < 90) { brume = .09; for (const [[x, z], w] of nappes) X.puff(x + (Math.random() - .5) * w * 2, W.WATER + .3, z + Z0 + (Math.random() - .5) * w * 2, { col: '#eef6f6', g0: .5, g1: 2.6, d: 1.3, a: .3, v: 1.4 }); }
 }
-export const VILLE = { nom: 'Savalou', mot: 'Cité royale des Collines : palais, cascade, statues', Z0, V, packs: ['savalou'], TAXI, ARRIVEE, NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, vue, installe, construit, depose, film, vie, bruit: chute, bord: [-545, -540, 545, 440], loin: 'La brousse continue sans fin. Reviens vers Savalou.', entre: baigne, sort() { for (const h of baigneurs) X.hide(h); clair.visible = eclat.visible = false; } };
+export const VILLE = { nom: 'Savalou', mot: 'Cité royale des Collines : palais, cascade, statues', Z0, V, packs: ['savalou'], TAXI, ARRIVEE, NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, nature: (x, z) => surRoute(x, z) ? 0 : 2, vue, installe, construit, depose, film, vie, bruit: chute, bord: [-545, -540, 545, 440], loin: 'La brousse continue sans fin. Reviens vers Savalou.', entre: baigne, sort() { for (const h of baigneurs) X.hide(h); clair.visible = eclat.visible = false; } };

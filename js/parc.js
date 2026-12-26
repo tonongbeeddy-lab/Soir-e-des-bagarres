@@ -1,7 +1,7 @@
 // Décor répété des villes lointaines (Savalou, Porto-Novo) : maisons, arbres, murs…
 // Les objets proches sont dessinés en détail, un par un ; les autres restent groupés en grands carrés, en version légère.
 import * as T from 'three';
-import { GEO, Lot, ombreLegere } from './pack.js';
+import { GEO, Lot, POSES, ombreLegere } from './pack.js';
 const { hypot, min, floor } = Math, C = new T.Color(), COTE = 220;
 export class Parc {
   constructor(groupe, cote = COTE) { this.g = groupe; this.cote = cote; this.l = []; this.P = {}; this.x = this.z = 1e9; this.k = this.h = 0; }
@@ -11,7 +11,7 @@ export class Parc {
   pose(place, regle, rng) {
     const S = {}, COTE = this.cote; for (const [k, l] of Object.entries(place)) { delete place[k]; const n = k.split('|')[0], o = GEO[n]; if (!o) { console.warn('modèle absent', n); continue; } if (!o.userData.lod) { S[k] = l; continue; } for (const q of l) { const e = q[0].elements; (S[n + '|' + floor(e[12] / COTE) + '|' + floor(e[14] / COTE) + '|'] ||= []).push(q); } }
     for (const [k, l] of Object.entries(S)) {
-      const n = k.split('|')[0], o = GEO[n], u = o.userData, { mat, d, ombre = true, base = 7, pas = 22 } = regle(n), lot = new Lot(o, mat, l.length, this.g, ombre, false); lot.begin(); for (const [m, c] of l) { C.set(c || '#ffffff'); lot.push(m, C.r, C.g, C.b, rng()); } lot.end(); lot.m.computeBoundingSphere(); const s = lot.m.boundingSphere, c = { m: lot.m, x: s.center.x, z: s.center.z, r: s.radius, d }; this.l.push(c); if (!u.lod) continue;
+      const n = k.split('|')[0], o = GEO[n], u = o.userData, { mat, d, ombre = true, base = 7, pas = 22 } = regle(n), lot = new Lot(o, mat, l.length, this.g, ombre, false); lot.begin(); for (const [m, c] of l) { C.set(c || '#ffffff'); lot.push(m, C.r, C.g, C.b, rng()); } lot.end(); lot.m.computeBoundingSphere(); const s = lot.m.boundingSphere, c = { m: lot.m, x: s.center.x, z: s.center.z, r: s.radius, d }; this.l.push(c); POSES.push({ n, lot, c, relit: () => { this.x = 1e9; } }); if (!u.lod) continue;
       lot.m.geometry.setIndex(u.lod); Object.assign(c, { n, lot, lo: u.lod, lo2: u.lod2, prises: 0, l: l.map(([m], i) => ({ m, t: [0, 1, 2, 3].map(j => lot.tint.array[i * 4 + j]), x: m.elements[12], z: m.elements[14], q: false, pres: false })) }); if (u.lod2) ombreLegere(lot.m, u.lod2); (this.P[n] ||= { n: 0, base, pas, mat, ombre, v: [] }).n += l.length;
     }
     for (const n in this.P) { const N = this.P[n]; if (!N.lot) { N.lot = new Lot(GEO[n], N.mat, min(N.n, N.base > 10 ? 18 : 40), this.g, N.ombre, true); const u = GEO[n].userData; ombreLegere(N.lot.m, u.lod2 && u.lod.count > 3600 ? u.lod2 : u.lod); } }

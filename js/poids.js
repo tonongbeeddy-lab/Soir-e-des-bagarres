@@ -153,6 +153,8 @@ export default {
   'portonovo.txt': [716260,"9ac042d4b6",2],
   'rail.json': [1432,"a469433ce9"],
   'rail.txt': [190712,"baceac42ae"],
+  'rue.json': [2367,"c5ca3527f9"],
+  'rue.txt': [50052,"5940d06d34"],
   'sapin.json': [257,"169e44595b"],
   'sapin.txt': [504740,"b9f1d8e094"],
   'saut.json': [813,"03bd53c4b9"],

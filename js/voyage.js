@@ -48,7 +48,7 @@ export function bascule(c) {
   const o = E.on; if (c === o) return; const g = G.garage; if (o) { o.autos = g.list.filter(v => !v.ai); o.V.on = 0; o.V.g.visible = false; o.V.g.removeFromParent(); o.sort?.(); } else { garde = g.list; monde0 = SAY.parle; }
   if (c) { X.world.removeFromParent(); X.scene.add(c.V.g); } else X.scene.add(X.world); // la ville quittée n'est plus parcourue à chaque image
   E.on = c; W.VILLE.on = c ? c.code || 1 : 0; G.wp = null; G.aide = null; p.veh = null; reseau(c ? c.RES : null); X.plan(c ? c.MAP : null, c?.feuille());
-  if (c) { Object.assign(W.VILLE, { sol: c.sol, pieds: c.pieds, vue: c.vue, lampes: c.lampes || [] }); c.V.on = 1; c.V.g.visible = true; if (!c.autos) { const a = g.list = []; c.depose(); a[0].keep = 1; c.autos = a; } g.list = c.autos; X.scene.fog.near = 130; X.scene.fog.far = 1250; SAY.parle = c.DIRE; c.entre?.(); } else { g.list = garde || g.list; garde = null; SAY.parle = monde0; }
+  if (c) { Object.assign(W.VILLE, { sol: c.sol, pieds: c.pieds, vue: c.vue, nature: c.nature, lampes: c.lampes || [] }); c.V.on = 1; c.V.g.visible = true; if (!c.autos) { const a = g.list = []; c.depose(); a[0].keep = 1; c.autos = a; } g.list = c.autos; X.scene.fog.near = 130; X.scene.fog.far = 1250; SAY.parle = c.DIRE; c.entre?.(); } else { g.list = garde || g.list; garde = null; SAY.parle = monde0; }
   for (const h of G.humans) if ((h.kind === 'civ' || h.kind === 'police') && h.on && !h.lock) { h.on = false; h.root.visible = false; } G.lp = null; G.lpT = 0; p.vx = p.vz = 0;
 }
 /** Retour immédiat (prison, histoire, nouvelle partie). */

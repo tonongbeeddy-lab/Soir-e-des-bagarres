@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { GEO, ombreLegere, packMat, U } from './pack.js';
 import { Parc } from './parc.js';
-import * as W from './monde.js';
+import * as W from './monde.js'; import { surRoute } from './ia.js'; import { pied as garnir, reperes } from './physique.js';
 import { baked, randomLook, reduit } from './humains.js';
 import * as Intro from './intro.js';
 const { sin, cos, hypot, atan2, PI, min, max, abs, floor } = Math, H2 = PI / 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k, sm = k => ss(0, 1, k);
@@ -152,7 +152,7 @@ function rues() {
 }
 function lots() {
   const VEG = /feuillu|arbre|manguier|palmier|cocotier|raphia|buisson|massif|herbe|bananier|roseau|nenuphar/, D = { herbe: 58, pn_roseau: 120, pn_nenuphar: 110, pn_potager: 130, pn_bananier: 150, pn_arrosoir: 45, pn_caisse: 45, buisson: 130, massif: 120, pn_ponton0: 260, pn_ponton1: 260, pn_borne: 110, pn_barriere: 130, pn_tambour: 90, etal: 90, etal_pagne: 90, pn_lampe: 300, poteau: 300, pn_pont: 1200 };
-  parc = new Parc(V.g); parc.l = chunks; parc.pose(place, n => { const veg = VEG.test(n), gros = /case|sobrado|claire|pn_pont$/.test(n); return { mat: veg ? mats.v : /case|sobrado/.test(n) ? mats.b : mats.p, d: D[n] || (veg ? 900 : 540), ombre: !/^(herbe|pn_roseau|pn_nenuphar|pn_potager)$/.test(n), base: gros ? 15 : 7, pas: gros ? 24 : 22 }; }, rng);
+  garnir(put, reperes(place, 'pn_lampe')); parc = new Parc(V.g); parc.l = chunks; parc.pose(place, n => { const veg = VEG.test(n), gros = /case|sobrado|claire|pn_pont$/.test(n); return { mat: veg ? mats.v : /case|sobrado/.test(n) ? mats.b : mats.p, d: D[n] || (veg ? 900 : 540), ombre: !/^(herbe|pn_roseau|pn_nenuphar|pn_potager)$/.test(n), base: gros ? 15 : 7, pas: gros ? 24 : 22 }; }, rng);
 }
 /** Ce qui est loin est allégé ou caché. */
 function vue(x, z, k = 1, h = 0) { z -= Z0; parc?.vue(x, z, k, max(0, h - max(0, haut(x, z)))); }
@@ -181,6 +181,6 @@ function film(pose) {
   ], () => { const l = G.garage.list, i = l.indexOf(v); if (i >= 0) l.splice(i, 1); G.h = h0; pose(...ARRIVEE, PI - .35); X.C.yaw = p.yaw; X.toast('Bienvenue à Porto-Novo ! Le taxi jaune te ramène quand tu veux.', 6); });
 }
 function vie(dt) { clair.visible = eclat.visible = U.uNight.value > .02; if (p.inside) return X.Son.rue(0); fete(dt); }
-export const VILLE = { nom: 'Porto-Novo', mot: 'La capitale : Grande Mosquée, musée du vodun, masques, lagune', Z0, V, packs: ['savalou', 'gbegamey', 'portonovo'], TAXI, ARRIVEE, NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, vue, construit, depose, film, vie, bord: [-345, -385, 345, 600], loin: 'La ville s’arrête ici. Reviens vers Porto-Novo.',
+export const VILLE = { nom: 'Porto-Novo', mot: 'La capitale : Grande Mosquée, musée du vodun, masques, lagune', Z0, V, packs: ['savalou', 'gbegamey', 'portonovo'], TAXI, ARRIVEE, NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, nature: (x, z) => surRoute(x, z) ? 0 : 2, vue, construit, depose, film, vie, bord: [-345, -385, 345, 600], loin: 'La ville s’arrête ici. Reviens vers Porto-Novo.',
   installe(c) { X = c; G = c.G; p = G.p; }, bruit: () => { const z = p.z - Z0; return max(4, abs(z - max(rive(p.x) + 30, min(z, 540)))); },
   entre() { jaunes = G.garage.R.zem; G.garage.R.zem = bleus; }, sort() { if (jaunes) G.garage.R.zem = jaunes; for (const h of gens) X.hide(h); X.Son.rue(0); clair.visible = eclat.visible = false; } };

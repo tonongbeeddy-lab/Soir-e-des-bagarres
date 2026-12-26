@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { GEO, META, ombreLegere, packMat, U } from './pack.js';
 import { Parc } from './parc.js';
-import * as W from './monde.js';
+import * as W from './monde.js'; import { pied as garnir, reperes } from './physique.js';
 import * as Intro from './intro.js';
 import { N as ND, NOM, L, TAB, RES as LIEUX, TY, M as MODELES, BAT, RIVE, HALLE } from './ganhi_plan.js';
 import { SOL, BORD, MARCHE } from './ganhi_sol.js';
@@ -164,7 +164,7 @@ function lampes() {
 }
 function lots() {
   const VEG = /^arbre|manguier|palmier|cocotier|raphia|buisson|massif|herbe/, D = { herbe: 55, buisson: 130, massif: 130, ma_lampe: 420, ma_lampe1: 260, ma_drapeau: 380, ma_bac: 180, ga_sacs0: 120, ga_sacs1: 120, ga_pousse: 120, etal: 130, ga_hangar0: 320, ga_hangar1: 320, ga_hangar2: 320 };
-  parc = new Parc(V.g); parc.l = chunks; parc.pose(place, m => { const veg = VEG.test(m), gros = /^im_|^ma_(imm|villa)|^ga_(verre|beige|jaune|arcade|galerie)/.test(m); return { mat: veg ? mats.v : gros ? mats.b : mats.p, d: D[m] || (/parasol/.test(m) ? 170 : veg ? 460 : 620), ombre: !/^(herbe|ma_bac)$/.test(m), base: gros ? 14 : /hangar/.test(m) ? 12 : 6, pas: gros ? 24 : 16 }; }, rng);
+  garnir(put, reperes(place, 'ma_lampe1')); parc = new Parc(V.g); parc.l = chunks; parc.pose(place, m => { const veg = VEG.test(m), gros = /^im_|^ma_(imm|villa)|^ga_(verre|beige|jaune|arcade|galerie)/.test(m); return { mat: veg ? mats.v : gros ? mats.b : mats.p, d: D[m] || (/parasol/.test(m) ? 170 : veg ? 460 : 620), ombre: !/^(herbe|ma_bac)$/.test(m), base: gros ? 14 : /hangar/.test(m) ? 12 : 6, pas: gros ? 24 : 16 }; }, rng);
 }
 function vue(x, z, k = 1, h = 0) { parc?.vue(x, z - Z0, k, h); }
 const pause = () => new Promise(r => setTimeout(r, 12));
@@ -192,7 +192,7 @@ function film(pose) {
 }
 const PORTE = [-474, 312]; // bout du boulevard de la Marina
 function vie(dt) { toile.emissiveIntensity = .02 + .42 * (1 - U.uNight.value); clair.visible = eclat.visible = U.uNight.value > .02; const o = p.veh || p; if (o.x < -463 && abs(o.z - Z0 - PORTE[1]) < 15 && !p.inside) VILLE.passe?.(); }
-export const VILLE = { nom: 'Ganhi, Tokpa, Akpakpa', mot: 'Les vraies rues : marché de Ganhi, cathédrale, Dantokpa, les ponts, tokpa-tokpa', code: 3, Z0, V, packs: ['ganhi', 'marina', 'lieux'], TAXI, ARRIVEE, ENTREE: [-446, 316.6, H2], NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, vue, construit, depose, film, vie, bord: [-466, -592, 472, 420], loin: 'Ce quartier arrive bientôt. Reviens vers le centre.',
+export const VILLE = { nom: 'Ganhi, Tokpa, Akpakpa', mot: 'Les vraies rues : marché de Ganhi, cathédrale, Dantokpa, les ponts, tokpa-tokpa', code: 3, Z0, V, packs: ['ganhi', 'marina', 'lieux'], TAXI, ARRIVEE, ENTREE: [-446, 316.6, H2], NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, nature: (x, z) => { const c = type(x, z - Z0); return c === COL.pelouse ? 3 : c ? 0 : 1; }, vue, construit, depose, film, vie, bord: [-466, -592, 472, 420], loin: 'Ce quartier arrive bientôt. Reviens vers le centre.',
   installe(c) { X = c; G = c.G; p = G.p; }, bruit: () => max(3, -rive(p.x, p.z - Z0)), sort() { clair.visible = eclat.visible = false; } };
 /** Trottoir le plus proche d'un point (repère de la ville). */
 export const trottoir = (x, z) => { for (let r = 0; r < 30; r += 1) for (let a = 0; a < 6.28; a += .5) { const u = x + r * cos(a), v = z + r * sin(a); if (type(u, v) === COL.trottoir) return [u, v]; } return [x, z]; };

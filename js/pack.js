@@ -43,9 +43,9 @@ export async function photos(q, sols) {
   let im = ci; if (q === 'bas') { im = document.createElement('canvas'); im.width = 2048; im.height = 1024; im.getContext('2d').drawImage(ci, 0, 0, 2048, 1024); } const y = new T.Texture(im); y.format = T.RedFormat; y.wrapS = T.RepeatWrapping; y.minFilter = y.magFilter = T.LinearFilter; y.generateMipmaps = false; y.needsUpdate = true; CIEL.uCi.value = y; CIEL.uCiK.value = 1;
 }
 // kind : 'laque' (véhicules), 'mat' (bâtiments, monuments)
-export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false, camo = false, brique = false, trav = false, lisse = false } = {}) {
+export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide, wind = 0, facade = false, flood = false, camo = false, brique = false, trav = false, lisse = false, tole = false } = {}) {
   const m = new T.MeshStandardMaterial({ side, transparent: glass, opacity: glass ? .62 : 1, depthWrite: !glass, envMapIntensity: glass ? 1.5 : 1 });
-  if (!facade) m.shadowSide = T.DoubleSide; m.defines = { ...m.defines, GRAIN: grain > 0 ? 'uGr' : '0.' }; if (facade) m.defines.FACADE = 1; if (flood) m.defines.FLOOD = 1; if (camo) m.defines.CAMO = 1; if (brique) m.defines.BRIQUE = 1; if (trav) m.defines.TRAV = 1; if (lisse) m.defines.LISSE = 1;
+  if (!facade) m.shadowSide = T.DoubleSide; m.defines = { ...m.defines, GRAIN: grain > 0 ? 'uGr' : '0.' }; if (facade) m.defines.FACADE = 1; if (flood) m.defines.FLOOD = 1; if (camo) m.defines.CAMO = 1; if (brique) m.defines.BRIQUE = 1; if (trav) m.defines.TRAV = 1; if (lisse) m.defines.LISSE = 1; if (tole) { m.defines.TOLE = 1; if (glass) m.defines.VITRE = 1; } /* tole : bosses et rayures par véhicule, huit zones autour de la caisse (js/physique.js) */
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U); s.uniforms.uGr = { value: grain };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -55,16 +55,27 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       #else
       uniform vec4 tintU;
       #endif
-      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; varying vec3 vL;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; varying vec3 vL;
+      #ifdef TOLE
+      attribute vec4 dg0,dg1; varying float vDg; float zone(float i){ i=mod(i,8.); return i<3.5?(i<1.5?(i<.5?dg0.x:dg0.y):(i<2.5?dg0.z:dg0.w)):(i<5.5?(i<4.5?dg1.x:dg1.y):(i<6.5?dg1.z:dg1.w)); }
+      #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       vec4 tt=tint; mat4 iM=modelMatrix*instanceMatrix;
       #else
       vec4 tt=tintU; mat4 iM=modelMatrix;
       #endif
-      float isT=step(127.,prp.z); vC=pow(col,vec3(2.2)); vC=mix(vC,vC*tt.rgb,isT); vP=vec4(prp.x/255.,prp.y/255.,isT,prp.w); vAux=tt.a; vW=(iM*vec4(position,1.)).xyz; vWN=normalize(mat3(iM)*normal); vSeed=iM[3].xyz; vL=position;`);
+      float isT=step(127.,prp.z); vC=pow(col,vec3(2.2)); vC=mix(vC,vC*tt.rgb,isT); vP=vec4(prp.x/255.,prp.y/255.,isT,prp.w); vAux=tt.a; vW=(iM*vec4(position,1.)).xyz; vWN=normalize(mat3(iM)*normal); vSeed=iM[3].xyz; vL=position;
+      #ifdef TOLE
+      { vec2 q=vec2(position.x/.95,position.z/2.25); float e=max(abs(q.x),abs(q.y)), a=atan(q.x,q.y)/.785398+8., f=floor(a), D=mix(zone(f),zone(f+1.),a-f); vDg=D*smoothstep(.30,.80,e);
+        if(D>.004){ float n1=sin(position.x*9.+position.z*5.+position.y*4.)*.6+sin(position.y*15.-position.z*11.+position.x*6.)*.4, h=smoothstep(.12,.40,position.y)*(1.-.55*smoothstep(.95,1.35,position.y));
+          transformed.z-=sign(position.z)*D*h*(.34+.20*n1)*smoothstep(.52,.95,abs(q.y)); transformed.x-=sign(position.x)*D*h*(.13+.11*n1)*smoothstep(.55,.95,abs(q.x)); transformed.y+=D*h*(.05*n1+.07*smoothstep(.55,.9,position.y)*smoothstep(.40,.62,abs(q.y))*(1.-smoothstep(.80,1.,abs(q.y)))); } }
+      #endif`);
     s.uniforms.tintU = m.userData.tint ||= { value: new T.Vector4(1, 1, 1, 0) };
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vC; varying vec4 vP; varying vec3 vW; varying vec3 vWN; varying float vAux; varying vec3 vSeed; varying vec3 vL; uniform float uTime,uNight,uDet,uGr;
+      #ifdef TOLE
+      varying float vDg; float ray=0.;
+      #endif
       float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       uniform mediump sampler2DArray uPA; uniform float uPh; const float TL[12]=float[12](2.6,2.4,3.,1.05,2.3,1.6,1.4,2.3,3.4,1.1,1.1,3.2), TB[12]=float[12](.006,.02,.008,.012,.05,.018,.014,.05,.05,.014,.03,.01); float phH=.5; vec3 phG=vec3(0.); uniform sampler3D uB3; float vn(vec3 x){vec3 i=floor(x),f=x-i;f=f*f*(3.-2.*f);return texture(uB3,(i+f+.5)/32.).r;}`)
       .replace('#include <color_fragment>', `diffuseColor.rgb=vC;
@@ -99,11 +110,23 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
         #ifdef FACADE
         float grime=smoothstep(.55,.95,run)*.34+smoothstep(1.4,0.,vW.y-vn(vW*1.7)*.9)*.34; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.12,.08),grime*vP.z*GRAIN*2.); 
         #endif
-      }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vP.x; if(GRAIN>0.) roughnessFactor=clamp(roughnessFactor+(vn(vW*5.)-.5)*GRAIN*.6,.04,1.); if(phG.z>.5) roughnessFactor=clamp(roughnessFactor+(.5-phH)*.22,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vP.y;')
+      }
+      #ifdef TOLE
+      if(vDg>.015){
+        #ifdef VITRE
+        { vec2 c=vec2(vL.x+vL.z*.8,vL.y*1.2+vL.z*.2)*7., i=floor(c), f=c-i; float d1=9., d2=9.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=vec2(x,y), o=vec2(h1(vec3(i+g,1.)),h1(vec3(i+g,7.))); float d=length(g+o-f); if(d<d1){ d2=d1; d1=d; } else if(d<d2) d2=d; } float cr=smoothstep(.09,.02,d2-d1)*smoothstep(.12,.55,vDg); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.82,.84),cr); diffuseColor.a=max(diffuseColor.a,cr*.9); }
+        #else
+        float s1=vn(vec3(vL.y*42.+vL.x*3.,(vL.z+vL.x)*1.5,3.)), s2=vn(vL*vec3(8.,12.,6.)+5.), s3=vn(vL*vec3(23.,31.,19.)); ray=smoothstep(1.-vDg*.44,1.07-vDg*.40,s1*.72+s2*.43); diffuseColor.rgb*=1.-vDg*.45*s2; diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.23,.235),vec3(.075,.068,.06),smoothstep(.45,.70,s3)),ray*(.35+.65*vP.z));
+        #endif
+      }
+      #endif`)
+      .replace('#include <roughnessmap_fragment>', '#ifdef TOLE\nfloat roughnessFactor=mix(vP.x,.62,max(ray,vDg*.35));\n#else\nfloat roughnessFactor=vP.x;\n#endif\n if(GRAIN>0.) roughnessFactor=clamp(roughnessFactor+(vn(vW*5.)-.5)*GRAIN*.6,.04,1.); if(phG.z>.5) roughnessFactor=clamp(roughnessFactor+(.5-phH)*.22,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vP.y;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if(phG.z>.5){ vec3 sX=dFdx(-vViewPosition), sY=dFdy(-vViewPosition), r1=cross(sY,normal), r2=cross(normal,sX); float dt=dot(sX,r1); normal=normalize(abs(dt)*normal-sign(dt)*(phG.x*r1+phG.y*r2)*(gl_FrontFacing?1.:-1.)); }
       if(vP.w>6.5&&vP.w<7.5) normal=normalize(normal*.55+(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
+      #ifdef TOLE
+      if(vDg>.03){ vec3 fn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))); normal=normalize(mix(normal,fn,min(.5,vDg*.8))); vec3 b=vec3(vn(vL*7.),vn(vL*7.+9.),vn(vL*7.+17.))-.5; normal=normalize(normal+(viewMatrix*vec4(b,0.)).xyz*vDg*.9); }
+      #endif
       if(GRAIN>0.&&uDet>.5&&vP.y<.4){ float dv=length(vViewPosition), pr=smoothstep(22.,3.,dv); if(pr>.01){ vec3 q=vW*46.; float n0=vn(q), k=.5; vec3 gr=vec3(vn(q+vec3(k,0.,0.))-n0,vn(q+vec3(0.,k,0.))-n0,vn(q+vec3(0.,0.,k))-n0); gr-=vWN*dot(gr,vWN); normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*pr*(.12+GRAIN*.5)*smoothstep(.30,.75,vP.x)*.5); diffuseColor.rgb*=1.+(n0-.5)*.14*pr; } }`)
       .replace('#include <emissivemap_fragment>', `float e=vP.w; vec3 em=vec3(0.);
       if(e>.5&&e<1.5) em=vec3(1.,.86,.62)*(.05+uNight*7.); else if(e>1.5&&e<2.5) em=vec3(1.,.03,.02)*(.03+uNight*1.6+max(0.,vAux-1.)*3.);
@@ -118,20 +141,27 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       #ifdef FLOOD
       em+=diffuseColor.rgb*vec3(1.,.70,.36)*uNight*(.35+.65*max(0.,-vWN.y*.5+.55))*(1.6*exp(-vW.y*.045)+.25);
       #endif
+      #ifdef TOLE
+      em*=1.-smoothstep(.35,.5,vDg); /* phare cassé */
+      #endif
       totalEmissiveRadiance+=em;`);
   };
-  m.customProgramCacheKey = () => 'pack' + (grain > 0) + glass + facade + flood + camo + brique + trav + lisse; return m;
+  m.customProgramCacheKey = () => 'pack' + (grain > 0) + glass + facade + flood + camo + brique + trav + lisse + tole; return m;
 }
 const M4 = new T.Matrix4(), C = new T.Color();
 /** L'ombre est dessinée avec la version légère : même silhouette, trois fois moins de triangles. */
 export function ombreLegere(m, lo) { if (!lo) return m; let hi; m.onBeforeShadow = (r, o, c, s, g) => { hi = g.index; g.index = lo; }; m.onAfterShadow = (r, o, c, s, g) => { g.index = hi; }; return m; }
+/** Tout ce qui est posé dans les villes : { n, lot, c, relit }, lu par js/physique.js pour savoir ce qu'une voiture peut renverser. */
+export const POSES = [];
 /** Lot d'instances mobiles : place(i, matrice), teinte(i, couleur, aux). */
 export class Lot {
   constructor(geo, mat, n, scene, cast = true, dyn = true, far = false) {
     const g = new T.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(far && geo.userData.lod || geo.index); g.boundingSphere = geo.boundingSphere; this.m = new T.InstancedMesh(g, mat, n); this.tint = new T.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4); g.setAttribute('tint', this.tint);
     if (dyn) { this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.tint.setUsage(T.DynamicDrawUsage); } this.m.castShadow = cast; this.m.receiveShadow = true; this.m.frustumCulled = !dyn; this.m.count = 0; this.m.visible = false; this.n = n; this.k = 0; scene?.add(this.m);
   }
+  /** Bosses par véhicule : src est lu à chaque push. */
+  degats() { const g = this.m.geometry; this.d = ['dg0', 'dg1'].map(k => { const a = new T.InstancedBufferAttribute(new Float32Array(this.n * 4), 4); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); return a; }); this.src = null; return this; }
   begin() { this.k = 0; }
-  push(mat, r = 1, g = 1, b = 1, a = 0) { if (this.k >= this.n) return; this.m.setMatrixAt(this.k, mat); this.tint.setXYZW(this.k, r, g, b, a); this.k++; }
-  end() { this.m.count = this.k; this.m.visible = this.k > 0; if (this.k) { this.m.instanceMatrix.needsUpdate = true; this.tint.needsUpdate = true; } }
+  push(mat, r = 1, g = 1, b = 1, a = 0) { if (this.k >= this.n) return; this.m.setMatrixAt(this.k, mat); this.tint.setXYZW(this.k, r, g, b, a); if (this.d) { const s = this.src, o = this.k * 4; for (let i = 0; i < 8; i++) this.d[i >> 2].array[o + (i & 3)] = s ? s[i] : 0; } this.k++; }
+  end() { this.m.count = this.k; this.m.visible = this.k > 0; if (this.k) { this.m.instanceMatrix.needsUpdate = true; this.tint.needsUpdate = true; if (this.d) this.d[0].needsUpdate = this.d[1].needsUpdate = true; } }
 }

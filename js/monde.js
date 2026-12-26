@@ -1,6 +1,6 @@
 // Cotonou en miniature : plan, sols, routes, bâtiments, eau, ciel, collisions. Nord = -z, mer au sud (+z).
 import * as T from 'three';
-import { CIEL, GEO, Lot, packMat, ombreLegere, U, B2, legere } from './pack.js';
+import { CIEL, GEO, Lot, POSES, packMat, ombreLegere, U, B2, legere } from './pack.js';
 import { sols, batir, lignes, lieuY, fondY, comptoirs, PARC, EXPO, AUTO, MER, HELI } from './lieux.js';
 export { comptoirs, PARC, EXPO };
 export const RX = [-300, -100, 100, 300], RZ = [150, 0, -150, -300], SEA = 224, LAG = 356, RIV = [-378, -346], WATER = -.35;
@@ -12,7 +12,7 @@ const ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); retur
 
 // ------------------------------------------------------------------ relief
 /** Deuxième ville (js/savalou.js), loin au nord : son sol, son décor et ses lampadaires prennent la place de ceux de Cotonou. */
-export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null, ouest: null, hotel: null, hotelVue: null, bassin: null, fosse: null }, AILLEURS = -3000, BASSIN = [-816, 92, -740, 114];
+export const VILLE = { on: 0, sol: null, pieds: null, vue: null, lampes: null, coin: null, ouest: null, hotel: null, hotelVue: null, bassin: null, fosse: null, nature: null }, AILLEURS = -3000, BASSIN = [-816, 92, -740, 114];
 export function groundH(x, z) {
   if (z < AILLEURS && VILLE.sol) return VILLE.sol(x, z);
   if (z > 640 && VILLE.fosse) return VILLE.fosse(x, z); // le grand fond, au large
@@ -43,6 +43,8 @@ export function addBox(cx, cz, hx, hz, rot = 0, h = 30) {
   const b = { cx, cz, hx, hz, c: Math.cos(rot), s: Math.sin(rot), h, q: 0 }, r = Math.hypot(hx, hz);
   for (let i = Math.floor((cx - r) / CELL); i <= Math.floor((cx + r) / CELL); i++) for (let j = Math.floor((cz - r) / CELL); j <= Math.floor((cz + r) / CELL); j++) { const k = key(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b); } return b;
 }
+/** Obstacles dont le centre est à moins de r mètres, plus petits que t. */
+export const boites = (x, z, r, t = 2.4) => { const l = []; near(x, z, r, b => { if (Math.hypot(b.cx - x, b.cz - z) < r + (t > 3 ? 0 : 0) && Math.max(b.hx, b.hz) < t) l.push(b); }); return l; };
 export const addPole = (x, z, r = .2, h = 8) => { const b = addBox(x, z, r, r, 0, h); b.pole = 1; return b; };
 let qn = 1; const near = (x, z, r, f) => { qn++; for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) { const l = grid.get(key(i, j)); if (l) for (const b of l) if (b.q !== qn) { b.q = qn; if (f(b)) return true; } } return false; };
 /** Repousse un cercle hors des obstacles ; renvoie la normale du choc ou null. */
@@ -220,7 +222,7 @@ export function buildWorld(scene, quality) {
   // --- instances par secteur
   const mats = { b: packMat({ grain: .35, facade: true }), p: packMat({ grain: 0 }), v: packMat({ grain: 0, side: T.DoubleSide }) }; windPatch(mats.v); const VEG = { cocotier: 1, palmier: 1, raphia: 1, arbre: 1, manguier: 1, buisson: 1, massif: 1, herbe: 1 }, SMALL = { etal: 88, etal_pagne: 85, etal_fruits: 78, etal_poisson: 85, etal_epices: 85, grand_panneau: 500, tente: 300, musculation: 160, banc: 90, chaises: 90, barils: 90, herbe: 60, massif: 150, buisson: 130, lampadaire: 260, poteau: 200, panneau: 300 };
   for (const [k, l] of Object.entries(place)) { const n = k.split('|')[0], lot = new Lot(GEO[n], n.startsWith('im_') ? mats.b : VEG[n] ? mats.v : mats.p, l.length, scene, n !== 'herbe', false); lot.begin(); for (const [m, c] of l) { COL.set(c || '#ffffff'); lot.push(m, COL.r, COL.g, COL.b, rng()); } lot.end(); lot.m.computeBoundingSphere(); const s = lot.m.boundingSphere, lo = GEO[n].userData.lod, c = { m: lot.m, x: s.center.x, z: s.center.z, r: s.radius, d: SMALL[n] || (n === 'im_case' ? 260 : 520) }; chunks.push(c);
-    if (lo) { lot.m.geometry.setIndex(lo); c.lo = lo; c.lo2 = GEO[n].userData.lod2; c.lot = lot; c.n = n; c.im = n.startsWith('im_'); c.l = l.map(([m], i) => ({ m, t: [0, 1, 2, 3].map(j => lot.tint.array[i * 4 + j]), x: m.elements[12], z: m.elements[14], pres: false })); const N = PRES[n] ||= { n: 0, k: 0, base: c.im ? 16 : VEG[n] ? 7 : 5, pas: c.im ? 32 : VEG[n] ? 24 : 19, mat: lot.m.material, om: n !== 'herbe', im: c.im }; N.n += l.length; } }
+    if (lo) { lot.m.geometry.setIndex(lo); c.lo = lo; c.lo2 = GEO[n].userData.lod2; c.lot = lot; c.n = n; c.im = n.startsWith('im_'); c.l = l.map(([m], i) => ({ m, t: [0, 1, 2, 3].map(j => lot.tint.array[i * 4 + j]), x: m.elements[12], z: m.elements[14], pres: false })); const N = PRES[n] ||= { n: 0, k: 0, base: c.im ? 16 : VEG[n] ? 7 : 5, pas: c.im ? 32 : VEG[n] ? 24 : 19, mat: lot.m.material, om: n !== 'herbe', im: c.im }; N.n += l.length; } POSES.push({ n, lot, c, relit }); }
   for (const n in PRES) { const N = PRES[n]; N.lot = new Lot(GEO[n], N.mat, Math.min(N.n, N.im ? 16 : 44), scene, N.om, true); if (!N.im) ombreLegere(N.lot.m, GEO[n].userData.lod); }
   // flaques de lumière sous les lampadaires
   { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,205,130,.62)'); q.addColorStop(.35, 'rgba(255,190,110,.26)'); q.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); const m = new T.InstancedMesh(new T.PlaneGeometry(17, 17).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), lampPos.length); lampPos.forEach(([x, z], i) => m.setMatrixAt(i, mat4(x, .2, z))); m.frustumCulled = false; scene.add(m); World.halo = m; const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(lampPos.flatMap(([x, z]) => [x, 8.6, z]), 3)); World.glow = new T.Points(pg, new T.PointsMaterial({ size: 4.6, map: m.material.map, color: '#ffd9a0', transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: true })); scene.add(World.glow); }
@@ -235,9 +237,11 @@ function details(x, z, k, haut) {
   for (const n in PRES) { const N = PRES[n], v = N.v; if (v.length > N.lot.n) v.sort((a, b) => a.d - b.d).splice(N.lot.n).forEach(o => o.q = false); N.lot.begin(); for (const o of v) N.lot.push(o.m, ...o.t); N.lot.end(); }
   for (const c of chunks) if (c.sale) { c.sale = 0; let ch = false; c.pr = 0; for (const o of c.l) { if (o.q !== o.pres) { ch = true; o.pres = o.q; } if (o.q) c.pr++; } if (ch) { c.lot.begin(); for (const o of c.l) if (!o.pres) c.lot.push(o.m, ...o.t); c.lot.end(); } }
 }
+/** Un objet a changé de place : les listes d'objets proches sont refaites à l'image suivante. */
+const relit = () => { px = 1e9; };
 /** Ajoute un secteur d'objets répétés posé après coup (js/calavi.js) : même gestion des détails que la ville. */
 export function secteur(lot, n, l, d, o, parent) {
-  lot.m.computeBoundingSphere(); const s = lot.m.boundingSphere, u = o.userData, c = { m: lot.m, x: s.center.x, z: s.center.z, r: s.radius, d }; if (u.lod) { lot.m.geometry.setIndex(u.lod); const im = n.startsWith('im_'); Object.assign(c, { lo: u.lod, lo2: u.lod2, lot, n, im, l: l.map(([m], i) => ({ m, t: [0, 1, 2, 3].map(j => lot.tint.array[i * 4 + j]), x: m.elements[12], z: m.elements[14], pres: false })) }); if (!PRES[n]) { const N = PRES[n] = { base: 7, pas: 22, mat: lot.m.material, v: [] }; N.lot = new Lot(o, N.mat, 30, parent, true, true); ombreLegere(N.lot.m, u.lod); } } chunks.push(c); px = 1e9; return c;
+  lot.m.computeBoundingSphere(); const s = lot.m.boundingSphere, u = o.userData, c = { m: lot.m, x: s.center.x, z: s.center.z, r: s.radius, d }; if (u.lod) { lot.m.geometry.setIndex(u.lod); const im = n.startsWith('im_'); Object.assign(c, { lo: u.lod, lo2: u.lod2, lot, n, im, l: l.map(([m], i) => ({ m, t: [0, 1, 2, 3].map(j => lot.tint.array[i * 4 + j]), x: m.elements[12], z: m.elements[14], pres: false })) }); if (!PRES[n]) { const N = PRES[n] = { base: 7, pas: 22, mat: lot.m.material, v: [] }; N.lot = new Lot(o, N.mat, 30, parent, true, true); ombreLegere(N.lot.m, u.lod); } } chunks.push(c); px = 1e9; POSES.push({ n, lot, c, relit }); return c;
 }
 export function cullChunks(x, z, k = 1, haut = 0) { if (VILLE.on) return VILLE.vue(x, z, k, haut); VILLE.hotelVue?.(x, z, k, haut); details(x, z, k, haut); const g = 1 + Math.min(1.6, haut / 90); for (const c of chunks) { const d = Math.hypot(c.x - x, c.z - z) - c.r; c.m.visible = d < c.d * k * g && !(haut > 60 && c.d < 160) && !(c.l && c.pr === c.l.length); if (c.lo) { const i = c.l ? c.lo2 && d + haut > (c.im ? 60 : 26) * k + 14 ? c.lo2 : c.lo : d + haut < (c.gros ? 8 : 26 * k) ? c.hi : c.lo2 && d + haut > c.loin * k ? c.lo2 : c.lo; if (c.m.geometry.index !== i) c.m.geometry.setIndex(i); } } }
 

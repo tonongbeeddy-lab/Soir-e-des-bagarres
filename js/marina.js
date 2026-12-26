@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { GEO, ombreLegere, packMat, U } from './pack.js';
 import { Parc } from './parc.js';
-import * as W from './monde.js';
+import * as W from './monde.js'; import { pied as garnir, reperes } from './physique.js';
 import * as Sofitel from './sofitel.js';
 import * as Intro from './intro.js';
 import { PAD } from './lieux.js';
@@ -152,7 +152,7 @@ function lampes() {
 }
 function lots() {
   const VEG = /^am_haie|arbre|manguier|palmier|cocotier|raphia|buisson|massif|herbe/, D = { herbe: 60, buisson: 150, massif: 150, banc: 90, ma_lampe: 420, ma_lampe1: 260, ma_drapeau: 380, co_barriere: 170, co_mur: 620, co_pile: 420, co_carre: 620, co_boite: 520, ma_grille: 320, ma_mur: 260, ma_bac: 180, am_haie: 320, am_projo: 520 };
-  parc = new Parc(V.g); parc.l = chunks; parc.pose(place, m => { const veg = VEG.test(m), gros = /^im_|^ma_(imm|villa|minist)/.test(m); return { mat: veg ? mats.v : gros ? mats.b : mats.p, d: D[m] || (veg ? 560 : 640), ombre: !/^(herbe|ma_bac)$/.test(m), base: gros ? 16 : 7, pas: gros ? 26 : 20 }; }, rng);
+  garnir(put, reperes(place, 'ma_lampe1')); parc = new Parc(V.g); parc.l = chunks; parc.pose(place, m => { const veg = VEG.test(m), gros = /^im_|^ma_(imm|villa|minist)/.test(m); return { mat: veg ? mats.v : gros ? mats.b : mats.p, d: D[m] || (veg ? 560 : 640), ombre: !/^(herbe|ma_bac)$/.test(m), base: gros ? 16 : 7, pas: gros ? 26 : 20 }; }, rng);
 }
 /** Ce qui est loin est allégé ou caché. */
 function vue(x, z, k = 1, h = 0) { parc?.vue(x, z - Z0, k, h); Sofitel.vue(x, z, k, h); }
@@ -181,5 +181,5 @@ function film(pose) {
 const PASSE = [327, -4]; function vie(dt) { Fresques.vie(); Concert.vie(dt); const o = p.veh || p; if (o.x > PASSE[0] && abs(o.z - Z0 - PASSE[1]) < 13 && !p.inside) VILLE.passe?.(); clair.visible = eclat.visible = U.uNight.value > .02; if (Sofitel.S.nuit) for (const o of Sofitel.S.nuit) o.visible = false; }
 /** Space B décolle de la plage quand on est ici, et retrouve son pas de tir dans l'ancienne ville. */
 const PAD0 = [...PAD], tir = (x, z) => { PAD[0] = x; PAD[1] = z; if (FUSEE.m) FUSEE.m.position.set(x, FUSEE.y, z); };
-export const VILLE = { nom: 'Cotonou, le vrai plan', mot: 'Les vraies rues : esplanade des Amazones, palais des congrès, Sofitel, aéroport', code: 2, Z0, V, packs: ['marina', 'esplanade', 'lieux', 'concert'], ENTREE: [306, -8.4, -H2], TAXI, ARRIVEE, NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, vue, construit, depose, film, vie, bord: [-1180, -314, 332, 300], loin: 'Ce quartier arrive bientôt. Reviens vers la Marina.',
+export const VILLE = { nom: 'Cotonou, le vrai plan', mot: 'Les vraies rues : esplanade des Amazones, palais des congrès, Sofitel, aéroport', code: 2, Z0, V, packs: ['marina', 'esplanade', 'lieux', 'concert'], ENTREE: [306, -8.4, -H2], TAXI, ARRIVEE, NOMS, RES, DIRE, MAP, feuille: () => feuille, sol, pieds, nature: (x, z) => { const c = type(x, z - Z0); return c === 3 ? 3 : c ? 0 : 1; }, vue, construit, depose, film, vie, bord: [-1180, -314, 332, 300], loin: 'Ce quartier arrive bientôt. Reviens vers la Marina.',
   installe(c) { X = c; G = c.G; p = G.p; Concert.installe(c, Z0); }, bruit: () => max(3, rive(p.x) + 6 - (p.z - Z0)), entre() { Sofitel.place_(kH, V.g); tir(TIR[0], TIR[1] + Z0); }, sort() { Concert.sort(); tir(...PAD0); clair.visible = eclat.visible = false; Sofitel.place_(0, X.world); } };
