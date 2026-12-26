@@ -78,7 +78,7 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
       #endif
       float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       uniform mediump sampler2DArray uPA; uniform float uPh; const float TL[12]=float[12](2.6,2.4,3.,1.05,2.3,1.6,1.4,2.3,3.4,1.1,1.1,3.2), TB[12]=float[12](.006,.02,.008,.012,.05,.018,.014,.05,.05,.014,.03,.01); float phH=.5; vec3 phG=vec3(0.); uniform sampler3D uB3; float vn(vec3 x){vec3 i=floor(x),f=x-i;f=f*f*(3.-2.*f);return texture(uB3,(i+f+.5)/32.).r;}`)
-      .replace('#include <color_fragment>', `diffuseColor.rgb=vC;
+      .replace('#include <color_fragment>', `diffuseColor.rgb=vC; float dV=length(vViewPosition); // de loin, le grain ne se voit plus : on ne le calcule pas
       #ifdef CAMO
       { vec3 q=vL.zyx*vec3(3.1,5.2,2.4)+7.3; float w=vn(q*.8+3.)*1.4, a=vn(q+w), b=vn(q*vec3(1.25,1.1,1.)+vec3(19.,5.,w*1.6)), c=vn(q*1.5+vec3(w*2.,31.,11.)); vec3 k=vec3(.035,.085,.33); k=mix(k,vec3(.13,.22,.56),smoothstep(.55,.58,c)); k=mix(k,vec3(.66,.72,.84),smoothstep(.62,.645,a)); k=mix(k,vec3(.008,.012,.05),smoothstep(.64,.665,b)); diffuseColor.rgb=mix(diffuseColor.rgb,vC*k,vP.z); }
       #endif
@@ -105,10 +105,10 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
         }
         #endif
         if(ly>-.5){ vec3 P=lo?vL:vW, px=dFdx(P), py=dFdy(P), n=abs(cross(px,py)); vec2 u,a,b; if(n.y>max(n.x,n.z)){ u=P.xz; a=px.xz; b=py.xz; } else if(n.x>n.z){ u=P.zy; a=px.zy; b=py.zy; } else { u=P.xy; a=px.xy; b=py.xy; } if(sw){ u=u.yx; a=a.yx; b=b.yx; }
-          int li=int(ly+.5); float s=1./TL[li]; vec4 t=textureGrad(uPA,vec3(u*s,ly),a*s,b*s); diffuseColor.rgb*=mix(vec3(1.),4.*t.rgb*t.rgb,kf); phH=t.a; float am=TB[li]*kf; if(uDet>.5){ phG=vec3(textureGrad(uPA,vec3((u+a)*s,ly),a*s,b*s).a-t.a,textureGrad(uPA,vec3((u+b)*s,ly),a*s,b*s).a-t.a,1.)*vec3(am,am,1.); } else phG=vec3(dFdx(t.a)*am,dFdy(t.a)*am,1.); } }
-      if(GRAIN>0.){ float g=vn(vW*3.)*.5+vn(vW*11.)*.3+vn(vW*31.)*.2; float run=vn(vec3(vW.x*2.3+vW.z*2.3,vW.y*.22,vW.z*.4)); diffuseColor.rgb*=1.+GRAIN*(g-.5)*1.5; 
+          int li=int(ly+.5); float s=1./TL[li]; vec4 t=textureGrad(uPA,vec3(u*s,ly),a*s,b*s); diffuseColor.rgb*=mix(vec3(1.),4.*t.rgb*t.rgb,kf); phH=t.a; float am=TB[li]*kf; if(uDet>.5&&dV<26.){ phG=vec3(textureGrad(uPA,vec3((u+a)*s,ly),a*s,b*s).a-t.a,textureGrad(uPA,vec3((u+b)*s,ly),a*s,b*s).a-t.a,1.)*vec3(am,am,1.); } else phG=vec3(dFdx(t.a)*am,dFdy(t.a)*am,1.); } }
+      if(GRAIN>0.){ float f1=smoothstep(130.,90.,dV), f2=smoothstep(46.,30.,dV), g=.5; if(f1>0.) g+=(vn(vW*3.)-.5)*.5*f1; if(f2>0.) g+=((vn(vW*11.)-.5)*.3+(vn(vW*31.)-.5)*.2)*f2; diffuseColor.rgb*=1.+GRAIN*(g-.5)*1.5; 
         #ifdef FACADE
-        float grime=smoothstep(.55,.95,run)*.34+smoothstep(1.4,0.,vW.y-vn(vW*1.7)*.9)*.34; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.12,.08),grime*vP.z*GRAIN*2.); 
+        float run=vn(vec3(vW.x*2.3+vW.z*2.3,vW.y*.22,vW.z*.4)), grime=smoothstep(.55,.95,run)*.34+smoothstep(1.4,0.,vW.y-vn(vW*1.7)*.9)*.34; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.12,.08),grime*vP.z*GRAIN*2.); 
         #endif
       }
       #ifdef TOLE
@@ -120,14 +120,14 @@ export function packMat({ grain = 0, wet = 0, glass = false, side = T.FrontSide,
         #endif
       }
       #endif`)
-      .replace('#include <roughnessmap_fragment>', '#ifdef TOLE\nfloat roughnessFactor=mix(vP.x,.62,max(ray,vDg*.35));\n#else\nfloat roughnessFactor=vP.x;\n#endif\n if(GRAIN>0.) roughnessFactor=clamp(roughnessFactor+(vn(vW*5.)-.5)*GRAIN*.6,.04,1.); if(phG.z>.5) roughnessFactor=clamp(roughnessFactor+(.5-phH)*.22,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vP.y;')
+      .replace('#include <roughnessmap_fragment>', '#ifdef TOLE\nfloat roughnessFactor=mix(vP.x,.62,max(ray,vDg*.35));\n#else\nfloat roughnessFactor=vP.x;\n#endif\n if(GRAIN>0.&&dV<60.) roughnessFactor=clamp(roughnessFactor+(vn(vW*5.)-.5)*GRAIN*.6,.04,1.); if(phG.z>.5) roughnessFactor=clamp(roughnessFactor+(.5-phH)*.22,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vP.y;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if(phG.z>.5){ vec3 sX=dFdx(-vViewPosition), sY=dFdy(-vViewPosition), r1=cross(sY,normal), r2=cross(normal,sX); float dt=dot(sX,r1); normal=normalize(abs(dt)*normal-sign(dt)*(phG.x*r1+phG.y*r2)*(gl_FrontFacing?1.:-1.)); }
       if(vP.w>6.5&&vP.w<7.5) normal=normalize(normal*.55+(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
       #ifdef TOLE
       if(vDg>.03){ vec3 fn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))); normal=normalize(mix(normal,fn,min(.5,vDg*.8))); vec3 b=vec3(vn(vL*7.),vn(vL*7.+9.),vn(vL*7.+17.))-.5; normal=normalize(normal+(viewMatrix*vec4(b,0.)).xyz*vDg*.9); }
       #endif
-      if(GRAIN>0.&&uDet>.5&&vP.y<.4){ float dv=length(vViewPosition), pr=smoothstep(22.,3.,dv); if(pr>.01){ vec3 q=vW*46.; float n0=vn(q), k=.5; vec3 gr=vec3(vn(q+vec3(k,0.,0.))-n0,vn(q+vec3(0.,k,0.))-n0,vn(q+vec3(0.,0.,k))-n0); gr-=vWN*dot(gr,vWN); normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*pr*(.12+GRAIN*.5)*smoothstep(.30,.75,vP.x)*.5); diffuseColor.rgb*=1.+(n0-.5)*.14*pr; } }`)
+      if(GRAIN>0.&&uDet>.5&&vP.y<.4){ float pr=smoothstep(22.,3.,dV); if(pr>.01){ vec3 q=vW*46.; float n0=vn(q), k=.5; vec3 gr=vec3(vn(q+vec3(k,0.,0.))-n0,vn(q+vec3(0.,k,0.))-n0,vn(q+vec3(0.,0.,k))-n0); gr-=vWN*dot(gr,vWN); normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*pr*(.12+GRAIN*.5)*smoothstep(.30,.75,vP.x)*.5); diffuseColor.rgb*=1.+(n0-.5)*.14*pr; } }`)
       .replace('#include <emissivemap_fragment>', `float e=vP.w; vec3 em=vec3(0.);
       if(e>.5&&e<1.5) em=vec3(1.,.86,.62)*(.05+uNight*7.); else if(e>1.5&&e<2.5) em=vec3(1.,.03,.02)*(.03+uNight*1.6+max(0.,vAux-1.)*3.);
       else if(e>2.5&&e<3.5) em=vec3(.05,.2,1.)*step(.5,vAux)*step(0.,sin(uTime*16.))*9.; else if(e>3.5&&e<4.5) em=vec3(1.,.04,.03)*step(.5,vAux)*step(0.,-sin(uTime*16.))*9.;
@@ -157,11 +157,14 @@ export const POSES = [];
 export class Lot {
   constructor(geo, mat, n, scene, cast = true, dyn = true, far = false) {
     const g = new T.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(far && geo.userData.lod || geo.index); g.boundingSphere = geo.boundingSphere; this.m = new T.InstancedMesh(g, mat, n); this.tint = new T.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4); g.setAttribute('tint', this.tint);
-    if (dyn) { this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.tint.setUsage(T.DynamicDrawUsage); } this.m.castShadow = cast; this.m.receiveShadow = true; this.m.frustumCulled = !dyn; this.m.count = 0; this.m.visible = false; this.n = n; this.k = 0; scene?.add(this.m);
+    if (dyn) { this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.tint.setUsage(T.DynamicDrawUsage); } this.m.castShadow = cast; this.m.receiveShadow = true; this.m.frustumCulled = !dyn; this.dyn = dyn; this.m.count = 0; this.m.visible = false; this.n = n; this.k = 0; scene?.add(this.m);
   }
   /** Bosses par véhicule : src est lu à chaque push. */
   degats() { const g = this.m.geometry; this.d = ['dg0', 'dg1'].map(k => { const a = new T.InstancedBufferAttribute(new Float32Array(this.n * 4), 4); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); return a; }); this.src = null; return this; }
   begin() { this.k = 0; }
   push(mat, r = 1, g = 1, b = 1, a = 0) { if (this.k >= this.n) return; this.m.setMatrixAt(this.k, mat); this.tint.setXYZW(this.k, r, g, b, a); if (this.d) { const s = this.src, o = this.k * 4; for (let i = 0; i < 8; i++) this.d[i >> 2].array[o + (i & 3)] = s ? s[i] : 0; } this.k++; }
-  end() { this.m.count = this.k; this.m.visible = this.k > 0; if (this.k) { this.m.instanceMatrix.needsUpdate = true; this.tint.needsUpdate = true; if (this.d) this.d[0].needsUpdate = this.d[1].needsUpdate = true; } }
+  /** Sphère autour des objets du lot : hors de l'image et hors des ombres, la carte graphique ne reçoit rien. */
+  borne() { const b = this.m.geometry.boundingSphere, a = this.m.instanceMatrix.array, n = this.k * 16; if (!b) return; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9, s = 0; for (let i = 0; i < n; i += 16) { const x = a[i + 12], y = a[i + 13], z = a[i + 14]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; s = Math.max(s, a[i] * a[i] + a[i + 1] * a[i + 1] + a[i + 2] * a[i + 2], a[i + 4] * a[i + 4] + a[i + 5] * a[i + 5] + a[i + 6] * a[i + 6]); }
+    const o = this.m.boundingSphere ||= new T.Sphere(); o.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + (b.center.length() + b.radius) * Math.sqrt(s) * 1.25 + .5; this.m.frustumCulled = Number.isFinite(o.radius); }
+  end() { this.m.count = this.k; this.m.visible = this.k > 0; if (this.k && this.dyn) this.borne(); if (this.k) { this.m.instanceMatrix.needsUpdate = true; this.tint.needsUpdate = true; if (this.d) this.d[0].needsUpdate = this.d[1].needsUpdate = true; } }
 }

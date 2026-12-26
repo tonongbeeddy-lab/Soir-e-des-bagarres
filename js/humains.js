@@ -325,9 +325,11 @@ export const POSES = {
 const BASEONLY = { skate: 1, toprock: 1, sixpas: 1, coupole: 1, gel: 1, toupie: 1, cavalier: 1, herbe: 1, genoux: 1, hache: 1, pousse: 1, leve: 1, volant: 1, passager: 1, moto: 1, pagaie: 1, nage: 1, palme: 1, flotte: 1, libre: 1, voile: 1, chute: 1, saut: 1, assis: 1, danse: 1, couche: 1, bronze: 1, pedale: 1 }; // remplacent la marche
 const E3 = new T.Euler(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3();
 
+/** Un passant caché ne fait plus calculer ses soixante os à chaque image. */
+const cache = function (f) { if (this.visible || f) T.Group.prototype.updateMatrixWorld.call(this, f); };
 export class Human {
   constructor(look, { lod = 1, size = 512, mat } = {}) {
-    this.root = new T.Group(); this.seed = Math.random() * 20; const al = (a, b) => a + (b - a) * Math.random(); this.gait = { pas: al(.92, 1.10), bras: al(.65, 1.35), bassin: al(.7, 1.5), tor: al(.75, 1.25), dos: al(-2.5, 4), pied: al(0, 7), coude: al(-12, 8) }; this.scale = 1; this.n = H.bones.length;
+    this.root = new T.Group(); this.root.updateMatrixWorld = cache; this.seed = Math.random() * 20; const al = (a, b) => a + (b - a) * Math.random(); this.gait = { pas: al(.92, 1.10), bras: al(.65, 1.35), bassin: al(.7, 1.5), tor: al(.75, 1.25), dos: al(-2.5, 4), pied: al(0, 7), coude: al(-12, 8) }; this.scale = 1; this.n = H.bones.length;
     this.pose = new Float32Array(this.n * 3); this.tmp = new Float32Array(this.n * 3); this.tw = new Float32Array(this.n);
     this.layers = {}; this.phase = Math.random(); this.speed = 0; this.t = this.seed; this.recoil = 0; this.aimPitch = 0; this.steer = 0; this.oar = 0; this.lean = 0; this.turn = 0; this.hipY = null;
     this.emo = new Float32Array(H.emotions.length); this.mood = 'neutre'; this.moodK = 1; this.flash = null; this.blinkT = 2; this.talk = 0; this.look = null; this.lookYaw = 0; this.lookPitch = 0; this.sac = [0, 0, 0];
@@ -343,7 +345,7 @@ export class Human {
     this.L = L; this.lod = this.lod0 = lod; this.ample = { robe_soir: 5, robe_ete: 8, robe_boheme: 6, robe_droite: 1, robe_noire: 2 }[L.outfit] || (overOf(L) === 'manteau' ? 6 : overOf(L) ? 3 : 0); if (FILLE(L.body) && L.body !== 'F5') this.ample += L.body === 'F4' ? 5 : 3; if (L.body === 'M3') this.ample += 2; if (L.body === 'M4') this.ample += 9; if (this.mesh) { this.mesh.removeFromParent(); if (!this.sharedMat) { const m = this.mat; jette(() => { m.map.dispose(); m.dispose(); }); } }
     this.rig = rig(L.body, L.vis); this.b = this.rig.bones; this.mat = mat || material(L, size); this.sharedMat = !!mat;
     const m = new T.SkinnedMesh(geometry(L, lod), this.mat); m.add(this.rig.arr[0]); m.bind(new T.Skeleton(this.rig.arr, this.rig.inv), new T.Matrix4()); m.castShadow = true; m.frustumCulled = true; m.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.9); m.receiveShadow = !lod;
-    this.mesh = m; this.root.add(m); this.double = null; if (!lod) { const o = this.double = new T.SkinnedMesh(geometry(L, 1), this.mat); o.bind(m.skeleton, new T.Matrix4()); o.boundingSphere = m.boundingSphere; let n; o.onBeforeRender = (r, s, c, g) => { n = g.drawRange.count; g.drawRange.count = 0; }; o.onAfterRender = (r, s, c, g) => { g.drawRange.count = n; }; m.add(o); this.porteOmbre(true); } const J = H.bodies[L.body].joints, id = n => J[H.bones.indexOf(n)], d = (a, b) => Math.hypot(...id(a).map((v, i) => v - id(b)[i]));
+    this.mesh = m; this.root.add(m); this.double = null; if (!lod) { const o = this.double = new T.SkinnedMesh(geometry(L, 2), this.mat); o.bind(m.skeleton, new T.Matrix4()); o.boundingSphere = m.boundingSphere; let n; o.onBeforeRender = (r, s, c, g) => { n = g.drawRange.count; g.drawRange.count = 0; }; o.onAfterRender = (r, s, c, g) => { g.drawRange.count = n; }; m.add(o); this.porteOmbre(true); } const J = H.bodies[L.body].joints, id = n => J[H.bones.indexOf(n)], d = (a, b) => Math.hypot(...id(a).map((v, i) => v - id(b)[i]));
     this.Lt = d('thighL', 'shinL'); this.Ls = d('shinL', 'footL'); this.ah = id('footL')[1]; this.hip0 = id('hips')[1] - id('thighL')[1]; this.rootBone = this.rig.arr[0]; this.hipZ = id('hips')[2];
     this.idx = Object.fromEntries(H.bones.map((b, i) => [b, i])); this.root.scale.setScalar(this.scale);
   }
