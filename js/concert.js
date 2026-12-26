@@ -8,7 +8,7 @@ import { GEO, U, packMat, image } from './pack.js';
 import { etoile } from './club.js';
 const { sin, cos, hypot, atan2, PI, min, max, abs, floor, random } = Math, h1 = i => { const v = sin(i * 127.1 + 11.7) * 43758.5; return v - floor(v); }, ss = (a, b, v) => { v = max(0, min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, pick = l => l[random() * l.length | 0];
 /** Bord de la scène, face à la statue (repère local de la Marina) ; HS : hauteur du plancher. */
-const FACE = 146, HS = 1.55, BPM = 78, FIN = 247, BT = { value: 0 }, FX = { value: 0 }, PU = { value: 0 }, ON = { value: 0 }, JO = { value: new T.Vector4(0, 0, 0, 0) }, SC = '#include <colorspace_fragment>';
+const FACE = 146, HS = 1.55, BPM = 78, FIN = 284.7, BT = { value: 0 }, FX = { value: 0 }, PU = { value: 0 }, ON = { value: 0 }, JO = { value: new T.Vector4(0, 0, 0, 0) }, SC = '#include <colorspace_fragment>';
 let X, G, p, Z0 = 0, grp = null, foule = [], tels, on = 0, dits = 0, gens = [], cT = 0, triT = 0, baT = 0, crT = 4, sT = 9, nuit = 0;
 export function installe(c, z0) { X = c; G = c.G; p = G.p; Z0 = z0; }
 const ici = (lx, lz) => [-lx, FACE - lz]; // du repère de la scène (public vers +z) à celui de la Marina
@@ -139,9 +139,9 @@ function artistes(dt) {
     if (h.role === 'chanteur') { h.talk = max(h.talk, chantOn() ? .3 : 0); if (h.st !== 'va' && (h.arr = (h.arr ?? 5) - dt) < 0) { h.arr = 6 + random() * 7; const [a, b] = PTS[h.pas], S = b > 9.6 ? b > 11 || abs(a) < .1 || h.pas ? [0, 1, 2, 3] : [3] : b > 0 ? [0, 4] : [3, 4, 5, 6]; let k = pick(S.filter(q => q !== h.pas)); if (b > 9.6 && k === 3 && abs(a) > 1) k = 0; if (b < 0 && k === 3 && abs(a) > 1) k = 4; h.pas = k; const [x, z] = ici(...PTS[k]); h.to = [x, z + Z0]; h.pace2 = 1.5; h.st = 'va'; h.then = () => { h.st = 'pose'; h.arr = 5 + random() * 6; }; } if (h.st === 'pose') h.yaw += Math.atan2(sin(PI - h.yaw), cos(PI - h.yaw)) * min(1, dt * 3); } }
 }
 const chantOn = () => !dans(MUETS, mesure());
-/** Le morceau (sons/concert_titre.mp3), en mesures de quatre temps : passages forts, départs des flammes, silences de la voix. Ailleurs c'est calme : le public se balance sans sauter. */
-const FORTS = [[12, 20], [20.5, 28.25], [32.5, 40.25], [41, 47]], FEUX = [12, 20.5, 24, 32.5, 36, 41, 46], MUETS = [[7.7, 8.1], [11.3, 11.8], [20, 20.4], [48.8, 49.5], [51.2, 51.6], [58.8, 62]];
-const dans = (L, m) => L.some(([a, b]) => m >= a && m < b), mesure = () => BT.value % FIN / 4, fort = m => dans(FORTS, m) ? 1 : m > 10 && m < 12 ? .3 + .2 * (m - 10) : .3;
+/** Le morceau (sons/concert_egidio.mp3), en mesures de quatre temps : passages forts, départs des flammes, silences de la voix. Ailleurs c'est calme : le public se balance sans sauter. */
+const FORTS = [[15, 31], [35, 43], [44, 50], [52, 60]], FEUX = [15, 19, 23, 27, 36, 40, 44, 48, 52, 56, 59], MUETS = [[5.2, 6.6], [22.7, 23], [30.95, 31.45], [33.7, 34.1], [34.75, 35.2], [43.1, 43.6], [51.5, 52], [60, 61], [61.45, 62], [69.5, 72]];
+const dans = (L, m) => L.some(([a, b]) => m >= a && m < b), mesure = () => BT.value % FIN / 4, fort = m => dans(FORTS, m) ? 1 : m > 12 && m < 15 ? .3 + .14 * (m - 12) : .3;
 // ------------------------------------------------------------------ chaque nuit
 /** Appelé à chaque image quand on est à la Marina. */
 export function vie(dt) {
@@ -154,7 +154,7 @@ export function vie(dt) {
   artistes(dt); if (!v) { if (dits) dits = 0; return; }
   if (!dits && but && d < 150 && !G.dial && !G.cine && G.mode === 'jeu') { dits = 1; X.toast('Le festival WeLovEya commence derrière la statue des Amazones !', 4.5); }
   const pub_ = max(0, 1 - d / 120) * on; if (d < 120 && (crT -= dt) < 0) { crT = fo === 1 ? 3 + random() * 5 : 6 + random() * 7; Son.cri(pub_ * (fo === 1 ? .85 : .45)); } // on laisse entendre les paroles
-  const mo = me > 59 ? 99 : feu; if (mo !== nuit) { nuit = mo; if (mo >= 0 && d < 120) { Son.cri(pub_ * 1.2); if (mo === 99) crT = .7; } }
+  const mo = me > 69.2 ? 99 : feu; if (mo !== nuit) { nuit = mo; if (mo >= 0 && d < 120) { Son.cri(pub_ * 1.2); if (mo === 99) crT = .7; } }
   if ((sT -= dt) < 0 && !chantOn()) { sT = 9 + random() * 9; const h = gens[0]; if (h?.on && !chantOn() && !G.dial && hypot(h.x - p.x, h.z - p.z) < 40) G.crowd.say(h, pick(REFRAIN), 3); }
 }
 export function sort() { on = 0; Son.concert(0, 0); for (const h of gens) X.hide(h); if (grp) grp.visible = false; if (pub) pub.visible = false; }
