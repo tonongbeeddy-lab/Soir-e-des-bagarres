@@ -68,7 +68,7 @@ export const BAR = {
   e: { q: ['naya', 'joie', 'Des amis à moi. Ils sont curieux. Moi aussi, je suis curieuse.', 'b13'], r: [['Et qu’est-ce que tu veux savoir ?', 'f', 'b14'], ['Tes amis, ils sont où ce soir ?', 'g', 'b15']], auto: 'f' },
   f: { q: ['naya', 'joie', 'Écoute cette musique. J’adore cette chanson. Tu restes longtemps en ville ?', 'b16'], r: [['Le temps qu’il faudra.', 'h', 'b17'], ['Ça dépend de toi.', 'h', 'b18']], auto: 'h' },
   g: { q: ['naya', 'peur', 'Pas loin. Ne regarde pas la porte comme ça, tu vas me rendre nerveuse.', 'b19'], r: [['Tu as l’air nerveuse, oui.', 'h', 'b20'], ['Pardon. Continue.', 'f', 'b21']], auto: 'h' },
-  h: { q: ['naya', 'joie', 'Il y a trop de bruit ici. Viens, on passe la nuit ensemble.', 'b22'], r: [['D’accord, je te suis.', 'oui', 'b23'], ['Non merci. Je rentre.', 'non', 'b24']], auto: 'h2' },
+  h: { elan: 1, q: ['naya', 'joie', 'Il y a trop de bruit ici. Viens, on passe la nuit ensemble.', 'b22'], r: [['D’accord, je te suis.', 'oui', 'b23'], ['Non merci. Je rentre.', 'non', 'b24']], auto: 'h2' },
   h2: { q: ['naya', 'neutre', 'Alors ? Tu ne dis rien ? Je ne vais pas attendre toute la nuit.', 'b25'], r: [['D’accord, je te suis.', 'oui', 'b23'], ['Non merci. Je rentre.', 'non', 'b24']], auto: 'h' },
   oui: { q: ['naya', 'joie', 'Désolée, mon beau. Ta tête valait trop cher. Commissaire, il est à vous !', 'b26'], fin: 'police' },
   non: { q: ['naya', 'colere', 'Dommage. On me paie aussi si tu es mort.', 'b27'], fin: 'pistolet' },
@@ -81,7 +81,7 @@ export const BAVARDE = {
   c: { q: ['naya', 'surprise', 'Toi, tu as du goût. Ou alors tu n’en as pas du tout.', 'c07'], r: [['On verra bien.', 'b', 'c08']], auto: 'b' },
   d: { q: ['naya', 'neutre', 'On dit qu’il y a un sous-marin au ponton, et des coraux magnifiques au large.', 'c09'], r: [['J’irai voir ça.', 'e', 'c10'], ['Et les requins ?', 'e', 'c11']], auto: 'e' },
   e: { q: ['naya', 'joie', 'Fais attention à toi. Et reviens me raconter !', 'c12'], r: [['Promis.', 'a2', 'c13']], auto: 'a2' },
-  a2: { q: ['naya', 'joie', 'Allez, encore un jus de bissap. C’est ma tournée.', 'c14'], r: [['Merci !', 'b', 'c15']], auto: 'b' },
+  a2: { elan: 1, q: ['naya', 'joie', 'Allez, encore un jus de bissap. C’est ma tournée.', 'c14'], r: [['Merci !', 'b', 'c15']], auto: 'b' },
 };
 export const REPLIQUES = {
   prison: ['commissaire', 'joie', 'Bienvenue à la base. Ici, on paie pour sortir, ou on ne sort pas.', 'p01'], vieux: ['detenu', 'neutre', 'Les gars de la cour ont de l’argent caché sur eux. Si tu sais te battre, tu sortiras vite.', 'p02'], libre: ['commissaire', 'joie', 'Le compte est bon. Tu es libre. Mais on se reverra.', 'p03'], raid: ['afi', 'colere', 'Mon amour, baisse-toi ! On fait sauter la porte !', 'p04'], monte: ['afi', 'joie', 'Vite, monte dans la voiture ! On rentre à la maison !', 'p05'],

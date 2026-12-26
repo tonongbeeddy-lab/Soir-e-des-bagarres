@@ -3,14 +3,24 @@ import { BAR, BAVARDE } from './histoire.js';
 import { INT, volume, floorY } from './monde.js';
 import * as Voix from './voix.js';
 import * as Club from './club.js';
-const { sin, cos, hypot, atan2, PI, random } = Math; let X, G, p, naya; export const S = { otage: null, piege: 0 };
+const { sin, cos, hypot, atan2, PI, random, min, max } = Math; let X, G, p, naya; export const S = { otage: null, piege: 0 };
 export function installe(ctx) { X = ctx; G = X.G; p = G.p; X.$('#choix').addEventListener('pointerdown', e => e.stopPropagation()); X.$('#choix').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (b) prend(b.dataset.n); }); addEventListener('keydown', e => { if (G.dial?.arbre && /Digit[1-4]/.test(e.code)) { const b = X.$('#choix').children[+e.code[5] - 1]; if (b) prend(b.dataset.n); } }); }
 const boutons = l => { if (l.length) document.exitPointerLock?.(); X.$('#choix').innerHTML = l.map(([t, n], i) => `<button data-n="${n}"${n === 'partir' ? ' class="partir"' : ''}><kbd>${i + 1}</kbd>${t}</button>`).join(''); };
 export function commence(arbre, h, fin) { X.talk([arbre.a.q], h); Object.assign(G.dial, { arbre, fin, n: 'a' }); noeud('a'); }
 function noeud(k) { const d = G.dial, N = d.arbre[k]; d.n = k; d.l = [N.q]; d.i = 0; d.dit = 0; X.line(); d.suite = N.fin ? null : N.auto; boutons(N.fin ? [] : [...N.r.map((r, i) => [r[0], i]), ['Partir', 'partir']]); if (N.fin) d.issue = N.fin; }
 function prend(n) { const d = G.dial; if (!d?.arbre || d.dit || d.issue) return; X.Son.jouer.ui(); if (n === 'partir') { if (d.arbre === BAR && (d.n === 'h' || d.n === 'h2')) return noeud('non'); return ferme(); } const r = d.arbre[d.n].r[+n]; d.dit = 1; boutons([]); d.l = [['moi', 'neutre', r[0], r[2]]]; d.i = 0; X.line(); d.suite = r[1]; }
 function ferme() { const d = G.dial, f = d?.fin, i = d?.issue; boutons([]); if (d) { d.l = [d.l[0]]; d.i = 0; d.arbre = null; d.t = 9; X.nextLine(); } if (i) f?.(i); else f?.('partir'); }
-export function pas() { const d = G.dial; if (d.issue) { if (d.t > d.dur + .5) ferme(); } else if (d.dit ? d.t > d.dur + .25 : d.t > d.dur + 4.5) noeud(d.suite); }
+export function pas() { const d = G.dial; if (d.baise) elan(d); else if (d.issue) { if (d.t > d.dur + .5) ferme(); } else if (d.dit ? d.t > d.dur + .25 : d.t > d.dur + 4.5) { if (d.arbre[d.suite].elan && !d.embrasse && p.inside === 'club') embrasse(d); else noeud(d.suite); } }
+
+// ------------------------------------------------------------------ Naya court vers le joueur et l'embrasse, puis la discussion reprend
+const ss = (a, b, t) => { t = min(1, max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k, FIN = 5.6;
+function embrasse(d) { d.embrasse = 1; d.baise = 1; d.t = 0; d.dit = 1; boutons([]); X.$('#qui').textContent = X.$('#dit').textContent = ''; const h = d.h; h.play('hanches', false); h.play('parle', false); p.h.play('parle', false); h.emote('joie'); p.h.emote('surprise', 1.1); p.h.emote('joie'); h.talk = p.h.talk = 0; h.muet = 1; p.x = INT.club[0]; p.z = INT.club[2] + 2.3; elan(d); }
+function elan(d) {
+  const h = d.h, t = d.t; if (t > FIN) { d.baise = 0; h.muet = h.clos = h.marche = p.h.clos = 0; for (const k of ['elance', 'enlace']) h.play(k, false); p.h.play('etreint', false); h.play('hanches', true); h.x = p.x + sin(p.yaw) * 1.55; h.z = p.z + cos(p.yaw) * 1.55; h.root.position.set(h.x, h.y, h.z); return noeud(d.suite); }
+  const tour = .75 * ss(1.35, 2.7, t), e = mix(4.3, .47, 1 - (1 - min(1, t / 1.55)) ** 1.35) + .22 * ss(4.5, 5.2, t), a = PI + tour, k = ss(1.75, 2.15, t) * (1 - ss(4.15, 4.6, t)); // l'élan les fait tourner un peu ; elle se hausse sur la pointe des pieds
+  p.yaw = a; p.vx = p.vz = 0; h.x = p.x + sin(a) * e; h.z = p.z + cos(a) * e; h.yaw = a + PI; h.root.position.set(h.x, h.y + .06 * ss(1.3, 1.6, t), h.z); h.root.rotation.y = h.yaw; h.marche = t < 1.4 ? 3.6 : 0; h.look = p.h.look = null; h.clos = p.h.clos = k; h.play('elance', t > .7 && t < 1.35, 8); h.play('enlace', t >= 1.35 && t < 4.75, 10); p.h.play('etreint', t > 1.3 && t < 4.75, 9);
+}
+export function camera(cam) { const d = G.dial, t = d.t, q = ss(1.1, 2.5, t), z = ss(2.5, 4.6, t), r = mix(2.7, 1.75, q) - .45 * z, a = mix(-.62, -.80, q) - .10 * z, x = p.x, y = p.y; cam.position.set(x + sin(a) * r, y + mix(1.62, 1.6, q), p.z + cos(a) * r); cam.fov = mix(46, 36, q); cam.updateProjectionMatrix(); cam.lookAt(x + mix(.1, d.h.x - x, q) * .5, y + mix(1.18, 1.52, q), mix(p.z - 1.5, (p.z + d.h.z) / 2, q)); }
 
 // ------------------------------------------------------------------ Naya au bar
 /** À l'entrée du bar : la femme attend, et engage la conversation dans le chapitre 1. */
