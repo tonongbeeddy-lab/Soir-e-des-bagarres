@@ -23,7 +23,7 @@ async function prend(f) {
   const c = await ouvreCoffre(); if (c) try { const r = await c.match(cle(f)); if (r) { const b = await r.blob(); if (b.size === POIDS[f][0]) { plus(b.size, f); return b; } } } catch { }
   const b = await telecharge(f); if (c) c.put(cle(f), new Response(b)).catch(() => { }); return b;
 }
-/** Oublie les copies des anciennes versions. */
-export async function menage() { const c = await ouvreCoffre(); if (!c) return; try { const bons = new Set(Object.keys(POIDS).map(cle)); for (const r of await c.keys()) if (!bons.has(r.url)) await c.delete(r); } catch { } }
+/** Oublie les copies des anciennes versions. Si le jeu est gardé pour jouer sans internet, js/hors.js s'en charge (force) une fois sa copie à jour. */
+export async function menage(force) { try { if (!force && localStorage.getItem('gib_hors')) return; } catch { } const c = await ouvreCoffre(); if (!c) return; try { const bons = new Set(Object.keys(POIDS).map(cle)); for (const r of await c.keys()) if (!bons.has(r.url)) await c.delete(r); } catch { } }
 export const image = async f => { const u = URL.createObjectURL(await lis(f)), i = new Image(); try { await new Promise((ok, no) => { i.onload = ok; i.onerror = () => no(Error('image ' + f)); i.src = u; }); return i; } finally { URL.revokeObjectURL(u); } };
 for (const f in POIDS) if (!POIDS[f][2]) { const q = prend(f); q.catch(() => { }); enCours.set(f, q); }
